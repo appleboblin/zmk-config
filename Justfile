@@ -10,17 +10,17 @@ current := absolute_path('')
 # parse build.yaml and filter targets by expression
 _parse_targets $expr:
   #!/usr/bin/env bash
-  attrs="[.board, .shield, .snippet, .\"artifact-name\"]"
+  attrs="[.board, .shield, .snippet, .\"artifact-name\", .\"cmake-args\"]"
   filter="(($attrs | map(. // [.]) | combinations), ((.include // {})[] | $attrs)) | join(\",\")"
   echo "$(yq -r "$filter" build.yaml | grep -v "^," | grep -i "${expr/#all/.*}")"
 
 # build firmware for single board & shield combination
-_build_single $board $shield *west_args:
+_build_single $board $shield $artifact_name='' $cmake_args='' *west_args:
   #!/usr/bin/env bash
   set -euo pipefail
   echo "${board}"
   echo "${shield}"
-  artifact="${shield:+${shield// /+}-}${board%%/*}"
+  artifact="${artifact_name:-${shield:+${shield// /+}-}${board%%/*}}"
   build_dir="{{ build / '$artifact' }}"
   modules=$(yq '.manifest.projects[].name' config/west.yml | tr -d '"' | grep -Ev '^(zmk|zephyr)$' | paste -sd ' ' -)
   modules=$(printf "{{ current }}/%s;" $modules)
@@ -29,7 +29,8 @@ _build_single $board $shield *west_args:
   west build -s zmk/app -d "$build_dir" -b $board -- \
     -DSHIELD="${shield:+${shield// /;}}" \
     -DZMK_CONFIG="{{ config }}" \
-    -DZMK_EXTRA_MODULES="${modules}"
+    -DZMK_EXTRA_MODULES="${modules}" \
+    ${cmake_args}
 
   if [[ -f "$build_dir/zephyr/zmk.uf2" ]]; then
     mkdir -p "{{ out }}" && cp "$build_dir/zephyr/zmk.uf2" "{{ out }}/$artifact.uf2"
@@ -44,11 +45,9 @@ build *expr='all':
   targets=$(just _parse_targets {{ expr }})
 
   [[ -z $targets ]] && echo "No matching targets found. Aborting..." >&2 && exit 1
-  targets=$(echo "$targets" | cut -d',' -f1-2)
-  # Process each line
-  while IFS=',' read -r board shield _; do
-      # Output the first two targets, if available
-      just _build_single "${board}" "${shield:+$shield}"
+  # Process each line: board,shield,snippet,artifact-name,cmake-args
+  while IFS=',' read -r board shield _snippet artifact_name cmake_args; do
+      just _build_single "${board}" "${shield}" "${artifact_name}" "${cmake_args}"
   done <<< "$targets"
 
 # clear build cache and artifacts
