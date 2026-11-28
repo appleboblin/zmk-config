@@ -10,5 +10,12 @@
             compatible = "zmk,behavior-dual-mode";
             #binding-cells = <0>;
         };
+
+        /* Hidden: the dongle sends the active layer to the halves with it
+           (SPEC §5.10). Not for keymap use. Name must stay <= 15 chars. */
+        dm_layer: dm_layer {
+            compatible = "zmk,behavior-dual-mode-layer";
+            #binding-cells = <1>;
+        };
     };
 };

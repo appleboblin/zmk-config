@@ -26,4 +26,19 @@ config ZMK_DUAL_MODE_OVERRIDE_WINDOW_MS
     help
       The override key is honored only during this long after boot.
 
+config ZMK_DUAL_MODE_LAYER_RELAY
+    bool "Send the active layer to the peripherals"
+    depends on ZMK_SPLIT_BLE && ZMK_SPLIT_ROLE_CENTRAL
+    default y if !ZMK_DUAL_MODE_STORE
+    help
+      On the dongle: after each layer change, send the highest active layer
+      to every connected half via the hidden &dm_layer behavior (SPEC §5.10).
+
+config ZMK_DUAL_MODE_LAYER_DISPLAY
+    bool "Receive the active layer from the dongle"
+    depends on ZMK_SPLIT && !ZMK_SPLIT_ROLE_CENTRAL
+    help
+      On a half: accept &dm_layer from the dongle and raise
+      dual_mode_layer_changed for the display. Off on the right half.
+
 endif
