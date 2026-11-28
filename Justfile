@@ -32,7 +32,11 @@ _build_single $board $shield $artifact_name='' $cmake_args='' *west_args:
     -DZMK_EXTRA_MODULES="${modules}" \
     ${cmake_args}
 
-  if [[ -f "$build_dir/zephyr/zmk.uf2" ]]; then
+  # Dual-mode left images are packer inputs only (just pack-left); they
+  # don't boot on their own, so keep them out of firmware/.
+  if [[ $artifact == corne_left_dual_* ]]; then
+    exit 0
+  elif [[ -f "$build_dir/zephyr/zmk.uf2" ]]; then
     mkdir -p "{{ out }}" && cp "$build_dir/zephyr/zmk.uf2" "{{ out }}/$artifact.uf2"
   else
     mkdir -p "{{ out }}" && cp "$build_dir/zephyr/zmk.bin" "{{ out }}/$artifact.bin"
@@ -46,9 +50,13 @@ build *expr='all':
 
   [[ -z $targets ]] && echo "No matching targets found. Aborting..." >&2 && exit 1
   # Process each line: board,shield,snippet,artifact-name,cmake-args
+  pack=0
   while IFS=',' read -r board shield _snippet artifact_name cmake_args; do
       just _build_single "${board}" "${shield}" "${artifact_name}" "${cmake_args}"
+      [[ $artifact_name == corne_left_dual_* ]] && pack=1
   done <<< "$targets"
+  # A dual-mode left image was built: repack the left-half UF2s.
+  if (( pack )); then just _pack-left; fi
 
 # clear build cache and artifacts
 clean:
@@ -132,3 +140,17 @@ build-stub:
   size=$("$bin-size" -A "$outdir/stub.elf" | awk '$1==".text"{print $2}')
   if (( size > 4096 )); then echo "stub too big: $size B > 4096 B" >&2; exit 1; fi
   echo "stub: $size B of 4096 B"
+
+# build both dual-mode left images and pack them (PLAN 3.7)
+pack-left:
+  just build corne_left_dual
+
+# pack the already-built dual-mode left images + stub into firmware/corne_left_dual{,_init}.uf2
+_pack-left: build-stub
+  python3 -I "{{ current }}/scripts/pack_left.py" \
+    --stub "{{ build }}/stub/stub.hex" \
+    --central "{{ build }}/corne_left_dual_central/zephyr/zmk.hex" \
+    --peripheral "{{ build }}/corne_left_dual_peripheral/zephyr/zmk.hex" \
+    --uf2conv "{{ current }}/zephyr/scripts/build/uf2conv.py" \
+    --work-dir "{{ build }}/pack" \
+    --out-dir "{{ out }}"
