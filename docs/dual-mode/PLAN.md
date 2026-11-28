@@ -1,0 +1,87 @@
+# Corne dual-mode — implementation plan
+
+Read `SPEC.md` first. Section numbers (§) refer to it.
+
+## Rules for agents
+
+1. The design in `SPEC.md` is approved. Do not change a locked decision (§2) or the flash layout (§5.2) without asking.
+2. Anything the spec leaves open (naming inside a file, helper structure, error-handling detail): **propose options with a recommendation and wait for approval** before writing it. The owner works from their own drafts and pseudocode. Prefer small diffs to wholesale rewrites.
+3. Stop at every **CHECKPOINT** and report: what changed, build output (flash sizes), anything unverified.
+4. Never flash hardware or ask for flashing as part of a task. The owner flashes and reports back.
+5. Do not modify `zmk/`, `zephyr/`, `modules/` (west-managed), or `keymap-drawer/` output by hand.
+6. Every task that touches firmware must end with `just build <target>` succeeding inside `nix develop`. Report `FLASH:` / `RAM:` lines. The stub (3.6) and packer (3.7) have their own checks.
+7. One phase per branch: `dual-mode/phase-N`. Commit per task.
+
+## Phase 2 — stock dongle on the spare nice!nano
+
+Goal: prove dongle mode fixes the connection trouble, with no custom code. (Phase 1, the size spike, is done; results in §6.)
+
+| # | Task | Acceptance |
+| --- | --- | --- |
+| 2.0 | Save today's working UF2s (left, right) outside the repo as the rollback set | Files exist; owner confirms |
+| 2.1 | Make the repo root a Zephyr module per §5.9 and append the repo root to `ZMK_EXTRA_MODULES` in the Justfile | `just build corne` output size unchanged; a test shield in `boards/shields/` is found; the GitHub Actions build (`.github/workflows/build.yml`) still passes |
+| 2.2 | Justfile: honor `artifact-name` and `cmake-args` from `build.yaml` in `_parse_targets` / `_build_single` | Two `build.yaml` entries with the same board+shield produce two differently named UF2s |
+| 2.3 | Add `boards/shields/corne_dongle/` per §5.6 | — |
+| 2.4 | Add `config/corne_dongle.keymap` (`#include "corne.keymap"`) and `config/corne_dongle.conf` | Build log shows `Using keymap file: …/corne_dongle.keymap`; combos compile |
+| 2.5 | `build.yaml`: add `corne_dongle` on `nice_nano//zmk`, and `corne_left` peripheral variant (`cmake-args: -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n`, `artifact-name: corne_left_peripheral`). Keep existing targets. | `just build all` produces dongle, left central, left peripheral, right |
+| 2.6 | README: "Dongle mode (test)" flashing order: `settings_reset` on all three → dongle → left peripheral → right | — |
+
+**CHECKPOINT 2.** Owner flashes, uses dongle mode for several days, reports whether the drops are gone.
+- Drops gone → continue to Phase 3.
+- Drops persist → stop. Investigate the split link (antenna/placement/battery) before building dual-role.
+
+## Phase 3 — dual-role left half (Option A)
+
+| # | Task | Acceptance |
+| --- | --- | --- |
+| 3.1 | Left-half layout overlays per §5.2: `central.overlay`, `peripheral.overlay`, each with partitions, `zephyr,code-partition`, `zephyr,settings-partition`, `dual_mode_partition` label. Wire them to the two left targets (shield variant or `EXTRA_DTC_OVERLAY_FILE` via `cmake-args`). **Propose the wiring method first.** | Build logs show `CONFIG_FLASH_LOAD_OFFSET=0x28000` (central) and `0x8C000` (peripheral); both link inside their partitions |
+| 3.2 | `dual-mode/` skeleton wired through the root module (§5.9): Kconfig symbols (§5.5), CMake, bindings `zmk,dual-mode` and `zmk,behavior-dual-mode` in `dts/bindings/`. No logic yet. | Module builds into all four targets with `CONFIG_ZMK_DUAL_MODE=y` |
+| 3.3 | Mode store: read/write the §5.4 record through `flash_area_*`; STANDALONE default | Unit-style check: a `native_sim` or host test of encode/decode/defaults, or a reviewed pure function if no test harness. **Propose the test approach first.** |
+| 3.4 | `&dual_mode` behavior: `EVENT_SOURCE` locality, toggle + cold reboot when store enabled, no-op otherwise (model on `behavior_reset.c`) | Builds on all targets; dongle and right builds have the store disabled |
+| 3.5 | Power-on override listener (§5.5): boot window, hold time, left-half `BUILD_ASSERT` | A right-half position in `override-key-position` fails the build with a clear message |
+| 3.6 | Boot stub `stub/` (§5.3): ≤ 4 KiB at `0x26000`, validation + fallback to central, no flash writes, no `GPREGRET`. **Propose build method (plain `arm-zephyr-eabi-gcc` + linker script vs. Zephyr minimal app) first.** | `size` shows ≤ 4096 B; disassembly reviewed for the jump sequence |
+| 3.7 | Packer `scripts/pack_left.py` + `just pack-left`: merge stub hex + central hex + peripheral hex (intelhex), refuse overlaps, emit UF2s with family `0xADA52840` via Zephyr's `scripts/build/uf2conv.py`: the update file and the init file (§5.4). Input hexes are each build's `zephyr/zmk.hex` | Outputs `firmware/corne_left_dual.uf2` and `firmware/corne_left_dual_init.uf2`; script prints the address map and fails on overlap; the update file has no block in `0x27000–0x28000` or `0xE4000–0xF4000`; the init file covers both ranges with `0xFF` |
+| 3.8 | Right half: add `zmk-multi-dongle` to `west.yml` (pinned SHA), config per §5.7. **First verify it builds on ZMK `main`; report before wiring.** | Right builds; if incompatible, stop and propose the fallback |
+| 3.9 | Keymap: `dual_mode_config` node, behavior dtsi include, `&dual_mode` on a left-half SYS key. **Ask the owner which override key and which SYS key.** | keymap-drawer still renders |
+| 3.10 | README: modes, switching, override, recovery (`corne_left_dual_init.uf2` for the left half; `settings_reset` only for dongle and right; double-tap reset to bootloader), rollback (flash the saved single-image UF2 from 2.0) | — |
+
+**CHECKPOINT 3.** Owner runs `settings_reset` on the dongle and right, flashes `corne_left_dual_init.uf2` (first install), then the dongle and right firmware, and tests this matrix:
+
+| Test | Expected |
+| --- | --- |
+| First power-on after the init UF2 | Standalone (no valid record) |
+| `&dual_mode` in standalone | Reboots into dongle mode; dongle shows both halves connected |
+| `&dual_mode` in dongle mode | Reboots into standalone |
+| Override key held at power-on in dongle mode | Standalone |
+| Power cycle | Mode persists |
+| Reflash `corne_left_dual.uf2` (update file) | Mode and bonds kept |
+| Standalone with the dongle unplugged | Right half joins the left; BT profiles work |
+
+## Phase 4 — Prospector
+
+| # | Task | Acceptance |
+| --- | --- | --- |
+| 4.1 | Add `prospector-zmk-module` (`feat/new-status-screens`, pinned SHA) to `west.yml` | — |
+| 4.2 | `build.yaml`: `corne_dongle prospector_adapter` on `xiao_ble//zmk` (keep the nice!nano dongle target) | Builds; report RAM % (was 88%) |
+| 4.3 | Layer `display-name`s in `corne.keymap` for the layer roller | — |
+
+**CHECKPOINT 4.** Owner swaps the dongle, re-pairs (left first, then right, for the battery widget order).
+
+## Phase 5 — polish (each item needs owner approval first)
+
+- Show mode on the nice!view (nice-view-custom).
+- Mitigate the right-half central race (§5.7).
+- `keymap-drawer` label for `&dual_mode`.
+
+## Reference commands (inside `nix develop`)
+
+```bash
+just init                      # first time
+just build corne_dongle        # by expression; see `just list`
+just build corne_left
+just pack-left                 # Phase 3+
+```
+
+`FLASH:` / `RAM:` lines are printed by the linker at the end of each `west build`.
+
+Phase 1 sizes were measured with `west build -p -s zmk/app -b nice_nano//zmk -- -DSHIELD="corne_left;nice_view_adapter;nice_view_custom" -DZMK_CONFIG=$PWD/config -DZMK_EXTRA_MODULES="…"`, adding `-DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n` for the peripheral.
