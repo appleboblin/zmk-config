@@ -70,6 +70,16 @@ MAKE_HRM(hmr, &kp, &kp, KEYS_L THUMBS)  // right-hand HRMs
 
 #include "combos.dtsi" // after hrm
 
+/* Dual-mode (dongle / standalone), SPEC §5.5. Hold the override key while
+   powering on the left half to force standalone mode. */
+/ {
+    dual_mode_config: dual_mode_config {
+        compatible = "zmk,dual-mode";
+        override-key-position = <LT5>;  // must be a left-half key
+        override-hold-ms = <500>;
+    };
+};
+
 /* Caps-word, num-word */
 // tap: sticky-shift | shift + tap/ double-tap: caps-word | hold: shift
 ZMK_MOD_MORPH(smart_shft,
