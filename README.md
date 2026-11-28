@@ -102,35 +102,77 @@ the build environment. Commit `flake.lock` once a build succeeds.
 
 (Adapted from [urob's build-env docs](https://github.com/urob/zmk-config/blob/main/docs/build-env.md).)
 
-## Dongle mode (test)
+## Dongle and standalone modes
 
-A spare nice!nano can act as a USB dongle: the dongle runs the keymap and
-both halves connect to it as peripherals. The host sees the dongle over
-USB only. This is a test of whether the dongle fixes connection drops;
-switching modes still means reflashing.
+The left half can switch roles without reflashing:
 
-Firmware (in `firmware/` after `just build`):
+| Mode | Runs the keymap | Host link | Left nice!view |
+| --- | --- | --- | --- |
+| Standalone | left half | Bluetooth (profiles 0–4) or USB | USB/BT icon, BT profiles, layer |
+| Dongle | the dongle (spare nice!nano) | USB only | dongle icon, layer |
+
+The right half is always a peripheral and connects to whichever is around:
+the left half (standalone) or the dongle. Design: `docs/dual-mode/SPEC.md`.
+
+### Firmware
+
+`just build` writes these to `firmware/`:
 
 | File | Flash to |
 | --- | --- |
-| `settings_reset-nice_nano.uf2` | each of the three boards, first |
-| `corne_dongle-nice_nano.uf2` | the spare nice!nano |
-| `corne_left_peripheral.uf2` | left half |
+| `corne_left_dual_init.uf2` | left half: first install, or to reset mode and bonds |
+| `corne_left_dual.uf2` | left half: updates (keeps mode and bonds) |
+| `corne_dongle-nice_nano.uf2` | the dongle |
 | `corne_right+nice_view_adapter+nice_view_custom-nice_nano.uf2` | right half |
+| `settings_reset-nice_nano.uf2` | dongle and right half only (clears bonds) |
 
-To enter the bootloader, double-tap the reset button; the board shows up
-as a USB drive. Copy the UF2 onto it.
+**Never flash `settings_reset` to the left half.** It overwrites the boot
+stub and only clears one of the left half's two settings areas. Use
+`corne_left_dual_init.uf2` instead.
 
-1. Flash `settings_reset` to the dongle, the left half and the right half.
-   This clears all Bluetooth bonds, including your host pairings.
-2. Flash the dongle firmware and plug the dongle into the host.
-3. Flash the left peripheral firmware.
-4. Flash the right half firmware.
-5. Power both halves on near the dongle. They pair with it on their own.
+To enter the bootloader, double-tap reset; the board shows up as a USB
+drive. Copy the UF2 onto it.
 
-To go back to standalone: flash `settings_reset` to both halves, then
-the normal left (`corne_left+nice_view_adapter+nice_view_custom-nice_nano.uf2`)
-and right firmware, and re-pair your hosts over Bluetooth.
+### First install
+
+1. Flash `settings_reset` to the dongle and the right half.
+2. Flash `corne_left_dual_init.uf2` to the left half. It starts in
+   standalone mode.
+3. Flash the right half firmware, with the dongle unplugged. The right half
+   pairs with the left.
+4. Pair your hosts with "Corne" over Bluetooth as usual.
+5. Flash the dongle firmware and plug it into the host.
+6. Switch to dongle mode (below). Both halves pair with the dongle.
+
+### Switching
+
+- Press `&dual_mode` (SYS layer, left middle row, inner key; reach SYS with
+  FN + NUMROW). The left half saves the other mode and reboots into it.
+- **Power-on override:** hold the top-left key while switching the left
+  half on, for half a second. It forces standalone mode, e.g. when the
+  dongle is lost. In dongle mode this press may also type a letter.
+- The mode survives power cycles and `corne_left_dual.uf2` updates.
+
+Use standalone with the dongle unplugged or away. If the dongle is powered,
+the right half may stay connected to it instead of joining the left.
+
+In dongle mode the `&bt` keys act on the dongle's own (unused) profiles.
+
+### Recovery
+
+- Stuck or confused left half: flash `corne_left_dual_init.uf2`. This
+  resets it to standalone and clears both roles' bonds. Then re-pair the
+  right half (`settings_reset` + right firmware), your hosts, and the dongle
+  (`settings_reset` + dongle firmware).
+- The bootloader is always reachable by double-tap reset.
+
+### Rollback
+
+Flash a saved single-image left UF2 (the normal
+`corne_left+nice_view_adapter+nice_view_custom-nice_nano.uf2`) to the left
+half. It replaces the boot stub and both images, and uses the original
+settings area, so standalone bonds are usually kept. If the halves don't
+connect, flash `settings_reset` to both and re-pair.
 
 ## Inspiration
 
