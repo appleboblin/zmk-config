@@ -239,7 +239,23 @@ Reading: this bootloader drops UF2 blocks at or above `0xAD000`, so the upper ~1
 
 Not affected: right half (ends `0x77B08`), dongle (`0x61500`), stock single-image left (`0x84780`).
 
-Open decision (owner): bootloader update on the left half (verify the new version's UF2 range first), Option B, or a layout that fits under `0xAD000` (needs ~728 KB, only 652 KiB available — does not fit as is).
+Confirmed in the bootloader source (`adafruit/Adafruit_nRF52_Bootloader`, read Nov 28 via the GitHub API):
+
+| Version | `USER_FLASH_END` (nRF52840) | Source |
+| --- | --- | --- |
+| 0.5.0, 0.6.x | `0xAD000` (hard-coded) | `src/usb/uf2/uf2cfg.h` |
+| 0.7.0 – 0.11.0 | `BOOTLOADER_REGION_START − DFU_APP_DATA_RESERVED` = `0xF4000 − 10×4096` = **`0xEA000`** | `uf2cfg.h`, `Makefile`/`CMakeLists.txt` ("App reserved 40KB (8+32) to match circuitpython for 840") |
+
+- 0.5.0 `write_block()`: a block outside `[USER_FLASH_START, USER_FLASH_END)` returns `-1` and is not counted, so `numWritten` never reaches `numBlocks`, the write never completes and the last cached page is never committed. This explains the erased `0xAC000` page.
+- No version accepts UF2 writes at or above `0xEA000`. The `0xEA000–0xF4000` area (40 KiB) is reserved for application data and only writable at runtime.
+- A drag-and-drop self-update exists: `update-nice_nano_bootloader-<ver>_nosd.uf2` (UF2 family `0xd663823c`; 0.5.0 already handles that family). Latest: 0.11.0 (2026-05-21). The new bootloader is staged inside the app area, so the application must be reflashed afterwards.
+
+Consequences for Option A (proposal, awaiting owner approval):
+1. The left half needs bootloader ≥ 0.7.0. Then `corne_left_dual.uf2` fits (highest address `0xDD720` < `0xEA000`).
+2. `corne_left_dual_init.uf2` can't erase the settings partitions by UF2 (`0xE4000–0xF4000` crosses `0xEA000`). Instead: init writes `0xFF` over the mode page only, and the central image wipes both settings partitions at runtime when it boots with an erased mode page (first install), before settings load, then writes STANDALONE.
+3. The packer refuses any block at or above `0xEA000`, so this can't recur silently.
+4. Optional: the stub checks an image integrity value (e.g. CRC32 + length written by the packer) before jumping, so a truncated image falls back to central instead of hanging.
+
 
 ## 7. Build targets
 
