@@ -19,9 +19,9 @@ Goal: prove dongle mode fixes the connection trouble, with no custom code. (Phas
 | # | Task | Acceptance |
 | --- | --- | --- |
 | 2.0 | Save today's working UF2s (left, right) outside the repo as the rollback set | Files exist; owner confirms |
-| 2.1 | Make the repo root a Zephyr module per §5.9 and append the repo root to `ZMK_EXTRA_MODULES` in the Justfile | `just build corne` output size unchanged; a test shield in `boards/shields/` is found; the GitHub Actions build (`.github/workflows/build.yml`) still passes |
+| 2.1 | Make `config/` a Zephyr module per §5.9 (`config/zephyr/module.yml`, `config/Kconfig`, `config/CMakeLists.txt`). Pin `zmk` in `west.yml` (§4) | `just build corne` output size unchanged; module `zmk-config` listed in `zephyr_modules.txt`; a test shield in `config/boards/shields/` is found; the GitHub Actions build (`.github/workflows/build.yml`) still passes |
 | 2.2 | Justfile: honor `artifact-name` and `cmake-args` from `build.yaml` in `_parse_targets` / `_build_single` | Two `build.yaml` entries with the same board+shield produce two differently named UF2s |
-| 2.3 | Add `boards/shields/corne_dongle/` per §5.6 | — |
+| 2.3 | Add `config/boards/shields/corne_dongle/` per §5.6 | — |
 | 2.4 | Add `config/corne_dongle.keymap` (`#include "corne.keymap"`) and `config/corne_dongle.conf` | Build log shows `Using keymap file: …/corne_dongle.keymap`; combos compile |
 | 2.5 | `build.yaml`: add `corne_dongle` on `nice_nano//zmk`, and `corne_left` peripheral variant (`cmake-args: -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n`, `artifact-name: corne_left_peripheral`). Keep existing targets. | `just build all` produces dongle, left central, left peripheral, right |
 | 2.6 | README: "Dongle mode (test)" flashing order: `settings_reset` on all three → dongle → left peripheral → right | — |
@@ -35,7 +35,7 @@ Goal: prove dongle mode fixes the connection trouble, with no custom code. (Phas
 | # | Task | Acceptance |
 | --- | --- | --- |
 | 3.1 | Left-half layout overlays per §5.2: `central.overlay`, `peripheral.overlay`, each with partitions, `zephyr,code-partition`, `zephyr,settings-partition`, `dual_mode_partition` label. Wire them to the two left targets (shield variant or `EXTRA_DTC_OVERLAY_FILE` via `cmake-args`). **Propose the wiring method first.** | Build logs show `CONFIG_FLASH_LOAD_OFFSET=0x28000` (central) and `0x8C000` (peripheral); both link inside their partitions |
-| 3.2 | `dual-mode/` skeleton wired through the root module (§5.9): Kconfig symbols (§5.5), CMake, bindings `zmk,dual-mode` and `zmk,behavior-dual-mode` in `dts/bindings/`. No logic yet. | Module builds into all four targets with `CONFIG_ZMK_DUAL_MODE=y` |
+| 3.2 | `config/dual-mode/` skeleton wired through the `config/` module (§5.9): Kconfig symbols (§5.5), CMake, bindings `zmk,dual-mode` and `zmk,behavior-dual-mode` in `config/dts/bindings/`. No logic yet. | Module builds into all four targets with `CONFIG_ZMK_DUAL_MODE=y` |
 | 3.3 | Mode store: read/write the §5.4 record through `flash_area_*`; STANDALONE default | Unit-style check: a `native_sim` or host test of encode/decode/defaults, or a reviewed pure function if no test harness. **Propose the test approach first.** |
 | 3.4 | `&dual_mode` behavior: `EVENT_SOURCE` locality, toggle + cold reboot when store enabled, no-op otherwise (model on `behavior_reset.c`) | Builds on all targets; dongle and right builds have the store disabled |
 | 3.5 | Power-on override listener (§5.5): boot window, hold time, left-half `BUILD_ASSERT` | A right-half position in `override-key-position` fails the build with a clear message |

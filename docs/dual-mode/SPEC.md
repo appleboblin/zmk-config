@@ -51,10 +51,10 @@ Only the left half changes role. The right half is always a peripheral.
 
 | # | Component | Location | Runs on | Type |
 | --- | --- | --- | --- | --- |
-| C1 | Dongle shield `corne_dongle` | `boards/shields/corne_dongle/` | dongle | DTS/Kconfig |
-| C2 | Left-half flash layout overlays (central, peripheral) | `boards/shields/corne_left_dual/` or snippets | left | DTS |
+| C1 | Dongle shield `corne_dongle` | `config/boards/shields/corne_dongle/` | dongle | DTS/Kconfig |
+| C2 | Left-half flash layout overlays (central, peripheral) | `config/boards/shields/corne_left_dual/` or snippets | left | DTS |
 | C3 | Boot stub | `stub/` | left | bare-metal C, own build |
-| C4 | `dual-mode` code: mode store, `&dual_mode` behavior, power-on override | `dual-mode/` (built through the repo-root Zephyr module, §5.9) | left (both images), dongle, right | C + DTS bindings |
+| C4 | `dual-mode` code: mode store, `&dual_mode` behavior, power-on override | `config/dual-mode/` (built through the `config/` Zephyr module, §5.9) | left (both images), dongle, right | C + DTS bindings |
 | C5 | Image packer (stub + central + peripheral → one UF2) | `scripts/pack_left.py` + Justfile recipe | host | Python |
 | C6 | Right-half multi-central bonding | `west.yml` + `corne_right.conf` | right | config |
 
@@ -124,7 +124,7 @@ Built into: left central image, left peripheral image, dongle, right half. All f
 ```
 
 **Behavior `&dual_mode`** (`zmk,behavior-dual-mode`, `#binding-cells = <0>`)
-- Defined once in a module dtsi (`dts/behaviors/dual_mode.dtsi`, node `dual_mode: dual_mode` under `/behaviors`), included by `corne.keymap`. The keymap is compiled as a devicetree overlay into **every** image (left central, left peripheral, right, dongle; confirmed in the Phase 1 peripheral build log), so the node must exist in all of them. The node name must be identical everywhere, because split invokes look behaviors up by device name.
+- Defined once in a module dtsi (`config/dts/behaviors/dual_mode.dtsi`, node `dual_mode: dual_mode` under `/behaviors`), included by `corne.keymap`. The keymap is compiled as a devicetree overlay into **every** image (left central, left peripheral, right, dongle; confirmed in the Phase 1 peripheral build log), so the node must exist in all of them. The node name must be identical everywhere, because split invokes look behaviors up by device name.
 - Locality `BEHAVIOR_LOCALITY_EVENT_SOURCE` (same pattern as `behavior_reset.c`), so in dongle mode the dongle forwards the invoke to the left half that was pressed.
 - On press, if store enabled: toggle the mode (STANDALONE ⇄ DONGLE), write record, `sys_reboot(SYS_REBOOT_COLD)`.
 - If store disabled (dongle, right half): log and return `ZMK_BEHAVIOR_OPAQUE`, no action.
@@ -161,8 +161,10 @@ Built into: left central image, left peripheral image, dongle, right half. All f
 ### 5.9 Repo as a Zephyr module
 
 - `modules/` is west-managed (Zephyr HALs) and gitignored. Never put repo code there.
-- Root `zephyr/module.yml`: `build: { cmake: ., kconfig: Kconfig, settings: { board_root: ., dts_root: . } }`.
-- The Justfile currently builds `ZMK_EXTRA_MODULES` only from `west.yml` project names. It must also append the repo root (`{{ current }}`), or none of the shields, bindings or `dual-mode/` code is found.
+- The module root is `config/`, not the repo root. Locally the repo root is the west workspace, so `./zephyr/` is the Zephyr checkout (a nested git repo); git cannot track a `zephyr/module.yml` there (tested Nov 28).
+- `config/zephyr/module.yml`: `name: zmk-config`, `build: { cmake: ., kconfig: Kconfig }`. West lists the manifest repo (`config`) as a project, so Zephyr discovers the module both locally and in CI (`west init -l config`). No `ZMK_EXTRA_MODULES` change is needed.
+- No `board_root` / `dts_root` in `module.yml`: ZMK already adds `ZMK_CONFIG` as a board and DTS root when `config/boards/` exists (`zmk/app/keymap-module/modules/modules.cmake`).
+- Host-side tools (`stub/`, `scripts/`) stay at the repo root; they are not part of the module.
 
 ## 6. Verified facts (Nov 28 spike, build-only)
 
@@ -201,16 +203,16 @@ The Justfile needs `artifact-name` and `cmake-args` support from `build.yaml`, b
 
 ```
 zmk-config/
-├── zephyr/module.yml                 # repo is a Zephyr module (§5.9)
-├── boards/shields/corne_dongle/      # C1
-├── boards/shields/corne_left_dual/   # C2 overlays: central.overlay, peripheral.overlay (or snippets)
-├── Kconfig, CMakeLists.txt          # root module entry points; pull in dual-mode/
-├── dts/bindings/                     # zmk,dual-mode + zmk,behavior-dual-mode
-├── dts/behaviors/dual_mode.dtsi      # the &dual_mode behavior node
-├── dual-mode/                        # C4 sources (src/, include/)
 ├── stub/                             # C3: stub.c, stub.ld, Makefile or CMake
 ├── scripts/pack_left.py              # C5
-├── config/
+├── config/                           # west manifest repo + Zephyr module root (§5.9)
+│   ├── zephyr/module.yml             # name: zmk-config; cmake + kconfig
+│   ├── Kconfig, CMakeLists.txt       # module entry points; pull in dual-mode/
+│   ├── boards/shields/corne_dongle/  # C1
+│   ├── boards/shields/corne_left_dual/ # C2 overlays: central.overlay, peripheral.overlay (or snippets)
+│   ├── dts/bindings/                 # zmk,dual-mode + zmk,behavior-dual-mode
+│   ├── dts/behaviors/dual_mode.dtsi  # the &dual_mode behavior node
+│   ├── dual-mode/                    # C4 sources (src/, include/)
 │   ├── corne.keymap                  # + dual_mode_config node, behavior include, &dual_mode binding
 │   ├── corne_dongle.keymap           # #include "corne.keymap"
 │   ├── corne_dongle.conf

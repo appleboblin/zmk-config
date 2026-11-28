@@ -74,7 +74,7 @@ init:
 
   # add git repo to .gitignore
   while IFS= read -r proj; do
-    grep -qxF "$proj" .gitignore || echo "$proj" >> .gitignore
+    grep -qxF "/$proj" .gitignore || echo "/$proj" >> .gitignore  # anchored: config/zephyr/ is tracked
   done < <(
     yq  '.manifest.projects[].name' config/west.yml \
     | tr -d '"'
