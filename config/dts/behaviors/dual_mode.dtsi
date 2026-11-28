@@ -1,0 +1,14 @@
+/*
+ * &dual_mode: toggle dongle / standalone and reboot the left half (SPEC §5.5).
+ * Included by corne.keymap, so every image (left central, left peripheral,
+ * dongle, right) has this node with the same name.
+ */
+
+/ {
+    behaviors {
+        dual_mode: dual_mode {
+            compatible = "zmk,behavior-dual-mode";
+            #binding-cells = <0>;
+        };
+    };
+};

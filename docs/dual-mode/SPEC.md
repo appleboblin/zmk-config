@@ -125,10 +125,11 @@ Built into: left central image, left peripheral image, dongle, right half. All f
 
 **Behavior `&dual_mode`** (`zmk,behavior-dual-mode`, `#binding-cells = <0>`)
 - Defined once in a module dtsi (`config/dts/behaviors/dual_mode.dtsi`, node `dual_mode: dual_mode` under `/behaviors`), included by `corne.keymap`. The keymap is compiled as a devicetree overlay into **every** image (left central, left peripheral, right, dongle; confirmed in the Phase 1 peripheral build log), so the node must exist in all of them. The node name must be identical everywhere, because split invokes look behaviors up by device name.
-- Locality `BEHAVIOR_LOCALITY_EVENT_SOURCE` (same pattern as `behavior_reset.c`), so in dongle mode the dongle forwards the invoke to the left half that was pressed.
-- On press, if store enabled: toggle the mode (STANDALONE ⇄ DONGLE), write record, `sys_reboot(SYS_REBOOT_COLD)`.
-- If store disabled (dongle, right half): log and return `ZMK_BEHAVIOR_OPAQUE`, no action.
-- Place the binding on a **left-half** key of the SYS layer.
+- Locality `BEHAVIOR_LOCALITY_CENTRAL` (changed Nov 28, owner request: the key may go on **any** key, either half, or a combo). It runs on whichever device is central:
+  - Left half, store enabled (standalone central): toggle the mode (STANDALONE ⇄ DONGLE), write record, `sys_reboot(SYS_REBOOT_COLD)`. On a failed write: no reboot, mode unchanged.
+  - Dongle (split central, store disabled): forward the press to every peripheral slot with `zmk_split_central_invoke_behavior()`. The left half (peripheral image, store enabled) acts on it; the right half (store disabled) ignores it. Unconnected slots return an error, ignored.
+  - Right half (peripheral, store disabled): no-op, returns `ZMK_BEHAVIOR_OPAQUE`.
+- The override key (below) must still be a left-half key: the left half reads it alone at power-on.
 
 **Power-on override**
 - Event listener on `zmk_position_state_changed`, active only during the first `OVERRIDE_WINDOW_MS` after boot, only for events whose position == `override-key-position` and source is local.
@@ -154,7 +155,7 @@ Built into: left central image, left peripheral image, dongle, right half. All f
 
 ### 5.8 Keymap changes
 
-- Add `&dual_mode` on a left-half SYS-layer key.
+- Add `&dual_mode` on any key (owner picks; default SYS position 17).
 - Add the `dual_mode_config` node and `#include` the behavior dtsi (§5.5).
 - Nothing else changes: positions, combos, HRM triggers, layout, keymap-drawer.
 
@@ -162,11 +163,11 @@ Built into: left central image, left peripheral image, dongle, right half. All f
 
 - `modules/` is west-managed (Zephyr HALs) and gitignored. Never put repo code there.
 - The module root is `config/`, not the repo root. Locally the repo root is the west workspace, so `./zephyr/` is the Zephyr checkout (a nested git repo); git cannot track a `zephyr/module.yml` there (tested Nov 28).
-- `config/zephyr/module.yml`: `name: zmk-config`, `build: { cmake: ., kconfig: Kconfig }`. West lists the manifest repo (`config`) as a project, so Zephyr discovers the module both locally and in CI (`west init -l config`). No `ZMK_EXTRA_MODULES` change is needed.
-- No `board_root` / `dts_root` in `module.yml`: ZMK already adds `ZMK_CONFIG` as a board and DTS root when `config/boards/` exists (`zmk/app/keymap-module/modules/modules.cmake`).
+- `config/zephyr/module.yml`: `name: zmk-config`, `build: { cmake: ., kconfig: Kconfig, settings: { board_root: ., dts_root: . } }`. West lists the manifest repo (`config`) as a project, so Zephyr discovers the module both locally and in CI (`west init -l config`). No `ZMK_EXTRA_MODULES` change is needed.
+- ZMK also adds `config/` as a board and DTS root on its own when `config/boards/` / `config/dts/` exist, and prints a deprecation notice for that. `module.yml` declares both roots so the build keeps working when ZMK drops that fallback; the duplicate roots are harmless (tested Nov 28).
 - Host-side tools (`stub/`, `scripts/`) stay at the repo root; they are not part of the module.
 
-### 5.10 Left nice!view in dongle mode (draft, Nov 28 — awaiting owner approval)
+### 5.10 Left nice!view in dongle mode (approved Nov 28)
 
 Owner requirement: standalone left screen unchanged (USB or BT icon, profiles, layer). Dongle-mode left screen: a **dongle icon** where the USB/BT icon is, and the **active layer** in the bottom band. Right half unchanged.
 

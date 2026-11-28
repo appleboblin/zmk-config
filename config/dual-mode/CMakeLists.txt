@@ -1,7 +1,7 @@
 # Corne dual-mode (SPEC §5.5).
 zephyr_include_directories(include)
 
-if(CONFIG_ZMK_DUAL_MODE_STORE)
-  zephyr_library()
-  zephyr_library_sources(src/mode_record.c src/mode_store.c)
-endif()
+zephyr_library()
+zephyr_library_include_directories(${APPLICATION_SOURCE_DIR}/include)
+zephyr_library_sources(src/behavior_dual_mode.c)
+zephyr_library_sources_ifdef(CONFIG_ZMK_DUAL_MODE_STORE src/mode_record.c src/mode_store.c)

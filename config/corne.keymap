@@ -1,5 +1,6 @@
 #include <behaviors.dtsi>
 #include <behaviors/num_word.dtsi> // requires auto-layer module
+#include <behaviors/dual_mode.dtsi> // dual-mode module (config/dual-mode)
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/bt.h>
 
