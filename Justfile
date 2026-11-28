@@ -102,3 +102,13 @@ draw:
     keymap -c keymap_drawer.config.yaml draw "keymap-drawer/$name.yaml" > "keymap-drawer/$name.svg"
     echo "drew keymap-drawer/$name.svg"
   done
+
+# host test for the dual-mode record helpers (PLAN 3.3)
+test-dual-mode:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  mkdir -p "{{ build }}/test"
+  dm="{{ config }}/dual-mode"
+  cc -std=c11 -Wall -Wextra -Werror -I "$dm/include" \
+    "$dm/src/mode_record.c" "$dm/tests/test_mode_record.c" -o "{{ build }}/test/test_mode_record"
+  "{{ build }}/test/test_mode_record"

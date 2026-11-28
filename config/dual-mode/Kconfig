@@ -12,6 +12,8 @@ if ZMK_DUAL_MODE
 config ZMK_DUAL_MODE_STORE
     bool "Mode store and power-on override"
     default y if $(dt_nodelabel_enabled,dual_mode_partition)
+    select FLASH
+    select FLASH_MAP
     help
       Read and write the mode record in dual_mode_partition. On by default
       only in images that declare that partition (the dual-role left half).
