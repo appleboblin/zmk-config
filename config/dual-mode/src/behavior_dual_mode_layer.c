@@ -23,6 +23,12 @@ uint8_t dual_mode_layer_get(void) { return current_layer; }
 
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE)
+#include <zmk/split/bluetooth/service.h>
+BUILD_ASSERT(sizeof(DEVICE_DT_NAME(DT_DRV_INST(0))) <= ZMK_SPLIT_RUN_BEHAVIOR_DEV_LEN,
+             "dual-mode: behavior node name too long for the BLE split protocol (max 8 chars)");
+#endif
+
 static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
                                      struct zmk_behavior_binding_event event) {
 #if IS_ENABLED(CONFIG_ZMK_DUAL_MODE_LAYER_DISPLAY)

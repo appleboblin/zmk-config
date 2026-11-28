@@ -2,12 +2,11 @@
  * Corne dual-mode: &dual_mode behavior (SPEC §5.5).
  *
  * Runs on the central, so it works from a key on either half:
- *   - left half (store enabled): toggle the stored mode and reboot. Done on
- *     the system work queue: in dongle mode the press arrives inside the BT
- *     RX thread (ZMK runs forwarded invokes from the GATT write callback),
- *     where the flash write did not complete (Checkpoint 3, Nov 28). Presses
- *     in the first OVERRIDE_WINDOW_MS after boot are ignored, so keys still
- *     held across the reboot can't switch straight back.
+ *   - left half (store enabled): toggle the stored mode and reboot, on the
+ *     system work queue (in dongle mode the press arrives inside the BT RX
+ *     thread, from ZMK's GATT write callback; keep flash work out of it).
+ *     Presses in the first OVERRIDE_WINDOW_MS after boot are ignored, so
+ *     keys still held across the reboot can't switch straight back.
  *   - dongle (split central, no store): forward to every peripheral; the
  *     left half acts on it, the right half ignores it
  *   - right half (peripheral, no store): no-op
@@ -35,6 +34,12 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE)
+#include <zmk/split/bluetooth/service.h>
+BUILD_ASSERT(sizeof(DEVICE_DT_NAME(DT_DRV_INST(0))) <= ZMK_SPLIT_RUN_BEHAVIOR_DEV_LEN,
+             "dual-mode: behavior node name too long for the BLE split protocol (max 8 chars)");
+#endif
+
 #if IS_ENABLED(CONFIG_ZMK_DUAL_MODE_STORE)
 static void toggle_work_cb(struct k_work *work) {
     enum dual_mode next = dual_mode_toggle(dual_mode_store_get());
@@ -55,9 +60,12 @@ static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
         k_work_submit(&toggle_work);
     }
 #elif defined(DUAL_MODE_FORWARD)
+    LOG_INF("&dual_mode on the dongle: forwarding %s to %d slot(s)", binding->behavior_dev,
+            BLE_PERIPHERAL_COUNT);
     for (uint8_t source = 0; source < BLE_PERIPHERAL_COUNT; source++) {
         /* Slots without a connected half return an error; nothing to do. */
-        zmk_split_central_invoke_behavior(source, binding, event, true);
+        int err = zmk_split_central_invoke_behavior(source, binding, event, true);
+        LOG_INF("&dual_mode forward to slot %u: %d", source, err);
     }
 #else
     LOG_DBG("&dual_mode: nothing to do on this half");
