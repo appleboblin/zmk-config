@@ -88,19 +88,49 @@ zmk-config
 
 To build the firmware, type `just build` from anywhere in the folder. It defaults to building all board and shield combinations listed in `build.yaml`.
 
-Use `just build <target>` to build the firmware that matches the target. `just list` shows all valid build targets. For example, `just build corne` builds both `corne_left` and `corne_right`. Generated firmware will be in the `firmware` folder.
+Use `just build <target>` to build the firmware that matches the target. `just list` shows all valid build targets. For example, `just build corne_right` builds only the right half, and `just build corne` builds every Corne target (both halves, the dongle and the left peripheral). Generated firmware will be in the `firmware` folder.
 
 To clear the build cache, type `just clean`. To clear the generated environment, type `just clean-all`.
 
 #### Updating the build environment
 
-`just update` pulls the latest ZMK and modules from `config/west.yml` (all on `main`).
+`just update` pulls ZMK and modules from `config/west.yml`. ZMK is pinned to a commit; the modules follow `main`.
 Commit any local changes to ZMK or modules first; this overwrites them.
 
 `just upgrade-sdk` updates all Nix inputs (`flake.lock`). Use with care: it can break
 the build environment. Commit `flake.lock` once a build succeeds.
 
 (Adapted from [urob's build-env docs](https://github.com/urob/zmk-config/blob/main/docs/build-env.md).)
+
+## Dongle mode (test)
+
+A spare nice!nano can act as a USB dongle: the dongle runs the keymap and
+both halves connect to it as peripherals. The host sees the dongle over
+USB only. This is a test of whether the dongle fixes connection drops;
+switching modes still means reflashing.
+
+Firmware (in `firmware/` after `just build`):
+
+| File | Flash to |
+| --- | --- |
+| `settings_reset-nice_nano.uf2` | each of the three boards, first |
+| `corne_dongle-nice_nano.uf2` | the spare nice!nano |
+| `corne_left_peripheral.uf2` | left half |
+| `corne_right+nice_view_adapter+nice_view_custom-nice_nano.uf2` | right half |
+
+To enter the bootloader, double-tap the reset button; the board shows up
+as a USB drive. Copy the UF2 onto it.
+
+1. Flash `settings_reset` to the dongle, the left half and the right half.
+   This clears all Bluetooth bonds, including your host pairings.
+2. Flash the dongle firmware and plug the dongle into the host.
+3. Flash the left peripheral firmware.
+4. Flash the right half firmware.
+5. Power both halves on near the dongle. They pair with it on their own.
+
+To go back to standalone: flash `settings_reset` to both halves, then
+the normal left (`corne_left+nice_view_adapter+nice_view_custom-nice_nano.uf2`)
+and right firmware, and re-pair your hosts over Bluetooth.
 
 ## Inspiration
 
