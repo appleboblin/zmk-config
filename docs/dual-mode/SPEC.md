@@ -42,7 +42,7 @@ Only the left half changes role. The right half is always a peripheral.
 | SDK | Zephyr SDK 0.16.9, `arm-zephyr-eabi` (matches flake `sdk-0_16`) |
 | Existing modules | `urob/zmk-helpers`, `urob/zmk-auto-layer`, `appleboblin/nice-view-custom` (all `main`) |
 | Prospector | `carrefinho/prospector-zmk-module` `feat/new-status-screens` @ `ed98221` (WIP branch; `main` is ZMK v0.3 only) |
-| Multi-central bonding | `kristijanribaric/zmk-multi-dongle` — pin SHA when added; ZMK-main compatibility unverified |
+| Multi-central bonding | `kristijanribaric/zmk-multi-dongle` @ `2795890` (2026-11-24); builds on ZMK `4de3133`, transport priority 0 < stock 1 (verified Nov 28) |
 | Build | `nix develop` + `just build <target>` (repo Justfile) |
 
 ## 5. Architecture
