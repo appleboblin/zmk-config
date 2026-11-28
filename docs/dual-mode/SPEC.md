@@ -143,8 +143,8 @@ Built into: left central image, left peripheral image, dongle, right half. All f
 
 - Shield `corne_dongle`: mock kscan, the two Corne matrix transforms and `foostan_corne_{5,6}col` physical layouts, copied from `zmk/app/boards/shields/corne/corne.dtsi` **without** the OLED/kscan nodes. The Nov 28 spike version of this shield built cleanly.
 - `Kconfig.defconfig`: `ZMK_SPLIT=y`, `ZMK_SPLIT_ROLE_CENTRAL=y`, `ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS=2`, keyboard name "Corne".
-- Keymap: `config/corne_dongle.keymap` containing only `#include "corne.keymap"`. ZMK's keymap lookup uses the shield dir name, so a shield in `corne_dongle/` will not find `corne.keymap` on its own.
-- `config/corne_dongle.conf`: HKRO settings copied from `corne.conf`, `CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING=y`. No nice!view options.
+- Keymap: `config/corne_dongle.keymap` containing only `#include "corne.keymap"`. (Not strictly required: ZMK also tries the shield name with `_suffix` parts stripped, so `corne.keymap` would be found. Kept so the build log names the dongle keymap.)
+- Conf: the same fallback means ZMK merges `config/corne.conf` into the dongle, then `config/corne_dongle.conf` (later wins). HKRO, USB wake and BT TX power are inherited. `corne_dongle.conf` turns off what is half-specific (`CONFIG_ZMK_DISPLAY=n`, `CONFIG_ZMK_SLEEP=n`) and sets `CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING=y`. Expect harmless Kconfig warnings for the inherited nice!view and idle-sleep symbols. Anything added to `corne.conf` later reaches the dongle unless overridden here.
 - Interim board: `nice_nano//zmk`. Final: `xiao_ble//zmk` + `prospector_adapter`.
 
 ### 5.7 Right half (C6)
