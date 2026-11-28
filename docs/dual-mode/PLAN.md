@@ -33,6 +33,7 @@ Goal: prove dongle mode fixes the connection trouble, with no custom code. (Phas
 ## Phase 3 — dual-role left half (Option A)
 
 Owner decisions (Nov 28): 3.1 wiring = extra shields `corne_left_dual_central` / `corne_left_dual_peripheral` listed after `corne_left`; packer inputs are named `corne_left_dual_*` and are never flashed alone. 3.9: `&dual_mode` on SYS position 17; `override-key-position` = position 0 (`LT5`).
+3.2 layout: `config/dual-mode/{Kconfig,CMakeLists.txt}`, `include/dual_mode/mode.h`, `src/mode_record.c` (pure, host-testable), `src/mode_store.c` and `src/override.c` (STORE only), `src/behavior_dual_mode.c`. Enabled via `CONFIG_ZMK_DUAL_MODE=y` in `corne.conf`. 3.3: host gcc test, `just test-dual-mode`. 3.6: plain `arm-zephyr-eabi-gcc` + linker script, `just build-stub`. 3.8: owner runs the test build.
 
 | # | Task | Acceptance |
 | --- | --- | --- |

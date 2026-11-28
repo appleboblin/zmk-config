@@ -1,0 +1,27 @@
+# Corne dual-mode: dongle / standalone switching for the left half (SPEC §5.5).
+
+menuconfig ZMK_DUAL_MODE
+    bool "Corne dual-mode (dongle / standalone)"
+    help
+      Provides the &dual_mode behavior. Enable it in every image that
+      compiles the shared keymap (left central, left peripheral, dongle,
+      right half).
+
+if ZMK_DUAL_MODE
+
+config ZMK_DUAL_MODE_STORE
+    bool "Mode store and power-on override"
+    default y if $(dt_nodelabel_enabled,dual_mode_partition)
+    help
+      Read and write the mode record in dual_mode_partition. On by default
+      only in images that declare that partition (the dual-role left half).
+      Without it, &dual_mode is a no-op.
+
+config ZMK_DUAL_MODE_OVERRIDE_WINDOW_MS
+    int "Power-on override window (ms)"
+    default 2000
+    depends on ZMK_DUAL_MODE_STORE
+    help
+      The override key is honored only during this long after boot.
+
+endif
