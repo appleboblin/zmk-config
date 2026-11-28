@@ -32,6 +32,8 @@ Goal: prove dongle mode fixes the connection trouble, with no custom code. (Phas
 
 ## Phase 3 — dual-role left half (Option A)
 
+Owner decisions (Nov 28): 3.1 wiring = extra shields `corne_left_dual_central` / `corne_left_dual_peripheral` listed after `corne_left`; packer inputs are named `corne_left_dual_*` and are never flashed alone. 3.9: `&dual_mode` on SYS position 17; `override-key-position` = position 0 (`LT5`).
+
 | # | Task | Acceptance |
 | --- | --- | --- |
 | 3.1 | Left-half layout overlays per §5.2: `central.overlay`, `peripheral.overlay`, each with partitions, `zephyr,code-partition`, `zephyr,settings-partition`, `dual_mode_partition` label. Wire them to the two left targets (shield variant or `EXTRA_DTC_OVERLAY_FILE` via `cmake-args`). **Propose the wiring method first.** | Build logs show `CONFIG_FLASH_LOAD_OFFSET=0x28000` (central) and `0x8C000` (peripheral); both link inside their partitions |

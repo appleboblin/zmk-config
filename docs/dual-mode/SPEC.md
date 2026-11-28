@@ -52,7 +52,7 @@ Only the left half changes role. The right half is always a peripheral.
 | # | Component | Location | Runs on | Type |
 | --- | --- | --- | --- | --- |
 | C1 | Dongle shield `corne_dongle` | `config/boards/shields/corne_dongle/` | dongle | DTS/Kconfig |
-| C2 | Left-half flash layout overlays (central, peripheral) | `config/boards/shields/corne_left_dual/` or snippets | left | DTS |
+| C2 | Left-half flash layout overlays (central, peripheral) | `config/boards/shields/corne_left_dual/`: shields `corne_left_dual_central`, `corne_left_dual_peripheral` | left | DTS |
 | C3 | Boot stub | `stub/` | left | bare-metal C, own build |
 | C4 | `dual-mode` code: mode store, `&dual_mode` behavior, power-on override | `config/dual-mode/` (built through the `config/` Zephyr module, §5.9) | left (both images), dongle, right | C + DTS bindings |
 | C5 | Image packer (stub + central + peripheral → one UF2) | `scripts/pack_left.py` + Justfile recipe | host | Python |
@@ -190,8 +190,8 @@ Also confirmed in source:
 | --- | --- | --- | --- | --- |
 | `corne_dongle-nice_nano` | `nice_nano//zmk` | `corne_dongle` | — | spare nice!nano |
 | `corne_dongle-prospector` | `xiao_ble//zmk` | `corne_dongle prospector_adapter` | — | Prospector |
-| `corne_left_central` | `nice_nano//zmk` | `corne_left nice_view_adapter nice_view_custom` | central layout overlay | input to packer |
-| `corne_left_peripheral` | `nice_nano//zmk` | same | `-DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n` + peripheral layout overlay | input to packer |
+| `corne_left_dual_central` | `nice_nano//zmk` | `corne_left corne_left_dual_central nice_view_adapter nice_view_custom` | — | input to packer only |
+| `corne_left_dual_peripheral` | `nice_nano//zmk` | `corne_left corne_left_dual_peripheral nice_view_adapter nice_view_custom` | `-DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n` | input to packer only |
 | `corne_left_dual.uf2` | — | — | packer: stub + both images (update) | left half |
 | `corne_left_dual_init.uf2` | — | — | packer: same + `0xFF` over mode and settings | left half, first install / reset |
 | `corne_right` | `nice_nano//zmk` | `corne_right nice_view_adapter nice_view_custom` | multi-dongle | right half |
@@ -209,7 +209,7 @@ zmk-config/
 │   ├── zephyr/module.yml             # name: zmk-config; cmake + kconfig
 │   ├── Kconfig, CMakeLists.txt       # module entry points; pull in dual-mode/
 │   ├── boards/shields/corne_dongle/  # C1
-│   ├── boards/shields/corne_left_dual/ # C2 overlays: central.overlay, peripheral.overlay (or snippets)
+│   ├── boards/shields/corne_left_dual/ # C2: shields corne_left_dual_{central,peripheral} + shared layout dtsi
 │   ├── dts/bindings/                 # zmk,dual-mode + zmk,behavior-dual-mode
 │   ├── dts/behaviors/dual_mode.dtsi  # the &dual_mode behavior node
 │   ├── dual-mode/                    # C4 sources (src/, include/)
