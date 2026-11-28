@@ -227,6 +227,20 @@ Also confirmed in source:
 - `settings_nvs.c` honors `chosen { zephyr,settings-partition }`.
 - nice!nano code partition `0x26000`, size `0xC6000`; storage `0xEC000`, size `0x8000`.
 
+### 6.1 Hardware finding (Nov 28, Checkpoint 3) — blocks Option A as built
+
+The left nice!nano runs **UF2 Bootloader 0.5.0** (Apr 2021, `INFO_UF2.TXT`), not the `0ee8343` source checked in the spike. Its virtual disk maps flash `0x01000–0xAD000` only (`CURRENT.UF2` = 2752 blocks). Dump of the left half after flashing `corne_left_dual_init.uf2` and switching to dongle mode:
+
+- stub, mode record (`DONGLE`), central image: byte-identical to the build.
+- peripheral image `0x8C000–0xAD000`: identical except the page `0xAC000–0xAD000`, which is **erased** (0xFF).
+- everything from `0xAD000` up (rest of the peripheral image to `0xDD720`, both settings partitions) is outside the bootloader's range and can't be checked via UF2.
+
+Reading: this bootloader drops UF2 blocks at or above `0xAD000`, so the upper ~190 KiB of the peripheral image and the init file's settings wipe were never written, and the last page below the limit was left erased (consistent with the write never completing). Standalone works because the central image ends at `0x86764`. Dongle mode jumps into a truncated image and hangs (blank nice!view, no USB). The stub's vector-table check can't detect a truncated body.
+
+Not affected: right half (ends `0x77B08`), dongle (`0x61500`), stock single-image left (`0x84780`).
+
+Open decision (owner): bootloader update on the left half (verify the new version's UF2 range first), Option B, or a layout that fits under `0xAD000` (needs ~728 KB, only 652 KiB available — does not fit as is).
+
 ## 7. Build targets
 
 | Artifact | Board | Shield | Extra | Flash to |
