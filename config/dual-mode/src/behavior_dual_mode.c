@@ -2,7 +2,12 @@
  * Corne dual-mode: &dual_mode behavior (SPEC §5.5).
  *
  * Runs on the central, so it works from a key on either half:
- *   - left half (store enabled): toggle the stored mode and reboot
+ *   - left half (store enabled): toggle the stored mode and reboot. Done on
+ *     the system work queue: in dongle mode the press arrives inside the BT
+ *     RX thread (ZMK runs forwarded invokes from the GATT write callback),
+ *     where the flash write did not complete (Checkpoint 3, Nov 28). Presses
+ *     in the first OVERRIDE_WINDOW_MS after boot are ignored, so keys still
+ *     held across the reboot can't switch straight back.
  *   - dongle (split central, no store): forward to every peripheral; the
  *     left half acts on it, the right half ignores it
  *   - right half (peripheral, no store): no-op
@@ -11,6 +16,7 @@
 #define DT_DRV_COMPAT zmk_behavior_dual_mode
 
 #include <zephyr/device.h>
+#include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/sys/reboot.h>
 
@@ -29,14 +35,24 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 
-static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
-                                     struct zmk_behavior_binding_event event) {
 #if IS_ENABLED(CONFIG_ZMK_DUAL_MODE_STORE)
+static void toggle_work_cb(struct k_work *work) {
     enum dual_mode next = dual_mode_toggle(dual_mode_store_get());
 
     /* On a failed write, stay in the current mode: no reboot. */
     if (dual_mode_store_set(next) == 0) {
         sys_reboot(SYS_REBOOT_COLD);
+    }
+}
+
+static K_WORK_DEFINE(toggle_work, toggle_work_cb);
+#endif
+
+static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
+                                     struct zmk_behavior_binding_event event) {
+#if IS_ENABLED(CONFIG_ZMK_DUAL_MODE_STORE)
+    if (k_uptime_get() > CONFIG_ZMK_DUAL_MODE_OVERRIDE_WINDOW_MS) {
+        k_work_submit(&toggle_work);
     }
 #elif defined(DUAL_MODE_FORWARD)
     for (uint8_t source = 0; source < BLE_PERIPHERAL_COUNT; source++) {
