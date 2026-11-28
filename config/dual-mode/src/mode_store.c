@@ -12,18 +12,24 @@ LOG_MODULE_REGISTER(dual_mode, CONFIG_ZMK_LOG_LEVEL);
 
 #define DUAL_MODE_PARTITION_ID FIXED_PARTITION_ID(dual_mode_partition)
 
-enum dual_mode dual_mode_store_get(void) {
+int dual_mode_store_read(struct dual_mode_record *rec) {
     const struct flash_area *fa;
+
+    int err = flash_area_open(DUAL_MODE_PARTITION_ID, &fa);
+    if (err) {
+        return err;
+    }
+
+    err = flash_area_read(fa, 0, rec, sizeof(*rec));
+    flash_area_close(fa);
+    return err;
+}
+
+enum dual_mode dual_mode_store_get(void) {
     struct dual_mode_record rec;
 
     /* Any failure means STANDALONE, the safe default (SPEC §5.4). */
-    if (flash_area_open(DUAL_MODE_PARTITION_ID, &fa)) {
-        return DUAL_MODE_STANDALONE;
-    }
-
-    int err = flash_area_read(fa, 0, &rec, sizeof(rec));
-    flash_area_close(fa);
-    if (err) {
+    if (dual_mode_store_read(&rec)) {
         return DUAL_MODE_STANDALONE;
     }
 

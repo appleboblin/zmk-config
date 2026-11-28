@@ -116,6 +116,13 @@ the left half (standalone) or the dongle. Design: `docs/dual-mode/SPEC.md`.
 
 ### Firmware
 
+The left half needs **UF2 bootloader 0.7.0 or newer** (check
+`INFO_UF2.TXT` on the `NICENANO` drive). Older bootloaders (0.5.0, 0.6.x)
+can't write the dongle-mode image and leave it half-written. To update,
+copy `update-nice_nano_bootloader-<version>_nosd.uf2` from the
+[Adafruit releases](https://github.com/adafruit/Adafruit_nRF52_Bootloader/releases)
+onto the drive, wait until it reboots, then reflash the firmware.
+
 `just build` writes these to `firmware/`:
 
 | File | Flash to |
@@ -160,8 +167,8 @@ In dongle mode the `&bt` keys act on the dongle's own (unused) profiles.
 
 ### Recovery
 
-- Stuck or confused left half: flash `corne_left_dual_init.uf2`. This
-  resets it to standalone and clears both roles' bonds. Then re-pair the
+- Stuck or confused left half: flash `corne_left_dual_init.uf2`. It boots
+  standalone and, on that first boot, clears both roles' bonds. Then re-pair the
   right half (`settings_reset` + right firmware), your hosts, and the dongle
   (`settings_reset` + dongle firmware).
 - The bootloader is always reachable by double-tap reset.

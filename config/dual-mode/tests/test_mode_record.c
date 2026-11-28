@@ -51,6 +51,24 @@ int main(void) {
     CHECK(dual_mode_record_decode(&rec) == DUAL_MODE_STANDALONE);
     rec.mode = 3;
     CHECK(dual_mode_record_decode(&rec) == DUAL_MODE_STANDALONE);
+
+    /* INIT record (init UF2): boots STANDALONE, and is recognised */
+    rec.magic = DUAL_MODE_MAGIC;
+    rec.mode = DUAL_MODE_RECORD_INIT;
+    CHECK(dual_mode_record_decode(&rec) == DUAL_MODE_STANDALONE);
+    CHECK(dual_mode_record_is_init(&rec));
+    const unsigned char init_bytes[8] = {0x44, 0x4F, 0x4D, 0x44, 0x49, 0x4E, 0x49, 0x54};
+    CHECK(memcmp(&rec, init_bytes, 8) == 0);
+
+    /* Not INIT: wrong magic, erased, normal records */
+    rec.magic = DUAL_MODE_MAGIC ^ 1u;
+    CHECK(!dual_mode_record_is_init(&rec));
+    memset(&rec, 0xFF, sizeof(rec));
+    CHECK(!dual_mode_record_is_init(&rec));
+    dual_mode_record_encode(DUAL_MODE_STANDALONE, &rec);
+    CHECK(!dual_mode_record_is_init(&rec));
+    dual_mode_record_encode(DUAL_MODE_DONGLE, &rec);
+    CHECK(!dual_mode_record_is_init(&rec));
     rec.mode = 0xFFFFFFFFu;
     CHECK(dual_mode_record_decode(&rec) == DUAL_MODE_STANDALONE);
 

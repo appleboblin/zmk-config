@@ -27,3 +27,7 @@ void dual_mode_record_encode(enum dual_mode mode, struct dual_mode_record *rec) 
 enum dual_mode dual_mode_toggle(enum dual_mode mode) {
     return (mode == DUAL_MODE_DONGLE) ? DUAL_MODE_STANDALONE : DUAL_MODE_DONGLE;
 }
+
+bool dual_mode_record_is_init(const struct dual_mode_record *rec) {
+    return rec->magic == DUAL_MODE_MAGIC && rec->mode == DUAL_MODE_RECORD_INIT;
+}

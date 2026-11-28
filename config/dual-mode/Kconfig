@@ -19,6 +19,14 @@ config ZMK_DUAL_MODE_STORE
       only in images that declare that partition (the dual-role left half).
       Without it, &dual_mode is a no-op.
 
+config ZMK_DUAL_MODE_FIRST_INSTALL_INIT_PRIORITY
+    int "First-install settings wipe init priority"
+    default 60
+    depends on ZMK_DUAL_MODE_STORE && ZMK_SPLIT_ROLE_CENTRAL
+    help
+      POST_KERNEL priority of the INIT-record settings wipe. Must run after
+      the flash driver (FLASH_INIT_PRIORITY) and before settings are loaded.
+
 config ZMK_DUAL_MODE_OVERRIDE_WINDOW_MS
     int "Power-on override window (ms)"
     default 2000

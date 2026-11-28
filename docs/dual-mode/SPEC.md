@@ -98,7 +98,7 @@ Separate settings partitions mean BT bonds are per-role: central image stores ho
 - Write = erase page + write 8 bytes, via Zephyr `flash_area_*`. Only C4 writes it.
 - The packer (C5) emits two UF2s from the same images:
   - `corne_left_dual.uf2` (**update**): no blocks for the mode page or either settings partition, so reflashing keeps the current mode and both roles' bonds.
-  - `corne_left_dual_init.uf2` (**first install / reset**): additionally writes `0xFF` over the mode page and both settings partitions. Required the first time, because after Phase 2 those regions hold old code and the old peripheral bonds, which NVS cannot mount cleanly.
+  - `corne_left_dual_init.uf2` (**first install / reset**): additionally writes an INIT record (`magic`, `mode = 0x54494E49` "INIT") over the mode page. The stub boots the central image for it; the central image erases both settings partitions at `POST_KERNEL` (before `settings_load()`) and writes STANDALONE (`src/first_install.c`). The settings partitions can't be erased by UF2: they sit above the bootloader's `0xEA000` limit (§6.1). A corrupted or erased record only means STANDALONE, never a wipe.
 - Verified in the Adafruit bootloader source (`0ee8343`): UF2 writes are read-modify-write per 4 KiB page, untouched pages are preserved, and `0xFF` blocks leave a page erased. UF2 installs store `bank_0_crc = 0`, so the bootloader does no CRC check and runtime writes to the mode page cannot invalidate the app.
 - The stock `settings_reset` image does **not** work for this layout: it is linked at `0x26000` (overwriting the stub) and clears only `0xEC000`. Use `corne_left_dual_init.uf2` instead.
 
@@ -250,7 +250,7 @@ Confirmed in the bootloader source (`adafruit/Adafruit_nRF52_Bootloader`, read N
 - No version accepts UF2 writes at or above `0xEA000`. The `0xEA000–0xF4000` area (40 KiB) is reserved for application data and only writable at runtime.
 - A drag-and-drop self-update exists: `update-nice_nano_bootloader-<ver>_nosd.uf2` (UF2 family `0xd663823c`; 0.5.0 already handles that family). Latest: 0.11.0 (2026-05-21). The new bootloader is staged inside the app area, so the application must be reflashed afterwards.
 
-Consequences for Option A (proposal, awaiting owner approval):
+Consequences for Option A (approved Nov 28; left bootloader updated to 0.11.0 the same day, `CURRENT.UF2` now ends at `0xEA000`; fixes 2 and 3 implemented):
 1. The left half needs bootloader ≥ 0.7.0. Then `corne_left_dual.uf2` fits (highest address `0xDD720` < `0xEA000`).
 2. `corne_left_dual_init.uf2` can't erase the settings partitions by UF2 (`0xE4000–0xF4000` crosses `0xEA000`). Instead: init writes `0xFF` over the mode page only, and the central image wipes both settings partitions at runtime when it boots with an erased mode page (first install), before settings load, then writes STANDALONE.
 3. The packer refuses any block at or above `0xEA000`, so this can't recur silently.

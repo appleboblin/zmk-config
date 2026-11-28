@@ -6,11 +6,17 @@ image, then writes two UF2s with Zephyr's uf2conv.py:
 
   corne_left_dual.uf2       update: no blocks for the mode page or either
                             settings partition, so mode and bonds are kept
-  corne_left_dual_init.uf2  first install / reset: also writes 0xFF over the
-                            mode page and both settings partitions
+  corne_left_dual_init.uf2  first install / reset: also writes the INIT record
+                            over the mode page; the central image then wipes
+                            both settings partitions at boot (first_install.c)
 
-Fails on any image outside its partition, a wrong start address, or an
-overlap, and checks the finished UF2s block by block.
+The UF2 bootloader (>= 0.7.0 on nRF52840) only accepts blocks below
+0xEA000; a block above it is dropped and the whole write never completes
+(SPEC §6.1). Both files must stay below that.
+
+Fails on any image outside its partition, a wrong start address, an overlap
+or a block past the bootloader limit, and checks the finished UF2s block by
+block.
 """
 
 import argparse
@@ -35,8 +41,18 @@ PERIPHERAL = ("peripheral", 0x8C000, 0xE4000)
 PERIPHERAL_SETTINGS = ("peripheral settings", 0xE4000, 0xEC000)
 CENTRAL_SETTINGS = ("central settings", 0xEC000, 0xF4000)
 
-# Regions the update file must not touch and the init file must erase.
+# Regions the update file must not touch.
 PRESERVED = [MODE, PERIPHERAL_SETTINGS, CENTRAL_SETTINGS]
+
+# Highest address + 1 the UF2 bootloader writes: BOOTLOADER_REGION_START
+# (0xF4000) - DFU_APP_DATA_RESERVED (10 * 4096) on nRF52840, bootloader
+# 0.7.0-0.11.0 (src/usb/uf2/uf2cfg.h). Bootloader 0.5.0/0.6.x: 0xAD000.
+UF2_WRITE_END = 0xEA000
+
+# Mode record written by the init file (config/dual-mode/include/dual_mode/mode.h)
+DUAL_MODE_MAGIC = 0x444D4F44
+DUAL_MODE_RECORD_INIT = 0x54494E49
+INIT_RECORD = struct.pack("<II", DUAL_MODE_MAGIC, DUAL_MODE_RECORD_INIT)
 
 
 def fail(msg):
@@ -123,8 +139,10 @@ def main():
         if used:
             lo, hi = used
             detail = f"{hi - lo:>7} B used, {end - hi:>6} B free"
+        elif name == "mode":
+            detail = "kept (update) / INIT record (init)"
         else:
-            detail = "kept (update) / erased 0xFF (init)"
+            detail = "kept; wiped at runtime after an init flash"
         print(f"  {start:#07x}-{end:#07x}  {name:<20} {detail}")
 
     args.work_dir.mkdir(parents=True, exist_ok=True)
@@ -142,7 +160,8 @@ def main():
     for name, start, end in PRESERVED:
         if any(s < end and e > start for s, e in merged.segments()):
             fail(f"an image has data in the {name} region")
-        init.puts(start, b"\xff" * (end - start))
+    _, mode_start, mode_end = MODE
+    init.puts(mode_start, INIT_RECORD + b"\xff" * (mode_end - mode_start - len(INIT_RECORD)))
     init.write_hex_file(str(init_hex))
 
     to_uf2(args.uf2conv, update_hex, update_uf2)
@@ -150,15 +169,24 @@ def main():
 
     # Check the results block by block.
     upd = read_uf2(update_uf2)
+    ini = read_uf2(init_uf2)
+    for uf2, blocks in ((update_uf2, upd), (init_uf2, ini)):
+        top = max(blocks) + 256
+        if top > UF2_WRITE_END:
+            fail(f"{uf2.name}: data up to {top:#07x}, past the bootloader's UF2 limit "
+                 f"{UF2_WRITE_END:#07x}; the bootloader would never finish writing it")
     for addr in upd:
         for region in PRESERVED:
             if in_region(addr, region) or in_region(addr + 255, region):
                 fail(f"{update_uf2.name}: block at {addr:#07x} touches the {region[0]} region")
-    ini = read_uf2(init_uf2)
-    for name, start, end in PRESERVED:
-        for addr in range(start, end, 256):
-            if ini.get(addr) != b"\xff" * 256:
-                fail(f"{init_uf2.name}: {name} block at {addr:#07x} missing or not 0xFF")
+    for addr in range(mode_start, mode_end, 256):
+        if addr not in ini:
+            fail(f"{init_uf2.name}: mode page block at {addr:#07x} missing")
+    if ini[mode_start][:len(INIT_RECORD)] != INIT_RECORD:
+        fail(f"{init_uf2.name}: mode page does not start with the INIT record")
+    for addr in ini:
+        if addr not in upd and not mode_start <= addr < mode_end:
+            fail(f"{init_uf2.name}: unexpected block at {addr:#07x}")
     for addr, payload in upd.items():
         if ini.get(addr) != payload:
             fail(f"{init_uf2.name}: block at {addr:#07x} differs from the update file")
