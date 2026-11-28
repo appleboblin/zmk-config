@@ -166,6 +166,48 @@ Built into: left central image, left peripheral image, dongle, right half. All f
 - No `board_root` / `dts_root` in `module.yml`: ZMK already adds `ZMK_CONFIG` as a board and DTS root when `config/boards/` exists (`zmk/app/keymap-module/modules/modules.cmake`).
 - Host-side tools (`stub/`, `scripts/`) stay at the repo root; they are not part of the module.
 
+### 5.10 Left nice!view in dongle mode (draft, Nov 28 — awaiting owner approval)
+
+Owner requirement: standalone left screen unchanged (USB or BT icon, profiles, layer). Dongle-mode left screen: a **dongle icon** where the USB/BT icon is, and the **active layer** in the bottom band. Right half unchanged.
+
+Constraint: in dongle mode the keymap runs on the dongle. ZMK's layer event and `keymap.c` are central-only, and the split protocol has no layer message (central commands: poll, invoke behavior, physical layout, HID indicators). So the layer must be sent explicitly.
+
+**C7a: layer relay** (`config/dual-mode/`, no ZMK patches)
+- Hidden behavior node `dm_layer` (`zmk,behavior-dual-mode-layer`, one param = layer index), defined in `dual_mode.dtsi` so every image has it. Not bound to any key.
+- Dongle (`CONFIG_ZMK_DUAL_MODE_LAYER_RELAY`, default y on the split central without the store): a `zmk_layer_state_changed` listener calls `zmk_split_central_invoke_behavior()` with `&dm_layer <zmk_keymap_highest_layer_active()>` for every peripheral slot. It sends again when a peripheral connects (`zmk_split_peripheral_status_changed`), so a reconnecting left half gets the current layer. Slots that aren't connected return an error, which is ignored. No left/right slot mapping needed.
+- Peripherals: the `dm_layer` driver raises a new event `dual_mode_layer_changed { uint8_t layer; }` only when `CONFIG_ZMK_DUAL_MODE_LAYER_DISPLAY=y` (set in `corne_left_dual_peripheral.conf`). The right half has it off and ignores the invoke.
+- Cost: one small BLE write per layer change.
+
+**C7b: nice-view-custom** (owner's repo; diff proposed for review, owner pushes)
+- New option `NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE` (bool, default n). When on, the peripheral screen:
+  - top band, connected: draws a new 10×16 1-bit `dongle_icon` (same format as `bt_rune.c`) instead of the BT rune. Must differ from `LV_SYMBOL_USB`, which the standalone screen uses for USB output. Disconnected: unchanged (`LV_SYMBOL_CLOSE`).
+  - bottom band: subscribes to `dual_mode_layer_changed` and draws the layer name, resolved on the peripheral from the keymap devicetree (`display-name`, else `Layer N`, matching the central screen). Before the first message: blank.
+- The option includes `<dual_mode/events.h>` from this repo's module; nice-view-custom builds unchanged when it is off.
+- Replaces `CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_LABEL="DONGLE"` in `corne_left_dual_peripheral.conf`.
+
+Proposed dongle icon (10×16, `X` = foreground):
+
+```
+..XXXXXX..
+..X....X..
+..X.XX.X..
+..X....X..
+..XXXXXX..
+.XXXXXXXX.
+.X......X.
+.X......X.
+.X..XX..X.
+.X..XX..X.
+.X......X.
+.X......X.
+.X......X.
+.X......X.
+.XXXXXXXX.
+..........
+```
+
+Open: whether the Prospector (Phase 4) changes any of this. It is a central, so it uses the same relay; only the left-screen part is affected, and it isn't.
+
 ## 6. Verified facts (Nov 28 spike, build-only)
 
 | Image | Board | Flash |
