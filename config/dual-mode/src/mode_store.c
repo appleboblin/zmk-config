@@ -16,16 +16,14 @@ enum dual_mode dual_mode_store_get(void) {
     const struct flash_area *fa;
     struct dual_mode_record rec;
 
-    int err = flash_area_open(DUAL_MODE_PARTITION_ID, &fa);
-    if (err) {
-        LOG_ERR("Failed to open mode partition (%d)", err);
+    /* Any failure means STANDALONE, the safe default (SPEC §5.4). */
+    if (flash_area_open(DUAL_MODE_PARTITION_ID, &fa)) {
         return DUAL_MODE_STANDALONE;
     }
 
-    err = flash_area_read(fa, 0, &rec, sizeof(rec));
+    int err = flash_area_read(fa, 0, &rec, sizeof(rec));
     flash_area_close(fa);
     if (err) {
-        LOG_ERR("Failed to read mode record (%d)", err);
         return DUAL_MODE_STANDALONE;
     }
 

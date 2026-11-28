@@ -72,7 +72,7 @@ Owner decisions (Nov 28): 3.1 wiring = extra shields `corne_left_dual_central` /
 
 ## Phase 5 — polish (each item needs owner approval first)
 
-- Show mode on the nice!view (nice-view-custom).
+- Show mode on the nice!view (nice-view-custom). Done without module changes (Nov 28): the dongle-mode image sets `CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_LABEL="DONGLE"` in `config/corne_left_dual_peripheral.conf`; standalone shows the central screen (BT profiles + layer).
 - Mitigate the right-half central race (§5.7).
 - `keymap-drawer` label for `&dual_mode`.
 
