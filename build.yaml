@@ -17,3 +17,17 @@ include:
     shield: corne_left nice_view_adapter nice_view_custom
   - board: nice_nano//zmk
     shield: corne_right nice_view_adapter nice_view_custom
+  # Dongle for dual-mode: central with no keys, USB to the host
+  - board: nice_nano//zmk
+    shield: corne_dongle
+  # Clears bonds; flash before switching between standalone and dongle mode
+  - board: nice_nano//zmk
+    shield: settings_reset
+  # Dual-role left half (Phase 3): packer inputs only, do not flash these alone
+  - board: nice_nano//zmk
+    shield: corne_left corne_left_dual_central nice_view_adapter nice_view_custom
+    artifact-name: corne_left_dual_central
+  - board: nice_nano//zmk
+    shield: corne_left corne_left_dual_peripheral nice_view_adapter nice_view_custom
+    cmake-args: -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n
+    artifact-name: corne_left_dual_peripheral

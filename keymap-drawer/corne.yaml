@@ -14,16 +14,16 @@ layers:
   - J
   - ;
   - {t: ESC, h: LCTRL}
-  - {t: N, h: LCTRL}
-  - {t: R, h: LALT}
-  - {t: T, h: LSHFT}
-  - {t: S, h: LGUI}
+  - N
+  - R
+  - T
+  - S
   - G
   - Y
-  - {t: H, h: RGUI}
-  - {t: A, h: LSHFT}
-  - {t: E, h: LALT}
-  - {t: I, h: RCTRL}
+  - H
+  - A
+  - E
+  - I
   - ', ?'
   - {t: Shift, s: CapsWord}
   - Q
@@ -57,16 +57,16 @@ layers:
   - P
   - \
   - {t: ESC, h: LCTRL}
-  - {t: A, h: LCTRL}
-  - {t: S, h: LALT}
-  - {t: D, h: LSHFT}
-  - {t: F, h: LGUI}
+  - A
+  - S
+  - D
+  - F
   - G
   - H
-  - {t: J, h: RGUI}
-  - {t: K, h: RSHFT}
-  - {t: L, h: RALT}
-  - {t: ;, h: RCTRL}
+  - J
+  - K
+  - L
+  - ;
   - ''''
   - {t: Shift, s: CapsWord}
   - Z
@@ -276,7 +276,7 @@ layers:
   - {type: trans}
   - → QWERTY
   - → Graphite
-  - {type: trans}
+  - Dongle ⇄ BT
   - {type: trans}
   - {type: trans}
   - {type: trans}

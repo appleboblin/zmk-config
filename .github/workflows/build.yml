@@ -3,3 +3,50 @@ on: [push, pull_request, workflow_dispatch]
 jobs:
   build:
     uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@main
+
+  # Pack the dual-mode left half (stub + both images) into flashable UF2s.
+  # ZMK's workflow can't run extra steps, so this runs after it and swaps the
+  # two packer inputs in the "firmware" artifact for the packed files.
+  pack-left:
+    needs: build
+    runs-on: ubuntu-latest
+    container:
+      image: zmkfirmware/zmk-build-arm:stable
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: firmware
+          path: firmware
+
+      - name: Build the stub and pack the left half
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v python3 && python3 --version
+          # The ZMK build image has no pip3 command; try what's there.
+          if ! python3 -c "import intelhex" 2>/dev/null; then
+            python3 -m pip install -q intelhex 2>/dev/null \
+              || python3 -m pip install -q --break-system-packages intelhex 2>/dev/null \
+              || { apt-get update -qq && apt-get install -y -qq python3-intelhex; }
+          fi
+          python3 -c "import intelhex; print('intelhex ok')"
+          sdk="${ZEPHYR_SDK_INSTALL_DIR:-$(ls -d /opt/zephyr-sdk-* | head -1)}"
+          echo "Zephyr SDK: $sdk"
+          scripts/build_stub.sh "$sdk/arm-zephyr-eabi/bin/arm-zephyr-eabi" "$PWD" build/stub
+          python3 scripts/pack_left.py \
+            --stub build/stub/stub.hex \
+            --central firmware/corne_left_dual_central.uf2 \
+            --peripheral firmware/corne_left_dual_peripheral.uf2 \
+            --work-dir build/pack \
+            --out-dir firmware
+          # Packer inputs only; they don't boot on their own.
+          rm firmware/corne_left_dual_central.uf2 firmware/corne_left_dual_peripheral.uf2
+          ls -l firmware
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: firmware
+          overwrite: true

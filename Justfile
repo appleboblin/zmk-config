@@ -10,17 +10,17 @@ current := absolute_path('')
 # parse build.yaml and filter targets by expression
 _parse_targets $expr:
   #!/usr/bin/env bash
-  attrs="[.board, .shield, .snippet, .\"artifact-name\"]"
+  attrs="[.board, .shield, .snippet, .\"artifact-name\", .\"cmake-args\"]"
   filter="(($attrs | map(. // [.]) | combinations), ((.include // {})[] | $attrs)) | join(\",\")"
   echo "$(yq -r "$filter" build.yaml | grep -v "^," | grep -i "${expr/#all/.*}")"
 
 # build firmware for single board & shield combination
-_build_single $board $shield *west_args:
+_build_single $board $shield $artifact_name='' $cmake_args='' *west_args:
   #!/usr/bin/env bash
   set -euo pipefail
   echo "${board}"
   echo "${shield}"
-  artifact="${shield:+${shield// /+}-}${board%%/*}"
+  artifact="${artifact_name:-${shield:+${shield// /+}-}${board%%/*}}"
   build_dir="{{ build / '$artifact' }}"
   modules=$(yq '.manifest.projects[].name' config/west.yml | tr -d '"' | grep -Ev '^(zmk|zephyr)$' | paste -sd ' ' -)
   modules=$(printf "{{ current }}/%s;" $modules)
@@ -29,9 +29,14 @@ _build_single $board $shield *west_args:
   west build -s zmk/app -d "$build_dir" -b $board -- \
     -DSHIELD="${shield:+${shield// /;}}" \
     -DZMK_CONFIG="{{ config }}" \
-    -DZMK_EXTRA_MODULES="${modules}"
+    -DZMK_EXTRA_MODULES="${modules}" \
+    ${cmake_args}
 
-  if [[ -f "$build_dir/zephyr/zmk.uf2" ]]; then
+  # Dual-mode left images are packer inputs only (just pack-left); they
+  # don't boot on their own, so keep them out of firmware/.
+  if [[ $artifact == corne_left_dual_* ]]; then
+    exit 0
+  elif [[ -f "$build_dir/zephyr/zmk.uf2" ]]; then
     mkdir -p "{{ out }}" && cp "$build_dir/zephyr/zmk.uf2" "{{ out }}/$artifact.uf2"
   else
     mkdir -p "{{ out }}" && cp "$build_dir/zephyr/zmk.bin" "{{ out }}/$artifact.bin"
@@ -44,12 +49,14 @@ build *expr='all':
   targets=$(just _parse_targets {{ expr }})
 
   [[ -z $targets ]] && echo "No matching targets found. Aborting..." >&2 && exit 1
-  targets=$(echo "$targets" | cut -d',' -f1-2)
-  # Process each line
-  while IFS=',' read -r board shield _; do
-      # Output the first two targets, if available
-      just _build_single "${board}" "${shield:+$shield}"
+  # Process each line: board,shield,snippet,artifact-name,cmake-args
+  pack=0
+  while IFS=',' read -r board shield _snippet artifact_name cmake_args; do
+      just _build_single "${board}" "${shield}" "${artifact_name}" "${cmake_args}"
+      [[ $artifact_name == corne_left_dual_* ]] && pack=1
   done <<< "$targets"
+  # A dual-mode left image was built: repack the left-half UF2s.
+  if (( pack )); then just _pack-left; fi
 
 # clear build cache and artifacts
 clean:
@@ -74,7 +81,7 @@ init:
 
   # add git repo to .gitignore
   while IFS= read -r proj; do
-    grep -qxF "$proj" .gitignore || echo "$proj" >> .gitignore
+    grep -qxF "/$proj" .gitignore || echo "/$proj" >> .gitignore  # anchored: config/zephyr/ is tracked
   done < <(
     yq  '.manifest.projects[].name' config/west.yml \
     | tr -d '"'
@@ -92,14 +99,45 @@ update:
 upgrade-sdk:
     nix flake update --flake .
 
-# draw keymap diagram(s) into keymap-drawer/
+# draw the keymap diagram into keymap-drawer/ (corne.keymap only, like CI;
+# corne_dongle.keymap just includes it)
 draw:
   #!/usr/bin/env bash
   set -euo pipefail
   mkdir -p keymap-drawer
-  for km in config/*.keymap; do
+  for km in config/corne.keymap; do
     name=$(basename "$km" .keymap)
     keymap -c keymap_drawer.config.yaml parse -z "$km" > "keymap-drawer/$name.yaml"
     keymap -c keymap_drawer.config.yaml draw "keymap-drawer/$name.yaml" > "keymap-drawer/$name.svg"
     echo "drew keymap-drawer/$name.svg"
   done
+
+# host test for the dual-mode record helpers (PLAN 3.3)
+test-dual-mode:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  mkdir -p "{{ build }}/test"
+  dm="{{ config }}/dual-mode"
+  cc -std=c11 -Wall -Wextra -Werror -I "$dm/include" \
+    "$dm/src/mode_record.c" "$dm/tests/test_mode_record.c" -o "{{ build }}/test/test_mode_record"
+  "{{ build }}/test/test_mode_record"
+  cc -std=c11 -Wall -Wextra -Werror -I "{{ current }}/stub" \
+    "{{ current }}/stub/crc32.c" "{{ current }}/stub/test_crc32.c" -o "{{ build }}/test/test_crc32"
+  "{{ build }}/test/test_crc32"
+
+# build the dual-mode boot stub (PLAN 3.6): .build/stub/stub.{elf,hex,lst}
+build-stub:
+  "{{ current }}/scripts/build_stub.sh" "${ZEPHYR_SDK_INSTALL_DIR}/arm-zephyr-eabi/bin/arm-zephyr-eabi" "{{ current }}" "{{ build }}/stub"
+
+# build both dual-mode left images and pack them (PLAN 3.7)
+pack-left:
+  just build corne_left_dual
+
+# pack the already-built dual-mode left images + stub into firmware/corne_left_dual{,_init}.uf2
+_pack-left: build-stub
+  python3 -I "{{ current }}/scripts/pack_left.py" \
+    --stub "{{ build }}/stub/stub.hex" \
+    --central "{{ build }}/corne_left_dual_central/zephyr/zmk.hex" \
+    --peripheral "{{ build }}/corne_left_dual_peripheral/zephyr/zmk.hex" \
+    --work-dir "{{ build }}/pack" \
+    --out-dir "{{ out }}"

@@ -9,9 +9,12 @@ manifest:
       url-base: https://github.com/urob
     - name: appleboblin
       url-base: https://github.com/appleboblin
+    - name: kristijanribaric
+      url-base: https://github.com/kristijanribaric
   projects:
     - name: zmk
       remote: zmkfirmware
+      revision: 4de313367288aad5aeaa1243890e40dc813f7008 # main @ 2026-11-14 (SPEC §4)
       import: app/west.yml
     - name: zmk-helpers
     - name: zmk-auto-layer
@@ -24,5 +27,8 @@ manifest:
     - name: nice-view-custom
       remote: appleboblin
       revision: main
+    - name: zmk-multi-dongle
+      remote: kristijanribaric
+      revision: 2795890071767f8e6f3a0ebdc51dac33e5a6c903 # 2026-11-24 (PLAN 3.8)
   self:
     path: config
