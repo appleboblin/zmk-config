@@ -61,6 +61,13 @@ Owner decisions (Nov 28): 3.1 wiring = extra shields `corne_left_dual_central` /
 | Reflash `corne_left_dual.uf2` (update file) | Mode and bonds kept |
 | Standalone with the dongle unplugged | Right half joins the left; BT profiles work |
 
+**Checkpoint 3 result (Nov 28): all tests pass** on the owner's hardware, after three fixes found during testing:
+1. The left nice!nano's bootloader 0.5.0 only writes UF2 blocks below `0xAD000`; updated to 0.11.0 (limit `0xEA000`). Init now writes an INIT record and the central image wipes settings at boot; the packer refuses blocks at or above `0xEA000` (SPEC §6.1).
+2. Behavior node names must be ≤ 8 characters for the BLE split protocol (`dual_mode` arrived as `dual_mod`); renamed to `dualmode`, with a `BUILD_ASSERT` (SPEC §5.5).
+3. The `&dual_mode` toggle runs on the system work queue and ignores presses in the first 2 s after boot.
+
+Open after Phase 3: stub image checksum (§6.1 item 4, owner to decide); CI doesn't run the packer, so `corne_left_dual*.uf2` are local builds only.
+
 ## Phase 4 — Prospector
 
 | # | Task | Acceptance |
