@@ -26,7 +26,14 @@ at the bottom.
 | --- | --- | --- |
 | Left, standalone | USB or Bluetooth icon | Bluetooth profiles + layer name |
 | Left, dongle mode | dongle icon | layer name (sent by the dongle) |
-| Right | Bluetooth icon (connected) or ✕ | — |
+| Right, connected to the dongle | dongle icon | layer name (sent by the dongle) |
+| Right, connected to the left half | Bluetooth icon | — |
+| Either half, not connected | ✕ | — |
+
+The dongle icon appears a few seconds after a half connects to the dongle,
+once the dongle has sent the first layer. Until then the half shows the
+Bluetooth icon. That's also how the right half tells the dongle from the
+left half: only the dongle sends layers.
 
 The art is `config/jigglypuff.c`, generated from `config/jigglypuff.png`
 and enabled in `config/corne.conf`:
