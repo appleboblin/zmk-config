@@ -30,7 +30,7 @@ Only the left half changes role. The right half is always a peripheral.
 | D1a | Endgame trackball stays separate: stock efogtech firmware + its own ESB dongle / BT. Not part of this repo. |
 | D2a | Mode switch = `&dual_mode` key on the SYS layer: persist flag, reboot. |
 | D3 | Left-half dual-role = **Option A**: two stock ZMK images + boot stub (sizes verified, §6). Option B is fallback only. |
-| D4 | Final dongle = Prospector. Interim dongle = spare nice!nano (no display). |
+| D4 | Final dongle = Prospector. Interim dongle = spare nice!nano (no display). Owner update Nov 28: keep both as interchangeable dongles if the Prospector is ordered (§5.11). |
 | D5 | Dongle output is USB only. No host BT profiles paired on the dongle. |
 | D6 | Power-on override key forces **standalone**. Key position is set at build time in `config/corne.keymap`. |
 | D7 | `&bt` keys in dongle mode act on the dongle's unused profiles — accepted, no mode-aware keys. |
@@ -60,7 +60,7 @@ Only the left half changes role. The right half is always a peripheral.
 
 | # | Component | Location | Runs on | Type |
 | --- | --- | --- | --- | --- |
-| C1 | Dongle shield `corne_dongle` | `config/boards/shields/corne_dongle/` | dongle | DTS/Kconfig |
+| C1 | Dongle shield `corne_dongle` | `config/boards/shields/corne_dongle/` | dongle (nice!nano; Prospector planned, §5.11) | DTS/Kconfig |
 | C2 | Left-half flash layout overlays (central, peripheral) | `config/boards/shields/corne_left_dual/`: shields `corne_left_dual_central`, `corne_left_dual_peripheral` | left | DTS |
 | C3 | Boot stub | `stub/` | left | bare-metal C, own build |
 | C4 | `dual-mode` code: mode store, `&dual_mode` behavior, power-on override | `config/dual-mode/` (built through the `config/` Zephyr module, §5.9) | left (both images), dongle, right | C + DTS bindings |
@@ -154,7 +154,7 @@ Built into: left central image, left peripheral image, dongle, right half. All f
 - Shield `corne_dongle`: mock kscan, the two Corne matrix transforms and `foostan_corne_{5,6}col` physical layouts, copied from `zmk/app/boards/shields/corne/corne.dtsi` **without** the OLED/kscan nodes. The Nov 28 spike version of this shield built cleanly.
 - `Kconfig.defconfig`: `ZMK_SPLIT=y`, `ZMK_SPLIT_ROLE_CENTRAL=y`, `ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS=2`, keyboard name "Corne".
 - Keymap: `config/corne_dongle.keymap` containing only `#include "corne.keymap"`. (Not strictly required: ZMK also tries the shield name with `_suffix` parts stripped, so `corne.keymap` would be found. Kept so the build log names the dongle keymap.)
-- Conf: the same fallback means ZMK merges `config/corne.conf` into the dongle, then `config/corne_dongle.conf` (later wins). HKRO, USB wake and BT TX power are inherited. `corne_dongle.conf` turns off what is half-specific (`CONFIG_ZMK_DISPLAY=n`, `CONFIG_ZMK_SLEEP=n`) and sets `CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING=y`. Expect harmless Kconfig warnings for the inherited nice!view and idle-sleep symbols. Anything added to `corne.conf` later reaches the dongle unless overridden here.
+- Conf: the same fallback means ZMK merges `config/corne.conf` into the dongle, then `config/corne_dongle.conf` (later wins). HKRO, USB wake and BT TX power are inherited. `corne_dongle.conf` turns off what is half-specific (`CONFIG_ZMK_DISPLAY=n`, `CONFIG_ZMK_SLEEP=n`) and sets `CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING=y`. Expect harmless Kconfig warnings for the inherited nice!view and idle-sleep symbols. Anything added to `corne.conf` later reaches the dongle unless overridden here. (Planned, PLAN 4.2: `CONFIG_ZMK_DISPLAY=n` moves to `corne_dongle_nice_nano.conf`, so a Prospector build keeps its display; §5.11.)
 - Interim board: `nice_nano//zmk`. Final: `xiao_ble//zmk` + `prospector_adapter`.
 
 ### 5.7 Right half (C6)
@@ -218,7 +218,7 @@ Proposed dongle icon (10×16, `X` = foreground):
 ..........
 ```
 
-Open: whether the Prospector (Phase 4) changes any of this. It is a central, so it uses the same relay; only the left-screen part is affected, and it isn't.
+The Prospector (Phase 4, §5.11) is also a central, so the relay and the left-screen display work the same with it.
 
 ### 5.11 Prospector as a second dongle (planned, Nov 28)
 
@@ -227,7 +227,10 @@ Goal: the Prospector (`xiao_ble//zmk` + `prospector_adapter`) is a second dongle
 **Firmware**
 - Prospector build: shield `corne_dongle prospector_adapter`, artifact `corne_dongle-prospector`. Module `carrefinho/prospector-zmk-module` @ `ed98221` (`feat/new-status-screens`, Zephyr 4.1, marked work-in-progress; last upstream push Feb 17, 2026; `main` is ZMK v0.3 only).
 - It runs the same dongle code as the nice!nano: the `&dual_mode` forward, the 15 s hand-off, and the layer relay. All of these come from the `config/` module and `corne.conf`, not from the board.
-- Conf layering: ZMK merges `corne_dongle_<board>.conf`, `corne_dongle.conf`, `corne.conf`, then `corne_dongle_<board>.conf` and `corne_dongle.conf` again (verified Nov 28 with a probe file). Later files win. `CONFIG_ZMK_DISPLAY=n` moves from `corne_dongle.conf` to `corne_dongle_nice_nano.conf`, so it applies only to the nice!nano dongle; the Prospector keeps `ZMK_DISPLAY=y` from `corne.conf` (the module's `Kconfig.defconfig` also defaults it to y).
+- Conf layering (`zmk/app/boards/post_boards_shields.cmake`): ZMK merges, in order, `corne_dongle_<board>`, `corne_dongle`, `corne_dongle_<board>`, `corne_dongle`, `corne_<board>`, `corne`, `corne_dongle_<board>`, `corne_dongle` (`.conf`, where they exist). Later files win. A probe `corne_dongle_nice_nano.conf` on Nov 28 showed up in that order in the build log. So `CONFIG_ZMK_DISPLAY=n` moves from `corne_dongle.conf` to `corne_dongle_nice_nano.conf`: it applies only to the nice!nano dongle, and the Prospector keeps `ZMK_DISPLAY=y` from `corne.conf` (the module's `Kconfig.defconfig` also defaults it to y). Anything left in `corne_dongle.conf` loads last and wins on both dongles.
+- Board names in conf filenames are the board without qualifiers: `nice_nano`, `xiao_ble`.
+- Idle: the Prospector screen never blanks. `CONFIG_ZMK_DISPLAY_BLANK_ON_IDLE` defaults to y only for SSD1306, and the module has no idle handling; the ambient light sensor only dims it. `CONFIG_ZMK_IDLE_TIMEOUT` alone turns no screen off (owner choice, PLAN 4.4).
+- XIAO bootloader: the app area starts at `0x27000` (`nrf52840_partition_uf2_sdv7.dtsi`). With a UF2 bootloader older than 0.7.0, blocks at or above `0xAD000` are dropped (§6.1). The spike image ended at `0xABEE8`, about 4 KB below. PLAN 4.3 checks the end address against the owner's `INFO_UF2.TXT`. The packer's `0xEA000` check covers only the left half.
 - Layer names: the Prospector shows `display-name`, falling back to the index. `ZMK_LAYER()` from zmk-helpers already sets `display-name` on every layer.
 
 **Pairing (zmk-multi-dongle on both halves)**
@@ -240,13 +243,14 @@ Goal: the Prospector (`xiao_ble//zmk` + `prospector_adapter`) is a second dongle
 
 - `ZMK_SPLIT_BLE_ANY_CENTRAL` depends on `ZMK_SPLIT_BLE && !ZMK_SPLIT_ROLE_CENTRAL`, so it is valid for the left peripheral image. It reuses ZMK's split GATT service unchanged, so the `&dual_mode` forward and `&dm_layer` keep working.
 - `BT_MAX_CONN` stays 1 on both halves: one central at a time.
-- `zmk-multi-dongle` implies `BT_KEYS_OVERWRITE_OLDEST`. When the key store is full, a new pairing overwrites the oldest key that is not currently in use (Zephyr's aging counter). With the limits above, a third dongle could evict the right half's bond to the left central and break standalone. Don't pair more dongles without raising the limits.
+- `zmk-multi-dongle` implies `BT_KEYS_OVERWRITE_OLDEST`. When the key store is full, a new pairing overwrites the key with the lowest aging counter among keys not in use (`zephyr/subsys/bluetooth/host/keys.c`). The counter is bumped on each connection but only in RAM, and saved to flash only at pairing time (`BT_KEYS_SAVE_AGING_COUNTER_ON_PAIRING` is not set). So after a reboot the choice is roughly "paired earliest", which on the right half is the left central. A third dongle would break standalone; don't pair more dongles without raising the limits.
+- Existing bonds survive the switch from the stock peripheral to zmk-multi-dongle: the stock peripheral keeps no transport settings (it finds its central with `bt_foreach_bond`), and bonds saved without an aging counter load through Zephyr's compatibility path. The dongles need no change.
+- Pairing order: a new central reserves and saves a peripheral slot the first time it sees one advertising (`zmk/app/src/split/bluetooth/central.c`, `zmk/app/src/ble.c`), and the Prospector's battery widget follows the slot order. The right half must be off until the Prospector has the left half (PLAN Checkpoint 4b). Recovering from a wrong order means resetting the Prospector. The halves then refuse to re-pair with it, because `BT_SMP_ALLOW_UNAUTH_OVERWRITE` is off, so the right half must be cleared too, losing its other bonds. PLAN 4.5 asks the owner about enabling that option.
 - Both dongles powered at once: each half connects to whichever dongle reaches it first, so the halves can be split across dongles. Usage rule: one dongle at a time.
-- Battery widget order on the Prospector follows the pairing order: pair left first, then right.
 
 **Risks**
 - Prospector RAM: 88% in the spike, before our dongle code. Fallback: `CONFIG_LV_Z_VDB_SIZE=25` (module README).
-- Upstream inactivity: if a ZMK bump breaks the module, the Prospector can run `corne_dongle` without `prospector_adapter`, with no screen.
+- Upstream inactivity (no push since 2026-02-17 UTC): if a ZMK bump breaks the module, the Prospector can run `corne_dongle` without `prospector_adapter`, with no screen. That needs its own build entry with `cmake-args: -DCONFIG_ZMK_DISPLAY=n`. With `ZMK_DISPLAY=y` from `corne.conf` and no `zephyr,display` chosen on the bare XIAO, `zmk/app/src/display/main.c` fails to compile, and the setting can't go in `corne_dongle_xiao_ble.conf`, which the Prospector build also loads.
 - ZMK #3156: a peripheral may stop registering keys after connecting; reset it.
 
 ## 6. Verified facts (Nov 28 spike, build-only)
