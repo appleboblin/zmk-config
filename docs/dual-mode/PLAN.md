@@ -66,7 +66,7 @@ Owner decisions (Nov 28): 3.1 wiring = extra shields `corne_left_dual_central` /
 2. Behavior node names must be ≤ 8 characters for the BLE split protocol (`dual_mode` arrived as `dual_mod`); renamed to `dualmode`, with a `BUILD_ASSERT` (SPEC §5.5).
 3. The `&dual_mode` toggle runs on the system work queue and ignores presses in the first 2 s after boot.
 
-Open after Phase 3: stub image checksum (§6.1 item 4, owner to decide); CI doesn't run the packer, so `corne_left_dual*.uf2` are local builds only.
+Open after Phase 3, all done Nov 28: stub image checksum (§6.1 item 4: manifest + CRC32, falls back to central); CI packing (`pack-left` job in `.github/workflows/build.yml`, unverified until the first push).
 
 ## Phase 4 — Prospector
 
@@ -81,8 +81,8 @@ Open after Phase 3: stub image checksum (§6.1 item 4, owner to decide); CI does
 ## Phase 5 — polish (each item needs owner approval first)
 
 - Show mode on the nice!view (nice-view-custom). Done without module changes (Nov 28): the dongle-mode image sets `CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_LABEL="DONGLE"` in `config/corne_left_dual_peripheral.conf`; standalone shows the central screen (BT profiles + layer).
-- Mitigate the right-half central race (§5.7).
-- `keymap-drawer` label for `&dual_mode`.
+- Mitigate the right-half central race (§5.7). Done (Nov 28): the dongle lets go of both halves for 15 s after forwarding `&dual_mode`. Needs a hardware check.
+- `keymap-drawer` label for `&dual_mode`. Done (Nov 28): "Dongle ⇄ BT".
 
 ## Reference commands (inside `nix develop`)
 

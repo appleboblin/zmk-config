@@ -42,6 +42,16 @@ config ZMK_DUAL_MODE_LAYER_RELAY
       On the dongle: after each layer change, send the highest active layer
       to every connected half via the hidden &dm_layer behavior (SPEC §5.10).
 
+config ZMK_DUAL_MODE_HANDOFF_PAUSE_S
+    int "Dongle: seconds to let go of the halves after &dual_mode"
+    depends on ZMK_SPLIT_BLE && ZMK_SPLIT_ROLE_CENTRAL && !ZMK_DUAL_MODE_STORE
+    default 15
+    help
+      After forwarding &dual_mode (the left half is switching to standalone),
+      the dongle disconnects both halves and stops scanning for this long,
+      so the right half joins the left instead of staying on the dongle
+      (SPEC §5.7). 0 disables the pause.
+
 config ZMK_DUAL_MODE_LAYER_DISPLAY
     bool "Receive the active layer from the dongle"
     depends on ZMK_SPLIT && !ZMK_SPLIT_ROLE_CENTRAL

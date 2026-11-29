@@ -8,7 +8,9 @@
  *     Presses in the first OVERRIDE_WINDOW_MS after boot are ignored, so
  *     keys still held across the reboot can't switch straight back.
  *   - dongle (split central, no store): forward to every peripheral; the
- *     left half acts on it, the right half ignores it
+ *     left half acts on it, the right half ignores it. Then let go of both
+ *     halves for ZMK_DUAL_MODE_HANDOFF_PAUSE_S, so the right half joins the
+ *     rebooting left half instead of staying on the dongle (SPEC §5.7).
  *   - right half (peripheral, no store): no-op
  */
 
@@ -28,6 +30,7 @@
     IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 #define DUAL_MODE_FORWARD 1
 #include <zmk/split/central.h>
+#include <zmk/split/transport/central.h>
 #endif
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
@@ -53,6 +56,35 @@ static void toggle_work_cb(struct k_work *work) {
 static K_WORK_DEFINE(toggle_work, toggle_work_cb);
 #endif
 
+#if defined(DUAL_MODE_FORWARD) && CONFIG_ZMK_DUAL_MODE_HANDOFF_PAUSE_S > 0
+/* Time for the forwarded press to go out before the halves are dropped. */
+#define HANDOFF_SEND_DELAY_MS 500
+
+static void set_central_transports_enabled(bool enabled) {
+    STRUCT_SECTION_FOREACH(zmk_split_transport_central, t) {
+        if (t->api->set_enabled) {
+            t->api->set_enabled(enabled);
+        }
+    }
+}
+
+static void handoff_resume_cb(struct k_work *work) {
+    LOG_INF("&dual_mode: dongle scanning for halves again");
+    set_central_transports_enabled(true);
+}
+
+static K_WORK_DELAYABLE_DEFINE(handoff_resume_work, handoff_resume_cb);
+
+static void handoff_pause_cb(struct k_work *work) {
+    LOG_INF("&dual_mode: dongle letting go of the halves for %d s",
+            CONFIG_ZMK_DUAL_MODE_HANDOFF_PAUSE_S);
+    set_central_transports_enabled(false);
+    k_work_reschedule(&handoff_resume_work, K_SECONDS(CONFIG_ZMK_DUAL_MODE_HANDOFF_PAUSE_S));
+}
+
+static K_WORK_DELAYABLE_DEFINE(handoff_pause_work, handoff_pause_cb);
+#endif
+
 static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
                                      struct zmk_behavior_binding_event event) {
 #if IS_ENABLED(CONFIG_ZMK_DUAL_MODE_STORE)
@@ -67,6 +99,9 @@ static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
         int err = zmk_split_central_invoke_behavior(source, binding, event, true);
         LOG_INF("&dual_mode forward to slot %u: %d", source, err);
     }
+#if CONFIG_ZMK_DUAL_MODE_HANDOFF_PAUSE_S > 0
+    k_work_reschedule(&handoff_pause_work, K_MSEC(HANDOFF_SEND_DELAY_MS));
+#endif
 #else
     LOG_DBG("&dual_mode: nothing to do on this half");
 #endif

@@ -151,7 +151,8 @@ Built into: left central image, left peripheral image, dongle, right half. All f
 ### 5.7 Right half (C6)
 
 - Stock `corne_right`, plus `zmk-multi-dongle`: `CONFIG_ZMK_SPLIT_BLE_ANY_CENTRAL=y`, `CONFIG_BT_MAX_PAIRED=2`.
-- Advertises undirected; first bonded central to connect wins. Known race: if the dongle is powered and in range when the left half switches to standalone, the right half may stay on the dongle. v1 rule: standalone only with the dongle off/away.
+- Advertises undirected; first bonded central to connect wins. Race: if the dongle is powered and in range when the left half switches to standalone, the right half could stay on the dongle.
+- Mitigation (Nov 28): `&dual_mode` in dongle mode passes through the dongle, which forwards it, waits 0.5 s, then disables its BLE central transport (disconnects both halves, stops scanning) for `CONFIG_ZMK_DUAL_MODE_HANDOFF_PAUSE_S` (default 15 s) through ZMK's `zmk_split_transport_central` API. The rebooted left central picks up the advertising right half; when the dongle resumes, neither half advertises for it. Not covered: the power-on override (it bypasses the dongle; meant for when the dongle is away).
 
 ### 5.8 Keymap changes
 
