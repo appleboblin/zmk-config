@@ -3,6 +3,14 @@
 Status: **approved design**, Nov 28 2026. Companion: `PLAN.md` (phased tasks).
 Repo: `appleboblin/zmk-config`. Hardware: Corne (choc, Typeractive), nice!nano v2 ×2, nice!view ×2.
 
+## In short (status Nov 28, 2026)
+
+- **What it does:** the left half switches between standalone (Bluetooth/USB to the computer) and dongle mode (a spare nice!nano runs the keymap over USB) with one key, `&dual_mode`. Working and tested on the owner's keyboard.
+- **How:** the left half's flash holds two ZMK firmwares plus a 476-byte boot stub that picks one at power-on from a saved mode, after checking the chosen firmware's CRC. The packer (`scripts/pack_left.py`) builds the two left-half UF2 files, locally and in CI.
+- **Requirements found while testing:** the left nice!nano needs UF2 bootloader ≥ 0.7.0 (§6.1); custom behavior node names must be ≤ 8 characters (§5.5).
+- **Extras:** the left screen shows a dongle icon and the current layer in dongle mode (§5.10); the dongle lets go of both halves for 15 s after `&dual_mode`, so the right half follows the left into standalone (§5.7).
+- **For everyday use**, read the README's "Dongle and standalone modes" section. The rest of this file is the detailed design.
+
 ## 1. Goal
 
 One Corne firmware set that runs in two modes, switched **without reflashing**:

@@ -2,6 +2,18 @@
 
 Read `SPEC.md` first. Section numbers (§) refer to it.
 
+## Status (Nov 28, 2026)
+
+| Phase | What | Status |
+| --- | --- | --- |
+| 1 | Size spike | done |
+| 2 | Stock dongle test | done; cable swap fixed most drops |
+| 3 | Dual-role left half | done; all Checkpoint 3 tests pass on hardware |
+| 4 | Prospector dongle | on hold: the owner is using the nice!nano dongle for a while first |
+| 5 | Polish | done: mode on the nice!view, right-half race, keymap-drawer label. The race fix still needs a hardware check |
+
+Also done after Checkpoint 3: stub CRC check, CI packing (unverified until the first push), README rewrite.
+
 ## Rules for agents
 
 1. The design in `SPEC.md` is approved. Do not change a locked decision (§2) or the flash layout (§5.2) without asking.
