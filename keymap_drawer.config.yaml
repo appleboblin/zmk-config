@@ -7,6 +7,7 @@ parse_config:
   zmk_additional_includes:
     - zmk-helpers/include
     - zmk-auto-layer/dts
+    - config/dts # dual-mode behaviors (config/dts/behaviors/dual_mode.dtsi)
 
   # labels for custom behaviors
   raw_binding_map:
@@ -29,6 +30,7 @@ parse_config:
     "&to QWERT": "→ QWERTY"
     "&sys_reset": "Reset"
     "&bootloader": "Boot"
+    "&dual_mode": "Dongle ⇄ BT"
 
   # combos are active on Graphite/QWERTY/NumRow; only draw them on Graphite.
   # keys are combo_<name> (zmk-helpers node names); extra fields set placement.
