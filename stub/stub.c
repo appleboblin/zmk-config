@@ -3,7 +3,8 @@
  *
  * The UF2 bootloader starts us at 0x26000. Read the mode record, pick the
  * peripheral image for DONGLE and the central image otherwise, check the
- * image's vector table, and jump to it. Never writes flash, never touches
+ * image's vector table and, if the packer's manifest is present, its CRC32,
+ * and jump to it. A bad dongle-mode image falls back to the central image. Never writes flash, never touches
  * GPREGRET, and leaves the CPU state as the bootloader left it apart from
  * VTOR and MSP.
  */
@@ -13,9 +14,33 @@
 
 #include <dual_mode/mode.h>
 
+#include "crc32.h"
 #include "layout.h"
+#include "manifest.h"
 
 #define SCB_VTOR (*(volatile uint32_t *)0xE000ED08u)
+
+/* Manifest from the packer, or NULL if missing or corrupt. */
+static const volatile struct dual_mode_manifest *manifest(void) {
+    const volatile struct dual_mode_manifest *m =
+        (const volatile struct dual_mode_manifest *)MANIFEST_ADDR;
+    if (m->magic != MANIFEST_MAGIC ||
+        dm_crc32((const volatile uint8_t *)m, 20) != m->manifest_crc) {
+        return 0;
+    }
+    return m;
+}
+
+/* Image body matches the manifest. Without a manifest: not checked. */
+static bool image_intact(uint32_t base, uint32_t size, bool central) {
+    const volatile struct dual_mode_manifest *m = manifest();
+    if (m == 0) {
+        return true;
+    }
+    uint32_t len = central ? m->central_size : m->peripheral_size;
+    uint32_t crc = central ? m->central_crc : m->peripheral_crc;
+    return len >= 8 && len <= size && dm_crc32((const volatile uint8_t *)base, len) == crc;
+}
 
 static bool image_valid(uint32_t base, uint32_t size) {
     const volatile uint32_t *vt = (const volatile uint32_t *)base;
@@ -58,12 +83,13 @@ void __attribute__((noreturn)) stub_reset(void) {
     const struct dual_mode_record *rec = (const struct dual_mode_record *)MODE_BASE;
 
     if (dual_mode_record_decode(rec) == DUAL_MODE_DONGLE &&
-        image_valid(PERIPHERAL_BASE, PERIPHERAL_SIZE)) {
+        image_valid(PERIPHERAL_BASE, PERIPHERAL_SIZE) &&
+        image_intact(PERIPHERAL_BASE, PERIPHERAL_SIZE, false)) {
         jump_to(PERIPHERAL_BASE);
     }
 
     /* STANDALONE, erased or invalid record, or bad peripheral image. */
-    if (image_valid(CENTRAL_BASE, CENTRAL_SIZE)) {
+    if (image_valid(CENTRAL_BASE, CENTRAL_SIZE) && image_intact(CENTRAL_BASE, CENTRAL_SIZE, true)) {
         jump_to(CENTRAL_BASE);
     }
 

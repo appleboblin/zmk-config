@@ -120,6 +120,9 @@ test-dual-mode:
   cc -std=c11 -Wall -Wextra -Werror -I "$dm/include" \
     "$dm/src/mode_record.c" "$dm/tests/test_mode_record.c" -o "{{ build }}/test/test_mode_record"
   "{{ build }}/test/test_mode_record"
+  cc -std=c11 -Wall -Wextra -Werror -I "{{ current }}/stub" \
+    "{{ current }}/stub/crc32.c" "{{ current }}/stub/test_crc32.c" -o "{{ build }}/test/test_crc32"
+  "{{ build }}/test/test_crc32"
 
 # build the dual-mode boot stub (PLAN 3.6): .build/stub/stub.{elf,hex,lst}
 build-stub:
@@ -132,14 +135,14 @@ build-stub:
     -ffreestanding -nostdlib -ffunction-sections -fdata-sections \
     -I "{{ config }}/dual-mode/include" -I "{{ current }}/stub" \
     -T "{{ current }}/stub/stub.ld" -Wl,--gc-sections \
-    "{{ current }}/stub/stub.c" "{{ config }}/dual-mode/src/mode_record.c" \
+    "{{ current }}/stub/stub.c" "{{ current }}/stub/crc32.c" "{{ config }}/dual-mode/src/mode_record.c" \
     -o "$outdir/stub.elf"
   "$bin-objcopy" -O ihex "$outdir/stub.elf" "$outdir/stub.hex"
   "$bin-objdump" -d "$outdir/stub.elf" > "$outdir/stub.lst"
   "$bin-size" "$outdir/stub.elf"
   size=$("$bin-size" -A "$outdir/stub.elf" | awk '$1==".text"{print $2}')
-  if (( size > 4096 )); then echo "stub too big: $size B > 4096 B" >&2; exit 1; fi
-  echo "stub: $size B of 4096 B"
+  if (( size > 4064 )); then echo "stub too big: $size B > 4064 B" >&2; exit 1; fi
+  echo "stub: $size B of 4064 B (last 32 B: manifest)"
 
 # build both dual-mode left images and pack them (PLAN 3.7)
 pack-left:

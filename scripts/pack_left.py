@@ -23,6 +23,7 @@ import argparse
 import struct
 import subprocess
 import sys
+import zlib
 from pathlib import Path
 
 from intelhex import IntelHex
@@ -49,6 +50,10 @@ PRESERVED = [MODE, PERIPHERAL_SETTINGS, CENTRAL_SETTINGS]
 # 0.7.0-0.11.0 (src/usb/uf2/uf2cfg.h). Bootloader 0.5.0/0.6.x: 0xAD000.
 UF2_WRITE_END = 0xEA000
 
+# Image manifest in the last 32 bytes of the stub partition (stub/manifest.h)
+MANIFEST_ADDR = 0x26FE0
+MANIFEST_MAGIC = 0x464D4D44  # "DMMF"
+
 # Mode record written by the init file (config/dual-mode/include/dual_mode/mode.h)
 DUAL_MODE_MAGIC = 0x444D4F44
 DUAL_MODE_RECORD_INIT = 0x54494E49
@@ -68,6 +73,11 @@ def load(path, region):
     # ignores them, and intelhex refuses to merge two different ones.
     ih.start_addr = None
     lo, hi = ih.minaddr(), ih.maxaddr() + 1
+    # Fill alignment gaps inside the image with 0x00, so the flashed bytes are
+    # exactly what the manifest CRC covers.
+    for a in range(lo, hi):
+        if a not in ih._buf:
+            ih[a] = 0
     if lo != start:
         fail(f"{name} image starts at {lo:#07x}, expected {start:#07x} ({path})")
     if hi > end:
@@ -126,13 +136,29 @@ def main():
         (PERIPHERAL, *load(args.peripheral, PERIPHERAL)),
     ]
 
+    stub_hi = images[0][3]
+    if stub_hi > MANIFEST_ADDR:
+        fail(f"stub ends at {stub_hi:#07x}, overlapping the manifest at {MANIFEST_ADDR:#07x}")
+
+    def image_crc(ih, lo, hi):
+        return zlib.crc32(bytes(ih.tobinarray(start=lo, end=hi - 1)))
+
+    (_, c_ih, c_lo, c_hi), (_, p_ih, p_lo, p_hi) = images[1], images[2]
+    fields = struct.pack("<5I", MANIFEST_MAGIC, c_hi - c_lo, image_crc(c_ih, c_lo, c_hi),
+                         p_hi - p_lo, image_crc(p_ih, p_lo, p_hi))
+    manifest = IntelHex()
+    manifest.puts(MANIFEST_ADDR, fields + struct.pack("<I", zlib.crc32(fields)))
+
     merged = IntelHex()
+    merged.merge(manifest, overlap="error")
     for (name, _, _), ih, lo, hi in images:
         try:
             merged.merge(ih, overlap="error")
         except Exception as e:  # intelhex raises AddressOverlapError
             fail(f"{name} image overlaps another image: {e}")
 
+    print(f"Manifest at {MANIFEST_ADDR:#07x}: central {c_hi - c_lo} B crc {image_crc(c_ih, c_lo, c_hi):#010x}, "
+          f"peripheral {p_hi - p_lo} B crc {image_crc(p_ih, p_lo, p_hi):#010x}")
     print("Address map:")
     for name, start, end in [STUB, MODE, CENTRAL, PERIPHERAL, PERIPHERAL_SETTINGS, CENTRAL_SETTINGS]:
         used = next(((lo, hi) for (n, _, _), _, lo, hi in images if n == name), None)

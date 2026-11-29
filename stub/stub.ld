@@ -2,7 +2,8 @@
 
 MEMORY
 {
-    FLASH (rx) : ORIGIN = 0x00026000, LENGTH = 4K
+    /* Last 32 bytes (0x26FE0) hold the packer's manifest (manifest.h). */
+    FLASH (rx) : ORIGIN = 0x00026000, LENGTH = 4K - 32
 }
 
 ENTRY(stub_reset)
