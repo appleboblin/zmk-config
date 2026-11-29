@@ -166,7 +166,7 @@ Built into: left central image, left peripheral image, dongle, right half. All f
 
 - Add `&dual_mode` on any key (owner picks; default SYS position 17).
 - Add the `dual_mode_config` node and `#include` the behavior dtsi (§5.5).
-- Nothing else changes: positions, combos, HRM triggers, layout, keymap-drawer.
+- Nothing else changes for dual-mode: positions, combos, layout. (Separately, the home row mods were removed on Nov 28 because the owner never used them; keymap-drawer labels `&dual_mode` as "Dongle ⇄ BT".)
 
 ### 5.9 Repo as a Zephyr module
 
