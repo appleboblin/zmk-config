@@ -7,7 +7,7 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 | Phase | What | Status |
 | --- | --- | --- |
 | 1 | Size spike | done |
-| 2 | Stock dongle test | done; cable swap fixed most drops |
+| 2 | Stock dongle test | done; owner traced part of the drops to a USB cable |
 | 3 | Dual-role left half | done; all Checkpoint 3 tests pass on hardware |
 | 4 | Prospector dongle | on hold: the owner is using the nice!nano dongle for a while first |
 | 5 | Polish | done: mode on the nice!view, right-half race, keymap-drawer label. The race fix still needs a hardware check |
