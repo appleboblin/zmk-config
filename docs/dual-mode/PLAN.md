@@ -10,7 +10,7 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 | 2 | Stock dongle test | done; owner traced part of the drops to a USB cable |
 | 3 | Dual-role left half | done; all Checkpoint 3 tests pass on hardware |
 | 4 | Prospector dongle | on hold: the owner is using the nice!nano dongle for a while first |
-| 5 | Polish | done: mode on the nice!view, right-half race, keymap-drawer label. The race fix still needs a hardware check |
+| 5 | Polish | done and verified on hardware: mode on the nice!view, right-half race, keymap-drawer label, right-half dongle/left indicator |
 
 Also done after Checkpoint 3: stub CRC check, CI packing (unverified until the first push), README rewrite.
 
@@ -93,7 +93,8 @@ Open after Phase 3, all done Nov 28: stub image checksum (§6.1 item 4: manifest
 ## Phase 5 — polish (each item needs owner approval first)
 
 - Show mode on the nice!view (nice-view-custom). Done without module changes (Nov 28): the dongle-mode image sets `CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_LABEL="DONGLE"` in `config/corne_left_dual_peripheral.conf`; standalone shows the central screen (BT profiles + layer).
-- Mitigate the right-half central race (§5.7). Done (Nov 28): the dongle lets go of both halves for 15 s after forwarding `&dual_mode`. Needs a hardware check.
+- Mitigate the right-half central race (§5.7). Done (Nov 28): the dongle lets go of both halves for 15 s after forwarding `&dual_mode`. Verified on hardware Nov 28: the right half follows the left into standalone.
+- Right half shows dongle vs. left half (§5.10, branch `dual-mode/right-dongle-indicator` + nice-view-custom `peripheral-dongle-detect`). Verified on hardware Nov 28: dongle icon + layer on the dongle, Bluetooth icon on the left half.
 - `keymap-drawer` label for `&dual_mode`. Done (Nov 28): "Dongle ⇄ BT".
 
 ## Reference commands (inside `nix develop`)
