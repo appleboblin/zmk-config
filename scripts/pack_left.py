@@ -2,7 +2,7 @@
 """Pack the dual-role left half into UF2s (PLAN 3.7, SPEC §5.2, §5.4).
 
 Merges the boot stub, the central image and the peripheral image into one
-image, then writes two UF2s with Zephyr's uf2conv.py:
+image, then writes two UF2s (same encoding as Zephyr's uf2conv.py):
 
   corne_left_dual.uf2       update: no blocks for the mode page or either
                             settings partition, so mode and bonds are kept
@@ -21,7 +21,6 @@ block.
 
 import argparse
 import struct
-import subprocess
 import sys
 import zlib
 from pathlib import Path
@@ -64,20 +63,28 @@ def fail(msg):
     sys.exit(f"pack_left: error: {msg}")
 
 
+def uf2_to_intelhex(path):
+    """Payload of a UF2 file as IntelHex (for CI, which only has UF2 artifacts)."""
+    ih = IntelHex()
+    for addr, payload in read_uf2(path, family=None).items():
+        ih.puts(addr, payload)
+    return ih
+
+
 def load(path, region):
     name, start, end = region
     if not path.is_file():
-        fail(f"{name} hex not found: {path}")
-    ih = IntelHex(str(path))
+        fail(f"{name} image not found: {path}")
+    ih = uf2_to_intelhex(path) if path.suffix.lower() == ".uf2" else IntelHex(str(path))
     # Drop the entry-point record: each image has its own, the bootloader
     # ignores them, and intelhex refuses to merge two different ones.
     ih.start_addr = None
     lo, hi = ih.minaddr(), ih.maxaddr() + 1
-    # Fill alignment gaps inside the image with 0x00, so the flashed bytes are
-    # exactly what the manifest CRC covers.
+    # Fill alignment gaps inside the image with 0xFF (as Zephyr's zmk.bin and
+    # zmk.uf2 do), so the flashed bytes are exactly what the manifest CRC covers.
     for a in range(lo, hi):
         if a not in ih._buf:
-            ih[a] = 0
+            ih[a] = 0xFF
     if lo != start:
         fail(f"{name} image starts at {lo:#07x}, expected {start:#07x} ({path})")
     if hi > end:
@@ -85,15 +92,20 @@ def load(path, region):
     return ih, lo, hi
 
 
-def to_uf2(uf2conv, hex_path, uf2_path):
-    subprocess.run(
-        [sys.executable, str(uf2conv), "-c", "-f", f"{FAMILY_NRF52840:#x}",
-         "-o", str(uf2_path), str(hex_path)],
-        check=True, stdout=subprocess.DEVNULL,
-    )
+def to_uf2(ih, uf2_path):
+    """One 256-byte block per 256-aligned chunk that has data; unused bytes
+    in a block are 0x00. Byte-identical to `uf2conv.py -c -f 0xADA52840`."""
+    chunks = sorted({a & ~0xFF for a in ih.addresses()})
+    out = bytearray()
+    for blockno, addr in enumerate(chunks):
+        data = bytes(ih[a] if a in ih._buf else 0 for a in range(addr, addr + 256))
+        out += struct.pack("<8I", UF2_MAGIC_START0, UF2_MAGIC_START1, 0x2000, addr, 256,
+                           blockno, len(chunks), FAMILY_NRF52840)
+        out += data + bytes(UF2_BLOCK - 32 - 256 - 4) + struct.pack("<I", UF2_MAGIC_END)
+    uf2_path.write_bytes(out)
 
 
-def read_uf2(path):
+def read_uf2(path, family=FAMILY_NRF52840):
     """Return {target address: 256-byte payload}, checking every header."""
     data = path.read_bytes()
     if len(data) % UF2_BLOCK:
@@ -102,12 +114,12 @@ def read_uf2(path):
     blocks = {}
     for i in range(count):
         blk = data[i * UF2_BLOCK:(i + 1) * UF2_BLOCK]
-        m0, m1, flags, addr, size, blockno, numblocks, family = struct.unpack("<8I", blk[:32])
+        m0, m1, flags, addr, size, blockno, numblocks, fam = struct.unpack("<8I", blk[:32])
         (mend,) = struct.unpack("<I", blk[-4:])
         if (m0, m1, mend) != (UF2_MAGIC_START0, UF2_MAGIC_START1, UF2_MAGIC_END):
             fail(f"{path.name}: block {i}: bad magic")
-        if family != FAMILY_NRF52840 or not flags & 0x2000:
-            fail(f"{path.name}: block {i}: family {family:#x}, flags {flags:#x}")
+        if not flags & 0x2000 or (family is not None and fam != family):
+            fail(f"{path.name}: block {i}: family {fam:#x}, flags {flags:#x}")
         if blockno != i or numblocks != count or size != 256:
             fail(f"{path.name}: block {i}: blockno {blockno}, numblocks {numblocks}, size {size}")
         if addr in blocks:
@@ -122,10 +134,9 @@ def in_region(addr, region):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--stub", type=Path, required=True)
-    ap.add_argument("--central", type=Path, required=True)
-    ap.add_argument("--peripheral", type=Path, required=True)
-    ap.add_argument("--uf2conv", type=Path, required=True)
+    ap.add_argument("--stub", type=Path, required=True, help="stub .hex")
+    ap.add_argument("--central", type=Path, required=True, help="central image .hex or .uf2")
+    ap.add_argument("--peripheral", type=Path, required=True, help="peripheral image .hex or .uf2")
     ap.add_argument("--work-dir", type=Path, required=True, help="for the merged .hex files")
     ap.add_argument("--out-dir", type=Path, required=True, help="for the two .uf2 files")
     args = ap.parse_args()
@@ -190,8 +201,8 @@ def main():
     init.puts(mode_start, INIT_RECORD + b"\xff" * (mode_end - mode_start - len(INIT_RECORD)))
     init.write_hex_file(str(init_hex))
 
-    to_uf2(args.uf2conv, update_hex, update_uf2)
-    to_uf2(args.uf2conv, init_hex, init_uf2)
+    to_uf2(merged, update_uf2)
+    to_uf2(init, init_uf2)
 
     # Check the results block by block.
     upd = read_uf2(update_uf2)

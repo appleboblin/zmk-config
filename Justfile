@@ -126,23 +126,7 @@ test-dual-mode:
 
 # build the dual-mode boot stub (PLAN 3.6): .build/stub/stub.{elf,hex,lst}
 build-stub:
-  #!/usr/bin/env bash
-  set -euo pipefail
-  bin="${ZEPHYR_SDK_INSTALL_DIR}/arm-zephyr-eabi/bin/arm-zephyr-eabi"
-  outdir="{{ build }}/stub"
-  mkdir -p "$outdir"
-  "$bin-gcc" -mcpu=cortex-m4 -mthumb -Os -std=c11 -Wall -Wextra -Werror \
-    -ffreestanding -nostdlib -ffunction-sections -fdata-sections \
-    -I "{{ config }}/dual-mode/include" -I "{{ current }}/stub" \
-    -T "{{ current }}/stub/stub.ld" -Wl,--gc-sections \
-    "{{ current }}/stub/stub.c" "{{ current }}/stub/crc32.c" "{{ config }}/dual-mode/src/mode_record.c" \
-    -o "$outdir/stub.elf"
-  "$bin-objcopy" -O ihex "$outdir/stub.elf" "$outdir/stub.hex"
-  "$bin-objdump" -d "$outdir/stub.elf" > "$outdir/stub.lst"
-  "$bin-size" "$outdir/stub.elf"
-  size=$("$bin-size" -A "$outdir/stub.elf" | awk '$1==".text"{print $2}')
-  if (( size > 4064 )); then echo "stub too big: $size B > 4064 B" >&2; exit 1; fi
-  echo "stub: $size B of 4064 B (last 32 B: manifest)"
+  "{{ current }}/scripts/build_stub.sh" "${ZEPHYR_SDK_INSTALL_DIR}/arm-zephyr-eabi/bin/arm-zephyr-eabi" "{{ current }}" "{{ build }}/stub"
 
 # build both dual-mode left images and pack them (PLAN 3.7)
 pack-left:
@@ -154,6 +138,5 @@ _pack-left: build-stub
     --stub "{{ build }}/stub/stub.hex" \
     --central "{{ build }}/corne_left_dual_central/zephyr/zmk.hex" \
     --peripheral "{{ build }}/corne_left_dual_peripheral/zephyr/zmk.hex" \
-    --uf2conv "{{ current }}/zephyr/scripts/build/uf2conv.py" \
     --work-dir "{{ build }}/pack" \
     --out-dir "{{ out }}"

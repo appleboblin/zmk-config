@@ -3,3 +3,42 @@ on: [push, pull_request, workflow_dispatch]
 jobs:
   build:
     uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@main
+
+  # Pack the dual-mode left half (stub + both images) into flashable UF2s.
+  # ZMK's workflow can't run extra steps, so this runs after it and swaps the
+  # two packer inputs in the "firmware" artifact for the packed files.
+  pack-left:
+    needs: build
+    runs-on: ubuntu-latest
+    container:
+      image: zmkfirmware/zmk-build-arm:stable
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: firmware
+          path: firmware
+
+      - name: Build the stub and pack the left half
+        shell: bash
+        run: |
+          set -euo pipefail
+          pip3 install intelhex || pip3 install --break-system-packages intelhex
+          sdk="${ZEPHYR_SDK_INSTALL_DIR:-$(ls -d /opt/zephyr-sdk-* | head -1)}"
+          scripts/build_stub.sh "$sdk/arm-zephyr-eabi/bin/arm-zephyr-eabi" "$PWD" build/stub
+          python3 scripts/pack_left.py \
+            --stub build/stub/stub.hex \
+            --central firmware/corne_left_dual_central.uf2 \
+            --peripheral firmware/corne_left_dual_peripheral.uf2 \
+            --work-dir build/pack \
+            --out-dir firmware
+          # Packer inputs only; they don't boot on their own.
+          rm firmware/corne_left_dual_central.uf2 firmware/corne_left_dual_peripheral.uf2
+          ls -l firmware
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: firmware
+          overwrite: true
