@@ -204,6 +204,11 @@ pad to GND twice.)
   starts, so keys still held from the switch can't flip it straight back.
 - In dongle mode the `&bt` keys act on the dongle's own (unused) profiles.
 
+**Planned:** a [Prospector](https://github.com/carrefinho/prospector) as a
+second dongle, with both halves remembering both dongles so you can swap
+them without re-pairing. Not built yet; see
+[`docs/dual-mode/PROSPECTOR.md`](docs/dual-mode/PROSPECTOR.md).
+
 ### If something goes wrong
 
 - **Left half looks dead or stuck:** double-tap reset and flash

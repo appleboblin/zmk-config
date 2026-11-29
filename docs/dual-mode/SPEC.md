@@ -9,6 +9,7 @@ Repo: `appleboblin/zmk-config`. Hardware: Corne (choc, Typeractive), nice!nano v
 - **How:** the left half's flash holds two ZMK firmwares plus a 476-byte boot stub that picks one at power-on from a saved mode, after checking the chosen firmware's CRC. The packer (`scripts/pack_left.py`) builds the two left-half UF2 files, locally and in CI.
 - **Requirements found while testing:** the left nice!nano needs UF2 bootloader ≥ 0.7.0 (§6.1); custom behavior node names must be ≤ 8 characters (§5.5).
 - **Extras:** the left screen shows a dongle icon and the current layer in dongle mode (§5.10); the dongle lets go of both halves for 15 s after `&dual_mode`, so the right half follows the left into standalone (§5.7).
+- **Planned:** a Prospector as a second dongle, with both halves remembering both dongles (§5.11, `PROSPECTOR.md`).
 - **For everyday use**, read the README's "Dongle and standalone modes" section. The rest of this file is the detailed design.
 
 ## 1. Goal
@@ -218,6 +219,35 @@ Proposed dongle icon (10×16, `X` = foreground):
 ```
 
 Open: whether the Prospector (Phase 4) changes any of this. It is a central, so it uses the same relay; only the left-screen part is affected, and it isn't.
+
+### 5.11 Prospector as a second dongle (planned, Nov 28)
+
+Goal: the Prospector (`xiao_ble//zmk` + `prospector_adapter`) is a second dongle. Both halves remember both dongles, so the owner swaps dongles by unplugging one and plugging in the other, with no re-pairing. One dongle at a time.
+
+**Firmware**
+- Prospector build: shield `corne_dongle prospector_adapter`, artifact `corne_dongle-prospector`. Module `carrefinho/prospector-zmk-module` @ `ed98221` (`feat/new-status-screens`, Zephyr 4.1, marked work-in-progress; last upstream push Feb 17, 2026; `main` is ZMK v0.3 only).
+- It runs the same dongle code as the nice!nano: the `&dual_mode` forward, the 15 s hand-off, and the layer relay. All of these come from the `config/` module and `corne.conf`, not from the board.
+- Conf layering: ZMK merges `corne_dongle_<board>.conf`, `corne_dongle.conf`, `corne.conf`, then `corne_dongle_<board>.conf` and `corne_dongle.conf` again (verified Nov 28 with a probe file). Later files win. `CONFIG_ZMK_DISPLAY=n` moves from `corne_dongle.conf` to `corne_dongle_nice_nano.conf`, so it applies only to the nice!nano dongle; the Prospector keeps `ZMK_DISPLAY=y` from `corne.conf` (the module's `Kconfig.defconfig` also defaults it to y).
+- Layer names: the Prospector shows `display-name`, falling back to the index. `ZMK_LAYER()` from zmk-helpers already sets `display-name` on every layer.
+
+**Pairing (zmk-multi-dongle on both halves)**
+
+| Image | Today | Planned |
+| --- | --- | --- |
+| Left peripheral (dongle mode) | stock ZMK peripheral, `BT_MAX_PAIRED=1` (ZMK default for split peripherals), directed advertising to its one central | `CONFIG_ZMK_SPLIT_BLE_ANY_CENTRAL=y`, `BT_MAX_PAIRED=2` (nice!nano + Prospector) |
+| Right | `ANY_CENTRAL=y`, `BT_MAX_PAIRED=2` | `BT_MAX_PAIRED=3` (left central + nice!nano + Prospector) |
+| Left central (standalone) | central | unchanged |
+
+- `ZMK_SPLIT_BLE_ANY_CENTRAL` depends on `ZMK_SPLIT_BLE && !ZMK_SPLIT_ROLE_CENTRAL`, so it is valid for the left peripheral image. It reuses ZMK's split GATT service unchanged, so the `&dual_mode` forward and `&dm_layer` keep working.
+- `BT_MAX_CONN` stays 1 on both halves: one central at a time.
+- `zmk-multi-dongle` implies `BT_KEYS_OVERWRITE_OLDEST`. When the key store is full, a new pairing overwrites the oldest key that is not currently in use (Zephyr's aging counter). With the limits above, a third dongle could evict the right half's bond to the left central and break standalone. Don't pair more dongles without raising the limits.
+- Both dongles powered at once: each half connects to whichever dongle reaches it first, so the halves can be split across dongles. Usage rule: one dongle at a time.
+- Battery widget order on the Prospector follows the pairing order: pair left first, then right.
+
+**Risks**
+- Prospector RAM: 88% in the spike, before our dongle code. Fallback: `CONFIG_LV_Z_VDB_SIZE=25` (module README).
+- Upstream inactivity: if a ZMK bump breaks the module, the Prospector can run `corne_dongle` without `prospector_adapter`, with no screen.
+- ZMK #3156: a peripheral may stop registering keys after connecting; reset it.
 
 ## 6. Verified facts (Nov 28 spike, build-only)
 

@@ -9,7 +9,7 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 | 1 | Size spike | done |
 | 2 | Stock dongle test | done; owner traced part of the drops to a USB cable |
 | 3 | Dual-role left half | done; all Checkpoint 3 tests pass on hardware |
-| 4 | Prospector dongle | on hold: the owner is using the nice!nano dongle for a while first |
+| 4 | Prospector dongle + second-dongle pairing | planned (tasks written Nov 28); starts only if the owner orders a Prospector |
 | 5 | Polish | done and verified on hardware: mode on the nice!view, right-half race, keymap-drawer label, right-half dongle/left indicator |
 
 Also done after Checkpoint 3: stub CRC check, CI packing (unverified until the first push), README rewrite.
@@ -80,15 +80,37 @@ Owner decisions (Nov 28): 3.1 wiring = extra shields `corne_left_dual_central` /
 
 Open after Phase 3, all done Nov 28: stub image checksum (§6.1 item 4: manifest + CRC32, falls back to central); CI packing (`pack-left` job in `.github/workflows/build.yml`, unverified until the first push).
 
-## Phase 4 — Prospector
+## Phase 4 — Prospector + second dongle
+
+Only if the owner orders a Prospector. Owner guide: `PROSPECTOR.md`. Design: SPEC §5.11. Branch: `dual-mode/phase-4`.
+
+Goal: the Prospector becomes a second dongle next to the nice!nano. Both halves remember both dongles, so the owner can swap them without re-pairing. Standalone is unchanged.
 
 | # | Task | Acceptance |
 | --- | --- | --- |
-| 4.1 | Add `prospector-zmk-module` (`feat/new-status-screens`, pinned SHA) to `west.yml` | — |
-| 4.2 | `build.yaml`: `corne_dongle prospector_adapter` on `xiao_ble//zmk` (keep the nice!nano dongle target) | Builds; report RAM % (was 88%) |
-| 4.3 | Layer `display-name`s in `corne.keymap` for the layer roller | — |
+| 4.1 | `config/west.yml`: add remote `carrefinho` and project `prospector-zmk-module` pinned to `ed98221` (tip of `feat/new-status-screens`, checked Nov 28; `main` is ZMK v0.3 only). Read the module's CMake/Kconfig before building, as for zmk-multi-dongle | `just update` fetches it at `ed98221` |
+| 4.2 | Move `CONFIG_ZMK_DISPLAY=n` from `config/corne_dongle.conf` to a new `config/corne_dongle_nice_nano.conf`. ZMK loads `<shield>_<board>.conf` after `corne.conf` (load order verified Nov 28), so the nice!nano dongle still has no display and the Prospector build keeps `corne.conf`'s display settings | nice!nano dongle: `CONFIG_ZMK_DISPLAY` not set, flash size unchanged (243,136 B) |
+| 4.3 | `build.yaml`: add `board: xiao_ble//zmk`, `shield: corne_dongle prospector_adapter`, `artifact-name: corne_dongle-prospector`. Keep the nice!nano dongle target | Builds locally and in CI. Report FLASH and RAM (spike, before our dongle code: 544,488 B, RAM 88%). `CONFIG_ZMK_DUAL_MODE_LAYER_RELAY=y`, `CONFIG_ZMK_DUAL_MODE_HANDOFF_PAUSE_S=15`, store off. On `region 'RAM' overflowed`: `CONFIG_LV_Z_VDB_SIZE=25` in a new `config/corne_dongle_xiao_ble.conf` |
+| 4.4 | Display idle timeout for the Prospector: `corne.conf` sets `CONFIG_ZMK_IDLE_TIMEOUT=30000`, which the dongle inherits. **Ask the owner** whether to override it in `corne_dongle_xiao_ble.conf` | Owner's answer recorded here |
+| 4.5 | Multi-dongle pairing. `config/corne_left_dual_peripheral.conf`: `CONFIG_ZMK_SPLIT_BLE_ANY_CENTRAL=y`, `CONFIG_BT_MAX_PAIRED=2`. `config/corne_right.conf`: `CONFIG_BT_MAX_PAIRED=3`. `BT_MAX_CONN` stays 1 on both halves | Left peripheral image still links inside its partition (333,680 B now; zmk-multi-dongle added ~2 KB on the right). `.config` shows `ANY_CENTRAL=y` + `MAX_PAIRED=2` (left peripheral) and `MAX_PAIRED=3` (right). The standalone image is unchanged |
+| 4.6 | Layer names for the Prospector screen: `ZMK_LAYER()` (zmk-helpers) already sets `display-name` on every layer. Verify in the dongle's `zephyr.dts`; no keymap change expected | Every layer node has `display-name` |
+| 4.7 | README: short "Second dongle / Prospector" section pointing to `PROSPECTOR.md`; replace the "(planned)" wording | — |
+| 4.8 | Optional, owner approval first: fork `prospector-zmk-module` for a custom layout (`src/layouts/<name>/` + Kconfig choice + CMake branch) | — |
 
-**CHECKPOINT 4.** Owner swaps the dongle, re-pairs (left first, then right, for the battery widget order).
+**CHECKPOINT 4a (before the Prospector, nice!nano only).** Owner flashes the left update file and the new right firmware, then checks dongle mode with the nice!nano: typing, left-screen layer, `&dual_mode` both ways, standalone. This is a regression check for 4.5. Existing pairings must survive.
+
+**CHECKPOINT 4b (Prospector).** Unplug the nice!nano. Flash `corne_dongle-prospector.uf2`, put the left half in dongle mode, and pair **left first, then right** (battery widget order). Test:
+
+| Test | Expected |
+| --- | --- |
+| Typing through the Prospector | works |
+| Prospector screen | layer name, both batteries in the order left, right |
+| Left screen in dongle mode | dongle icon + layer |
+| `&dual_mode` both ways | switches; with the Prospector plugged in, the right half joins the left within ~15 s |
+| Swap back to the nice!nano (Prospector unplugged) | both halves reconnect without re-pairing |
+| Swap to the Prospector again | both halves reconnect without re-pairing |
+
+Known upstream issue: ZMK #3156 (a half may stop registering keys after connecting; reset it).
 
 ## Phase 5 — polish (each item needs owner approval first)
 
