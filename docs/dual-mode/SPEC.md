@@ -50,7 +50,7 @@ Only the left half changes role. The right half is always a peripheral.
 | SDK | Zephyr SDK 0.16.9, `arm-zephyr-eabi` (matches flake `sdk-0_16`) |
 | Existing modules | `urob/zmk-helpers`, `urob/zmk-auto-layer`, `appleboblin/nice-view-custom` (all `main`) |
 | Prospector | `carrefinho/prospector-zmk-module` `feat/new-status-screens` @ `ed98221` (WIP branch; `main` is ZMK v0.3 only) |
-| Multi-central bonding | `kristijanribaric/zmk-multi-dongle` @ `2795890` (2026-11-24); builds on ZMK `4de3133`, transport priority 0 < stock 1 (verified Nov 28) |
+| Multi-central bonding | `kristijanribaric/zmk-multi-dongle` @ `2795890` (2026-11-24); builds on ZMK `4de3133`, transport priority 0 < stock 1 (verified Nov 28). Fetched from the unchanged fork `appleboblin/zmk-multi-dongle`: upstream is new (one commit, 2026-11-24) and might not stay available. Sync the fork and move the SHA to take upstream changes |
 | Build | `nix develop` + `just build <target>` (repo Justfile) |
 
 ## 5. Architecture
@@ -314,6 +314,7 @@ zmk-config/
 | Connection trouble is the split link, not the host link | Phase 2 tests with stock dongle before any custom code |
 | Right half races two centrals | v1 usage rule (§5.7) |
 | `zmk-multi-dongle` incompatible with ZMK `main` | Verify in Phase 3 before depending on it; fallback = clear bonds on mode switch |
+| `zmk-multi-dongle` upstream is new and could later be deleted or force-pushed | Already building from the fork `appleboblin/zmk-multi-dongle` at the pinned SHA (§4), so the build doesn't depend on upstream |
 | Prospector branch is WIP | Keep nice!nano dongle target; Prospector is Phase 4 |
 | Need to roll back | Flash the current single-image `corne_left` UF2: it uses the stock layout (code at `0x26000`, settings at `0xEC000`) and overwrites the stub. Keep a copy of today's UF2s |
 | Bricked mode (bad record) | Stub defaults to standalone; power-on override; `corne_left_dual_init.uf2`; UF2 bootloader always reachable by double-tap reset |

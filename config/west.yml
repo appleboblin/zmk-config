@@ -9,8 +9,6 @@ manifest:
       url-base: https://github.com/urob
     - name: appleboblin
       url-base: https://github.com/appleboblin
-    - name: kristijanribaric
-      url-base: https://github.com/kristijanribaric
   projects:
     - name: zmk
       remote: zmkfirmware
@@ -28,7 +26,9 @@ manifest:
       remote: appleboblin
       revision: main
     - name: zmk-multi-dongle
-      remote: kristijanribaric
+      # Unchanged fork of kristijanribaric/zmk-multi-dongle. Upstream is new (one
+      # commit, 2026-11-24) and its longevity is unknown, so build from the fork.
+      remote: appleboblin
       revision: 2795890071767f8e6f3a0ebdc51dac33e5a6c903 # 2026-11-24 (PLAN 3.8)
   self:
     path: config
