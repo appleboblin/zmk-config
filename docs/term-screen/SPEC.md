@@ -96,7 +96,7 @@ MesloLGS NF, `lv_font_conv`, 4 bpp. License files (Apache 2.0 for Meslo, MIT for
 
 | Font | Size | Glyphs | Used by |
 | --- | --- | --- | --- |
-| Regular | 14 px | U+0020–007E, `❯` U+276F, `█` U+2588, `·` U+00B7 | Prompt, battery bars and %, mods row |
+| Regular | 14 px | U+0020–007E, `❯` U+276F, `█` U+2588, `·` U+00B7, `…` U+2026 (prompt cut, added Nov 30) | Prompt, battery bars and %, mods row |
 | Regular | 12 px | U+0020–007E, `│` U+2502, lock U+F023 (nf-fa-lock) | Panel titles, tmux layer list, bar lock |
 | Regular | 40 px | `A–Z`, `0–9`, lock U+F023 | Layer name, layer-box lock |
 | Bold | 12 px | `b e l s u`, `0–9` | Badge (`usb`, `bleN`) |
