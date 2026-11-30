@@ -8,7 +8,7 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 | --- | --- | --- | --- |
 | 0 | Fork, dev wiring, stock YADS build, simulator | done Nov 30; Checkpoint 0 report below | no |
 | 1 | Stock YADS on the XIAO | not started | yes (XIAO + screen, ~Dec 17) |
-| 2 | Rename, fonts, palette, static screen | not started | 2.1–2.3 no; 2.4–2.5 yes |
+| 2 | Rename, fonts, palette, static screen | 2.1–2.4 done Nov 30 (checked in the simulator); 2.5 waits for Checkpoint 1 | 2.5 yes; Checkpoint 2 photo yes |
 | 3 | Live widgets | not started | yes |
 | 4 | Side learning, latched NUMPAD, caps word | not started | yes |
 | 5 | `&dscr` screen controls | not started | yes |
@@ -71,11 +71,18 @@ Results go into SPEC §3 (safe area, flip) and §11 checkboxes.
 
 | # | Task | Acceptance |
 | --- | --- | --- |
-| 2.1 | Rename shield `dongle_screen` → `term_screen` and its Kconfig/DT symbols; keep YADS behavior unchanged. **Propose which YADS symbols keep their names** (e.g. `DONGLE_SCREEN_IDLE_TIMEOUT_S`) vs. get a `TERM_SCREEN_` prefix | zmk-config `build.yaml` uses `term_screen`; firmware behaves like Phase 1 |
-| 2.2 | Font generation: script that runs `lv_font_conv` for the four fonts in SPEC §5 (ranges, 4 bpp), plus Meslo and Nerd Fonts license files. **Propose how the tool runs** (`npx` in the nix shell, a pinned npm package, or a flake output) | Re-running the script reproduces the committed `.c` files byte for byte; total font flash reported |
-| 2.3 | Palette header with the SPEC §4 colors as named constants | Used by 2.4; no raw hex elsewhere |
-| 2.4 | Static screen: replace the YADS layout with §6 boxes and §7 text, filled with the fixed values of the final render's state 1 (Graphite, 82 % / 43 %, `SFT`). No live data yet | Builds |
+| 2.1 | Rename shield `dongle_screen` → `term_screen` and its Kconfig/DT symbols; keep YADS behavior unchanged. **Propose which YADS symbols keep their names** (e.g. `DONGLE_SCREEN_IDLE_TIMEOUT_S`) vs. get a `TERM_SCREEN_` prefix | zmk-config `build.yaml` uses `term_screen`; firmware behaves like Phase 1 Done Nov 30: shield, `SHIELD_TERM_SCREEN` and module renamed; `DONGLE_SCREEN_*` options keep their names (owner). Same 476,084 B as before |
+| 2.2 | Font generation: script that runs `lv_font_conv` for the four fonts in SPEC §5 (ranges, 4 bpp), plus Meslo and Nerd Fonts license files. **Propose how the tool runs** (`npx` in the nix shell, a pinned npm package, or a flake output) | Re-running the script reproduces the committed `.c` files byte for byte; total font flash reported Done Nov 30: fork `scripts/gen_fonts.sh`; `lv_font_conv` 1.5.3 and `nerd-fonts.meslo-lg` 3.4.0 from zmk-config's flake (`TERM_SCREEN_MESLO_DIR`). Reproduces byte for byte; headers carry no machine paths. Fonts 20,584 B (12 px 3,486, 14 px 4,265, 40 px 12,143, bold 690). Licences in `src/fonts/` plus a Font Awesome CC BY 4.0 note for the lock (SPEC §5 doesn't list it) |
+| 2.3 | Palette header with the SPEC §4 colors as named constants | Used by 2.4; no raw hex elsewhere Done Nov 30: `include/term_screen/palette.h`, `TS_*` by Catppuccin name (owner) |
+| 2.4 | Static screen: replace the YADS layout with §6 boxes and §7 text, filled with the fixed values of the final render's state 1 (Graphite, 82 % / 43 %, `SFT`). No live data yet | Builds Done Nov 30, in the simulator: one file per widget (owner) + `widgets/common.c` (coloured runs as LVGL spangroups placed by cap-height centre, titled panels). Matches `renders/1-normal.png` vertically to the pixel. YADS widgets, fonts and their Kconfig options removed |
 | 2.5 | Apply Phase 1 results: corner insets, flip | SPEC updated if numbers changed |
+
+**Checkpoint 2 report, simulator part (Nov 30).** Fork `6a101fc`. XIAO: FLASH 413,644 B (−62,440 B vs stock YADS), RAM 224,568 B (85.67%), UF2 ends `0x8C000`. nice!nano dongle and both halves unchanged. Findings:
+- LVGL rounds each glyph advance to whole pixels: 14 px Meslo is 8 px per character (not 8.4), 12 px is 7 (not 7.2). Text runs are narrower than in `renders/` (−4 px across a battery bar, −6 px across the mods row); the device will look like the simulator. The 30-character prompt is 240 px, not 252 (SPEC §5 width budget).
+- LVGL truncates to RGB565 (`lv_color_to_u16`), so base, crust, subtext1 and yellow are one step below SPEC §4's rounded values. Noted in `palette.h`; hex unchanged.
+- The simulator first showed base as green: `sim.conf` turned the byte swap off. LVGL 9 still applies `LV_COLOR_16_SWAP` (v8 compatibility), and SDL's `RGB_565` reads big-endian, so the simulator now uses the panel's byte order.
+- YADS's battery widget woke the screen when a half reconnected (`brightness_wake_screen_on_reconnect`). It went with the widget; 3.4 must call it again.
+- `ZMK_WPM`, Montserrat 40 and canvas are still on in the XIAO build, from zmk-config's shared `corne.conf` (nice!view settings). Possible flash/RAM trim later in a `corne_dongle_xiao_ble.conf`.
 
 **CHECKPOINT 2.** Owner flashes and sends a photo next to the render. Review: text fits (prompt, `GRAPHITE`, `FUNCTION`), alignment, colors on the real panel (crust vs base), default brightness. Adjust numbers in SPEC before Phase 3.
 
@@ -88,7 +95,7 @@ One task per widget; each ends with a build and a short note of what it subscrib
 | 3.1 | W1 prompt (§7.1): host from `CONFIG_ZMK_KEYBOARD_NAME` (lowercased, spaces → `-`), custom host string, host on/off, optional user; 16-character check with build warning; cursor blink 500 ms paused while the screen is off | All four rows of the §7.1 table build and render as listed; an over-long user/host shows a build warning and `…` |
 | 3.2 | W2 layer box: highest layer name uppercased; OFFLINE when both halves are disconnected (border, title, text red) | — |
 | 3.3 | W6 bar: endpoint-aware badge (§7.5), layer list with base slot, `pad`/`sys` only when active, `*` on the highest, `TERM_SCREEN_SHOW_LOWER_LAYERS` | — |
-| 3.4 | W3/W4 batteries: cells, thresholds, disconnected state; source 0 = left for now | — |
+| 3.4 | W3/W4 batteries: cells, thresholds, disconnected state; source 0 = left for now | — Also call `brightness_wake_screen_on_reconnect()` when a half reconnects (removed with the YADS battery widget in 2.4) |
 | 3.5 | W5 mods: uppercase pink active, lowercase gray inactive | — |
 | 3.6 | `❯` color from connection state (§8.2) | — |
 
