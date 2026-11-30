@@ -1,0 +1,158 @@
+# zmk-term-screen — implementation plan
+
+Read `SPEC.md` first. Section numbers (§) refer to it.
+
+## Status (Nov 29, 2026)
+
+| Phase | What | Status | Needs hardware |
+| --- | --- | --- | --- |
+| 0 | Fork, dev wiring, stock YADS build | not started | no |
+| 1 | Stock YADS on the XIAO | not started | yes (XIAO + screen, ~Dec 17) |
+| 2 | Rename, fonts, palette, static screen | not started | 2.1–2.3 no; 2.4–2.5 yes |
+| 3 | Live widgets | not started | yes |
+| 4 | Side learning, latched NUMPAD, caps word | not started | yes |
+| 5 | `&dscr` screen controls | not started | yes |
+| 6 | zmk-config integration and docs | not started | no |
+| 7 | Low priority and stretch | not started | yes |
+
+Phases 0 and 2.1–2.3 can run before the parts arrive.
+
+## Rules for agents
+
+1. The design in `SPEC.md` is approved. Do not change a locked decision (§1), the palette (§4), the fonts (§5) or the layout (§6) without asking.
+2. Anything the spec leaves open (file names, helper structure, error handling, how to wire a build): **propose options with a recommendation and wait for approval** before writing it. The owner works from their own drafts and pseudocode. Prefer small diffs to wholesale rewrites.
+3. Stop at every **CHECKPOINT** and report: what changed, build output (`FLASH:` / `RAM:`), anything unverified.
+4. Never flash hardware or ask for flashing as part of a task. The owner flashes and reports back.
+5. No patches to `zmk/` or `zephyr/` (SPEC D3). Do not edit west-managed `modules/`.
+6. Firmware builds run in the zmk-config workspace inside `nix develop` with `just build <target>`. Every firmware task ends with a successful build of the XIAO dongle target; tasks that touch the keymap or `&dscr` also build left central, left peripheral, right and the nice!nano dongle.
+7. One phase per branch: `term-screen/phase-N` in this repo (and in zmk-config when it changes). Commit per task.
+8. When hardware results change a number in the spec (corner radius, offsets, brightness), update `SPEC.md` in the same branch and say so in the checkpoint report.
+
+## Phase 0 — fork and build (no hardware)
+
+Goal: stock YADS builds for the Corne XIAO dongle inside zmk-config, with sizes known.
+
+| # | Task | Acceptance |
+| --- | --- | --- |
+| 0.1 | Owner forks `janpfischer/zmk-dongle-screen`, renames it `zmk-term-screen`, makes `main` track `upgrade-4.1` at a chosen commit | Base SHA recorded in SPEC §1 D1 |
+| 0.2 | Add `docs/SPEC.md`, `docs/PLAN.md`, `CLAUDE.md` ("follow docs/PLAN.md and docs/SPEC.md"), font license placeholder | Files on `main` |
+| 0.3 | Dev wiring in zmk-config: how the local fork gets into builds. **Propose first:** (a) `west.yml` entry on a branch pointing at the fork, or (b) a Justfile option passing `-DZMK_EXTRA_MODULES=<local path>` so uncommitted fork changes build without pushing | Chosen method documented in zmk-config README |
+| 0.4 | zmk-config branch `term-screen/phase-0`: `build.yaml` target `xiao_ble//zmk` + `corne_dongle dongle_screen` (stock YADS shield name); remove `CONFIG_ZMK_DISPLAY=n` from `corne_dongle.conf` | XIAO target builds; nice!nano `corne_dongle` still builds and has no display (`CONFIG_ZMK_DISPLAY` not set in its `.config`) |
+
+**CHECKPOINT 0.** Report `FLASH:` / `RAM:` for the XIAO dongle. RAM is the number to watch: YADS uses a full-screen LVGL buffer (`LV_Z_VDB_SIZE=100`, ~134 KB). If RAM is above ~90 %, propose a smaller buffer before Phase 2.
+
+## Phase 1 — stock YADS on the XIAO (hardware)
+
+Goal: prove the wiring, panel and pairing before changing any code.
+
+| # | Task | Acceptance |
+| --- | --- | --- |
+| 1.1 | Owner wires XIAO ↔ screen per SPEC §3 (touch pins cut) | — |
+| 1.2 | Corner test pattern: a throwaway build or Kconfig flag in the fork that draws 1 px outlines inset 0/10/20/30 px and a grid. **Propose the method first** (keep it out of the final shield) | Build produces a UF2 |
+| 1.3 | Flashing order note for the owner: `settings_reset` on dongle → XIAO dongle → pair halves in dongle mode (left first) | In zmk-config README |
+
+**CHECKPOINT 1.** Owner flashes and reports:
+
+| Test | Expected |
+| --- | --- |
+| Screen lights and shows YADS | Status screen visible, landscape |
+| Both halves connect | Batteries for both halves |
+| Layer change | YADS layer widget updates |
+| Brightness | Backlight dims (confirms BL on a PWM pin) |
+| Idle | Screen turns off after the YADS timeout, wakes on a key |
+| Test pattern | Owner reports the smallest inset fully visible in each corner, and which way the screen must flip for the case |
+
+Results go into SPEC §3 (safe area, flip) and §11 checkboxes.
+
+## Phase 2 — rename and look
+
+| # | Task | Acceptance |
+| --- | --- | --- |
+| 2.1 | Rename shield `dongle_screen` → `term_screen` and its Kconfig/DT symbols; keep YADS behavior unchanged. **Propose which YADS symbols keep their names** (e.g. `DONGLE_SCREEN_IDLE_TIMEOUT_S`) vs. get a `TERM_SCREEN_` prefix | zmk-config `build.yaml` uses `term_screen`; firmware behaves like Phase 1 |
+| 2.2 | Font generation: script that runs `lv_font_conv` for the four fonts in SPEC §5 (ranges, 4 bpp), plus Meslo and Nerd Fonts license files. **Propose how the tool runs** (`npx` in the nix shell, a pinned npm package, or a flake output) | Re-running the script reproduces the committed `.c` files byte for byte; total font flash reported |
+| 2.3 | Palette header with the SPEC §4 colors as named constants | Used by 2.4; no raw hex elsewhere |
+| 2.4 | Static screen: replace the YADS layout with §6 boxes and §7 text, filled with the fixed values of the final render's state 1 (Graphite, 82 % / 43 %, `SFT`). No live data yet | Builds |
+| 2.5 | Apply Phase 1 results: corner insets, flip | SPEC updated if numbers changed |
+
+**CHECKPOINT 2.** Owner flashes and sends a photo next to the render. Review: text fits (prompt, `GRAPHITE`, `FUNCTION`), alignment, colors on the real panel (crust vs base), default brightness. Adjust numbers in SPEC before Phase 3.
+
+## Phase 3 — live widgets
+
+One task per widget; each ends with a build and a short note of what it subscribes to.
+
+| # | Task | Acceptance |
+| --- | --- | --- |
+| 3.1 | W1 prompt (§7.1): host from `CONFIG_ZMK_KEYBOARD_NAME` (lowercased, spaces → `-`), custom host string, host on/off, optional user; 16-character check with build warning; cursor blink 500 ms paused while the screen is off | All four rows of the §7.1 table build and render as listed; an over-long user/host shows a build warning and `…` |
+| 3.2 | W2 layer box: highest layer name uppercased; OFFLINE when both halves are disconnected (border, title, text red) | — |
+| 3.3 | W6 bar: endpoint-aware badge (§7.5), layer list with base slot, `pad`/`sys` only when active, `*` on the highest, `TERM_SCREEN_SHOW_LOWER_LAYERS` | — |
+| 3.4 | W3/W4 batteries: cells, thresholds, disconnected state; source 0 = left for now | — |
+| 3.5 | W5 mods: uppercase pink active, lowercase gray inactive | — |
+| 3.6 | `❯` color from connection state (§8.2) | — |
+
+**CHECKPOINT 3.** Owner tests:
+
+| Test | Expected |
+| --- | --- |
+| Boot, halves off | OFFLINE, red `❯`, both batteries `--%` red |
+| Halves on | Layer name, batteries, green `❯` |
+| Hold NAV on QWERTY | Box `NAV`; bar `qwt nr nav* fn` |
+| FN + NUMROW | Box `SYS`; bar `… sys*`; `nr`/`fn` gray (default) |
+| Turn off right half | Right panel red `--%`, red `❯`, layer still shown |
+| Hold Shift / Ctrl | `SFT` / `CTL` pink |
+| Unplug and replug USB, or sleep the computer | Badge red while inactive, pink after |
+
+## Phase 4 — side learning, latched NUMPAD, caps word
+
+| # | Task | Acceptance |
+| --- | --- | --- |
+| 4.1 | `zmk,term-screen` binding with `left-positions`; side learning per §7.3 / D8. zmk-config: add `term_screen_config` to `corne.keymap`. **Propose where the node lives** (keymap vs. a dongle-only overlay, since only the dongle reads it) | All four keymap images still build |
+| 4.2 | Held-key counter and latched NUMPAD (§8.1): peach border/title/text, lock as its own label, bar `pad` + lock without `*` | — |
+| 4.3 | Caps word (§8.5): read `data->active` after position and keycode events; prompt uppercase peach, `❯` keeps its color. Comment in code pointing at SPEC D9 | — |
+
+**CHECKPOINT 4.** Owner tests:
+
+| Test | Expected |
+| --- | --- |
+| Re-pair halves right first, then press a left key | Batteries land on the correct sides after the first key press |
+| Hold `smart_num` | Box `NUMPAD` pink, bar `pad*` |
+| Tap `smart_num` (sticky) | Peach + lock until the next key |
+| Double-tap (`num_word`) | Peach + lock while typing digits; back to normal after a non-digit |
+| `nmpd` combo (toggle) | Peach + lock until toggled off |
+| Caps word | Prompt uppercase peach; ends when caps word ends (including a modifier press, per PR #1451 config) |
+| Lock glyph | Vertically centered in the box and the bar; owner reports any offset to tune |
+
+## Phase 5 — `&dscr` screen controls
+
+| # | Task | Acceptance |
+| --- | --- | --- |
+| 5.1 | Behavior `&dscr` (node `dscr`, ≤ 8 characters, `#binding-cells = <1>`, `DSCR_TOG`/`DSCR_DN`/`DSCR_UP`), locality central; compiled whenever the module is present, no-op without `term_screen`. **Propose how it reaches the YADS brightness/toggle code** (direct call vs. an internal event) | Builds in all five images (left central, left peripheral, right, nice!nano dongle, XIAO dongle); left images still fit their partitions (SPEC zmk-config §5.2) |
+| 5.2 | Brightness feedback `brightness NN%` (or `bri NN%` when the line is too long) for 1.5 s (§7.1, §8.3) | Both forms tested by setting a long user |
+| 5.3 | zmk-config: SYS RM0/RM1/RM2 bindings; keymap-drawer labels. **Ask the owner for the labels** | keymap-drawer renders |
+
+**CHECKPOINT 5.** Owner tests: RM0 toggles the screen (and a key press doesn't wake it after a manual off), RM1/RM2 step brightness with `brightness NN%` feedback, nothing reaches the host (check with `wev` or `evtest`), and in standalone mode the keys do nothing.
+
+## Phase 6 — zmk-config integration and docs
+
+| # | Task | Acceptance |
+| --- | --- | --- |
+| 6.1 | zmk-config `west.yml`: pin `zmk-term-screen` to a commit; remove any dev-only wiring from 0.3 | CI build passes with the XIAO target |
+| 6.2 | zmk-config `docs/dual-mode/SPEC.md`: update D4 and §5.6 (final dongle = XIAO + `term_screen`, link to this spec) | — |
+| 6.3 | README in this repo: what it is, hardware, wiring, `west.yml` / `build.yaml` snippets, Kconfig options, credits to YADS | — |
+| 6.4 | Mark SPEC §11 checkboxes from the checkpoint reports | — |
+
+## Phase 7 — low priority and stretch (each needs owner approval first)
+
+- Caps lock indicator: `CAPS` peach in the mods row (`hid_indicators_changed`).
+- Num lock indicator behind `TERM_SCREEN_NUMLOCK_INDICATOR` (default n); `CAPS NUM` when both.
+- Stretch: boot line (the prompt types `status` before the panels appear).
+
+## Reference commands (zmk-config, inside `nix develop`)
+
+```bash
+just build xiao                # XIAO dongle (exact target name set in 0.4)
+just build corne_dongle        # nice!nano dongle, no screen
+just build corne_left          # keymap/&dscr changes: build all images
+just pack-left
+```
+
+`FLASH:` / `RAM:` lines are printed by the linker at the end of each `west build`.
