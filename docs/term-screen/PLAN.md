@@ -2,17 +2,17 @@
 
 Read `SPEC.md` first. Section numbers (§) refer to it.
 
-## Status (Nov 29, 2026)
+## Status (Nov 30, 2026)
 
 | Phase | What | Status | Needs hardware |
 | --- | --- | --- | --- |
-| 0 | Fork, dev wiring, stock YADS build | not started | no |
+| 0 | Fork, dev wiring, stock YADS build | started: docs in zmk-config, nice!nano conf split done (zmk-config PLAN 4.2); waiting for the fork (0.1) | no |
 | 1 | Stock YADS on the XIAO | not started | yes (XIAO + screen, ~Dec 17) |
 | 2 | Rename, fonts, palette, static screen | not started | 2.1–2.3 no; 2.4–2.5 yes |
 | 3 | Live widgets | not started | yes |
 | 4 | Side learning, latched NUMPAD, caps word | not started | yes |
 | 5 | `&dscr` screen controls | not started | yes |
-| 6 | zmk-config integration and docs | not started | no |
+| 6 | zmk-config integration and docs | 6.2 done Nov 30 | no |
 | 7 | Low priority and stretch | not started | yes |
 
 Phases 0 and 2.1–2.3 can run before the parts arrive.
@@ -35,11 +35,11 @@ Goal: stock YADS builds for the Corne XIAO dongle inside zmk-config, with sizes 
 | # | Task | Acceptance |
 | --- | --- | --- |
 | 0.1 | Owner forks `janpfischer/zmk-dongle-screen`, renames it `zmk-term-screen`, makes `main` track `upgrade-4.1` at a chosen commit | Base SHA recorded in SPEC §1 D1 |
-| 0.2 | Add `docs/SPEC.md`, `docs/PLAN.md`, `CLAUDE.md` ("follow docs/PLAN.md and docs/SPEC.md"), font license placeholder | Files on `main` |
+| 0.2 | Add `docs/SPEC.md`, `docs/PLAN.md`, `CLAUDE.md` ("follow docs/PLAN.md and docs/SPEC.md"), font license placeholder. Until then they live in zmk-config `docs/term-screen/`; move them (with `renders/`) and leave a link | Files on `main` |
 | 0.3 | Dev wiring in zmk-config: how the local fork gets into builds. **Propose first:** (a) `west.yml` entry on a branch pointing at the fork, or (b) a Justfile option passing `-DZMK_EXTRA_MODULES=<local path>` so uncommitted fork changes build without pushing | Chosen method documented in zmk-config README |
-| 0.4 | zmk-config branch `term-screen/phase-0`: `build.yaml` target `xiao_ble//zmk` + `corne_dongle dongle_screen` (stock YADS shield name); remove `CONFIG_ZMK_DISPLAY=n` from `corne_dongle.conf` | XIAO target builds; nice!nano `corne_dongle` still builds and has no display (`CONFIG_ZMK_DISPLAY` not set in its `.config`) |
+| 0.4 | zmk-config branch `term-screen/phase-0`: `build.yaml` target `xiao_ble//zmk` + `corne_dongle dongle_screen` (stock YADS shield name). The display stays off for the nice!nano through `corne_dongle_nice_nano.conf` (SPEC I3); don't touch `corne_dongle.conf` | XIAO target builds; nice!nano `corne_dongle` still builds and has no display (`CONFIG_ZMK_DISPLAY` not set in its `.config`). The nice!nano dongle and both halves keep their flash sizes with the module added (SPEC I9; Nov 30 sizes: dongle 242,792 B, right 335,108 B, left peripheral 335,988 B, left central 386,832 B). Report the XIAO image's **highest UF2 address**: it must end below `0xAD000` unless the owner's `INFO_UF2.TXT` shows bootloader ≥ 0.7.0 (zmk-config SPEC §5.11) |
 
-**CHECKPOINT 0.** Report `FLASH:` / `RAM:` for the XIAO dongle. RAM is the number to watch: YADS uses a full-screen LVGL buffer (`LV_Z_VDB_SIZE=100`, ~134 KB). If RAM is above ~90 %, propose a smaller buffer before Phase 2.
+**CHECKPOINT 0.** Report `FLASH:` / `RAM:` and the highest UF2 address for the XIAO dongle. RAM is the number to watch: YADS uses a full-screen LVGL buffer (`LV_Z_VDB_SIZE=100`, ~134 KB). If RAM is above ~90 %, propose a smaller buffer before Phase 2.
 
 ## Phase 1 — stock YADS on the XIAO (hardware)
 
@@ -49,7 +49,7 @@ Goal: prove the wiring, panel and pairing before changing any code.
 | --- | --- | --- |
 | 1.1 | Owner wires XIAO ↔ screen per SPEC §3 (touch pins cut) | — |
 | 1.2 | Corner test pattern: a throwaway build or Kconfig flag in the fork that draws 1 px outlines inset 0/10/20/30 px and a grid. **Propose the method first** (keep it out of the final shield) | Build produces a UF2 |
-| 1.3 | Flashing order note for the owner: `settings_reset` on dongle → XIAO dongle → pair halves in dongle mode (left first) | In zmk-config README |
+| 1.3 | Flashing order note for the owner: `settings_reset` on dongle → XIAO dongle → pair halves in dongle mode (left first, right half off until the left has paired) | In zmk-config `docs/dual-mode/SECOND-DONGLE.md` (written Nov 30; check it still matches) |
 
 **CHECKPOINT 1.** Owner flashes and reports:
 
@@ -136,7 +136,7 @@ One task per widget; each ends with a build and a short note of what it subscrib
 | # | Task | Acceptance |
 | --- | --- | --- |
 | 6.1 | zmk-config `west.yml`: pin `zmk-term-screen` to a commit; remove any dev-only wiring from 0.3 | CI build passes with the XIAO target |
-| 6.2 | zmk-config `docs/dual-mode/SPEC.md`: update D4 and §5.6 (final dongle = XIAO + `term_screen`, link to this spec) | — |
+| 6.2 | zmk-config `docs/dual-mode/SPEC.md`: update D4 and §5.6 (final dongle = XIAO + `term_screen`, link to this spec) | Done Nov 30 (`dual-mode/phase-4`) |
 | 6.3 | README in this repo: what it is, hardware, wiring, `west.yml` / `build.yaml` snippets, Kconfig options, credits to YADS | — |
 | 6.4 | Mark SPEC §11 checkboxes from the checkpoint reports | — |
 
