@@ -37,7 +37,7 @@ Consumer: `appleboblin/zmk-config` (Corne dongle). Hardware: Seeed XIAO nRF52840
 | I1 | zmk-config pins ZMK `main` @ `4de3133`, Zephyr `v4.1.0+zmk-fixes`. | Base the fork on YADS `upgrade-4.1`; board `xiao_ble//zmk`. |
 | I2 | The dongle is the split central and runs the keymap. | Layer state, modifiers, caps word and key positions are all local on the dongle; no relay needed. |
 | I3 | `corne.conf` sets `CONFIG_ZMK_DISPLAY=y` (for the halves' nice!views) and every dongle loads it. | `CONFIG_ZMK_DISPLAY=n` lives in `corne_dongle_nice_nano.conf` (zmk-config PLAN 4.2, done Nov 30), so only the nice!nano dongle turns the display off. It must not go back into `corne_dongle.conf`, which the XIAO build also loads. Simply deleting it would break the nice!nano build: display on, no display device. |
-| I4 | zmk-config SPEC D4 / §5.6 named `prospector_adapter` as the final dongle. | Updated to XIAO + `term_screen` on Nov 30 (zmk-config `dual-mode/phase-4`). |
+| I4 | zmk-config SPEC D4 / §5.6 named `prospector_adapter` as the final dongle. | Updated to XIAO + `term_screen` on Nov 30 (zmk-config #10). |
 | I5 | The keymap compiles into all four images (left central, left peripheral, right, dongle). | `&dscr` must exist in every image (no-op without the screen), like `&dual_mode`. Node name ≤ 8 characters (zmk-config SPEC §5.5). |
 | I6 | Layer names come from `ZMK_LAYER(Graphite, …)` etc. (zmk-helpers); nice-view-custom shows the same names. | The layer box shows `zmk_keymap_layer_name()` uppercased, so the dongle and the halves agree. |
 | I7 | `&dual_mode` makes the dongle drop both halves (15 s handoff pause), then the halves stay with the left central. | That is the OFFLINE state (§6.1). |

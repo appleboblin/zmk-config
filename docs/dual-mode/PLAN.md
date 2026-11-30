@@ -22,7 +22,7 @@ Also done after Checkpoint 3: stub CRC check, CI packing (unverified until the f
 4. Never flash hardware or ask for flashing as part of a task. The owner flashes and reports back.
 5. Do not modify `zmk/`, `zephyr/`, `modules/` (west-managed), or `keymap-drawer/` output by hand.
 6. Every task that touches firmware must end with `just build <target>` succeeding inside `nix develop`. Report `FLASH:` / `RAM:` lines. The stub (3.6) and packer (3.7) have their own checks.
-7. One phase per branch: `dual-mode/phase-N`. Commit per task.
+7. One PR per phase, from a branch such as `dual-mode/phase-N`. PRs are squash-merged with plain-language titles and descriptions (see `CLAUDE.md`).
 
 ## Phase 2 — stock dongle on the spare nice!nano
 
@@ -82,7 +82,7 @@ Open after Phase 3, all done Nov 28: stub image checksum (§6.1 item 4: manifest
 
 ## Phase 4 — second dongle (XIAO screen dongle)
 
-Owner guide: `SECOND-DONGLE.md`. Design: SPEC §5.11. Branch: `dual-mode/phase-4`.
+Owner guide: `SECOND-DONGLE.md`. Design: SPEC §5.11. Merged in #10.
 
 Goal: a XIAO nRF52840 with a Waveshare 1.69" screen becomes a second dongle next to the nice!nano. Both halves remember both dongles, so the owner can swap them without re-pairing. Standalone is unchanged.
 
