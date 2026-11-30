@@ -16,7 +16,7 @@ Consumer: `appleboblin/zmk-config` (Corne dongle). Hardware: Seeed XIAO nRF52840
 
 | ID | Decision |
 | --- | --- |
-| D1 | Fork YADS from branch `upgrade-4.1` (the only branch that supports ZMK `main` on Zephyr 4.1), pinned to a commit. Pull from upstream only on purpose. Base: `a8cec26` (2026-03-12, upstream `upgrade-4.1` tip), forked Nov 30 as `appleboblin/zmk-term-screen` `main`. |
+| D1 | Fork YADS from branch `upgrade-4.1` (the only branch that supports ZMK `main` on Zephyr 4.1), pinned to a commit. Pull from upstream only on purpose. Base: `a8cec26` (2026-03-12, upstream `upgrade-4.1` tip), forked Nov 30 as `appleboblin/zmk-term-screen` `main`. Our changes start on branch `term-screen/phase-0` (widget fixes, `sim/`). |
 | D2 | Repo `appleboblin/zmk-term-screen`, shield `term_screen`. |
 | D3 | No patches to `zmk/` or `zephyr/` (same rule as zmk-config SPEC §3). |
 | D4 | Dongle mode only. Standalone mode counts as both halves disconnected. No standalone or Bluetooth-mode screen. |

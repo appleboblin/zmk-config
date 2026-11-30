@@ -132,6 +132,29 @@ test-dual-mode:
     "{{ current }}/stub/crc32.c" "{{ current }}/stub/test_crc32.c" -o "{{ build }}/test/test_crc32"
   "{{ build }}/test/test_crc32"
 
+# open the XIAO dongle screen in a desktop window (term PLAN 0.5); args go to the simulator
+sim *args:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  ts=$(realpath "${TERM_SCREEN_DIR:-{{ current }}/zmk-term-screen}")
+  [[ -d $ts/sim ]] || { echo "$ts has no sim/: move the zmk-term-screen pin or set TERM_SCREEN_DIR" >&2; exit 1; }
+  sdl_lib=$(pkg-config --variable=libdir sdl2)
+  # ZMK caches its config dir: rebuild from scratch when the fork location changes.
+  stamp="{{ build }}/sim/term-screen-src"
+  pristine=auto
+  [[ -f $stamp && $(<"$stamp") == "$ts" ]] || pristine=always
+  LIBRARY_PATH="$sdl_lib${LIBRARY_PATH:+:$LIBRARY_PATH}" \
+    west build -p "$pristine" -s zmk/app -d "{{ build }}/sim" -b native_sim//zmk_display_testing -- \
+    -DSHIELD=dongle_screen \
+    -DZMK_CONFIG="$ts/sim/config" \
+    -DZMK_EXTRA_MODULES="$ts;$ts/sim" \
+    -DEXTRA_DTC_OVERLAY_FILE="$ts/sim/sim.overlay" \
+    -DEXTRA_CONF_FILE="$ts/sim/sim.conf"
+  echo "$ts" > "$stamp"
+  # SDL's native Wayland window fails here (no Vulkan); go through XWayland.
+  env -u WAYLAND_DISPLAY LD_LIBRARY_PATH="$sdl_lib" SDL_VIDEODRIVER=x11 SDL_RENDER_DRIVER=software \
+    "{{ build }}/sim/zephyr/zmk.exe" {{ args }}
+
 # build the dual-mode boot stub (PLAN 3.6): .build/stub/stub.{elf,hex,lst}
 build-stub:
   "{{ current }}/scripts/build_stub.sh" "${ZEPHYR_SDK_INSTALL_DIR}/arm-zephyr-eabi/bin/arm-zephyr-eabi" "{{ current }}" "{{ build }}/stub"

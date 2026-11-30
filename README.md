@@ -127,6 +127,11 @@ TERM_SCREEN_DIR=~/github/zmk-term-screen just build xiao_ble
 It applies to every target you build in that command. CI always uses the
 commit pinned in `west.yml`; move the pin when the fork's changes are pushed.
 
+`just sim` opens the XIAO dongle's screen in a window on your desktop (a
+simulator, no hardware needed). It also takes `TERM_SCREEN_DIR`, and extra
+arguments go to the simulator, e.g. `just sim --stop_at=30` to quit after 30
+seconds. The data on it is fake. Details: `zmk-term-screen/sim/README.md`.
+
 To clear the build cache, type `just clean`. To clear the generated environment, type `just clean-all`.
 
 GitHub Actions builds everything on every push. The `firmware` download
