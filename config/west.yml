@@ -30,5 +30,11 @@ manifest:
       # commit, 2026-11-24) and its longevity is unknown, so build from the fork.
       remote: appleboblin
       revision: 2795890071767f8e6f3a0ebdc51dac33e5a6c903 # 2026-11-24 (PLAN 3.8)
+    - name: zmk-term-screen
+      # XIAO screen dongle (docs/term-screen/). Fork of janpfischer/zmk-dongle-screen
+      # (YADS) upgrade-4.1. In every build as a module; only the XIAO target uses
+      # its shield. Local fork checkout: TERM_SCREEN_DIR (README).
+      remote: appleboblin
+      revision: a8cec2626b8ea94e9a047eac1e53792980369c93 # upgrade-4.1 @ 2026-03-12 (term PLAN 0.1)
   self:
     path: config

@@ -25,6 +25,13 @@ _build_single $board $shield $artifact_name='' $cmake_args='' *west_args:
   modules=$(yq '.manifest.projects[].name' config/west.yml | tr -d '"' | grep -Ev '^(zmk|zephyr)$' | paste -sd ' ' -)
   modules=$(printf "{{ current }}/%s;" $modules)
   modules=${modules%;}
+  # Build a local zmk-term-screen checkout instead of the west copy, so
+  # uncommitted fork changes build without pushing (term PLAN 0.3).
+  if [[ -n ${TERM_SCREEN_DIR:-} ]]; then
+    [[ -d $TERM_SCREEN_DIR/zephyr ]] || { echo "TERM_SCREEN_DIR=$TERM_SCREEN_DIR is not a Zephyr module" >&2; exit 1; }
+    modules=${modules//"{{ current }}/zmk-term-screen"/$(realpath "$TERM_SCREEN_DIR")}
+    echo "zmk-term-screen from $TERM_SCREEN_DIR"
+  fi
   echo "Building firmware for $artifact..."
   west build -s zmk/app -d "$build_dir" -b $board -- \
     -DSHIELD="${shield:+${shield// /;}}" \

@@ -6,7 +6,7 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 
 | Phase | What | Status | Needs hardware |
 | --- | --- | --- | --- |
-| 0 | Fork, dev wiring, stock YADS build | started: docs in zmk-config, nice!nano conf split done (zmk-config PLAN 4.2); waiting for the fork (0.1) | no |
+| 0 | Fork, dev wiring, stock YADS build | done Nov 30; Checkpoint 0 report below | no |
 | 1 | Stock YADS on the XIAO | not started | yes (XIAO + screen, ~Dec 17) |
 | 2 | Rename, fonts, palette, static screen | not started | 2.1–2.3 no; 2.4–2.5 yes |
 | 3 | Live widgets | not started | yes |
@@ -34,10 +34,12 @@ Goal: stock YADS builds for the Corne XIAO dongle inside zmk-config, with sizes 
 
 | # | Task | Acceptance |
 | --- | --- | --- |
-| 0.1 | Owner forks `janpfischer/zmk-dongle-screen`, renames it `zmk-term-screen`, makes `main` track `upgrade-4.1` at a chosen commit | Base SHA recorded in SPEC §1 D1 |
+| 0.1 | Owner forks `janpfischer/zmk-dongle-screen`, renames it `zmk-term-screen`, makes `main` track `upgrade-4.1` at a chosen commit | Done Nov 30: `main` = `a8cec26`, recorded in SPEC D1 |
 | 0.2 | Add `docs/SPEC.md`, `docs/PLAN.md`, `CLAUDE.md` ("follow docs/PLAN.md and docs/SPEC.md"), font license placeholder. Until then they live in zmk-config `docs/term-screen/`; move them (with `renders/`) and leave a link | Files on `main` |
-| 0.3 | Dev wiring in zmk-config: how the local fork gets into builds. **Propose first:** (a) `west.yml` entry on a branch pointing at the fork, or (b) a Justfile option passing `-DZMK_EXTRA_MODULES=<local path>` so uncommitted fork changes build without pushing | Chosen method documented in zmk-config README |
+| 0.3 | Dev wiring in zmk-config: how the local fork gets into builds. **Propose first:** (a) `west.yml` entry on a branch pointing at the fork, or (b) a Justfile option passing `-DZMK_EXTRA_MODULES=<local path>` so uncommitted fork changes build without pushing | Done Nov 30, owner chose (b): `west.yml` pins the fork (CI); `TERM_SCREEN_DIR=<path> just build …` swaps in a local checkout (an environment variable, because `just build` runs nested `just` calls). Documented in the zmk-config README. 6.1 only moves the pin |
 | 0.4 | zmk-config branch `term-screen/phase-0`: `build.yaml` target `xiao_ble//zmk` + `corne_dongle dongle_screen` (stock YADS shield name). The display stays off for the nice!nano through `corne_dongle_nice_nano.conf` (SPEC I3); don't touch `corne_dongle.conf` | XIAO target builds; nice!nano `corne_dongle` still builds and has no display (`CONFIG_ZMK_DISPLAY` not set in its `.config`). The nice!nano dongle and both halves keep their flash sizes with the module added (SPEC I9; Nov 30 sizes: dongle 242,792 B, right 335,108 B, left peripheral 335,988 B, left central 386,832 B). Report the XIAO image's **highest UF2 address**: it must end below `0xAD000` unless the owner's `INFO_UF2.TXT` shows bootloader ≥ 0.7.0 (zmk-config SPEC §5.11) |
+
+**Checkpoint 0 report (Nov 30).** Target `xiao_ble//zmk` + `corne_dongle dongle_screen`, `just build xiao_ble`, artifact `corne_dongle+dongle_screen-xiao_ble.uf2`. FLASH 476,068 B, RAM 227,896 B (86.94%). UF2 `0x27000`–`0x9B400`, 72,704 B below the old-bootloader limit `0xAD000`. YADS sets `CONFIG_LV_Z_VDB_SIZE=50`, not 100 as noted below, and RAM is under 90%, so no buffer change for now. `.config`: `ZMK_DISPLAY=y`, `SHIELD_DONGLE_SCREEN=y`, layer relay on, hand-off 15 s, sleep off, battery fetching on. Module present, other images unchanged: nice!nano dongle 242,792 B (no display), right 335,108 B, left central 386,832 B, left peripheral 335,988 B, settings_reset 52,508 B. New warning from YADS only: `output_status.c:73` doesn't handle `ZMK_TRANSPORT_NONE` (`-Wswitch`); its widget is replaced in Phase 3. Unverified: CI build, hardware.
 
 **CHECKPOINT 0.** Report `FLASH:` / `RAM:` and the highest UF2 address for the XIAO dongle. RAM is the number to watch: YADS uses a full-screen LVGL buffer (`LV_Z_VDB_SIZE=100`, ~134 KB). If RAM is above ~90 %, propose a smaller buffer before Phase 2.
 

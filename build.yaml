@@ -20,6 +20,9 @@ include:
   # Dongle for dual-mode: central with no keys, USB to the host
   - board: nice_nano//zmk
     shield: corne_dongle
+  # XIAO screen dongle (docs/term-screen/). Stock YADS shield until term PLAN 2.1
+  - board: xiao_ble//zmk
+    shield: corne_dongle dongle_screen
   # Clears bonds; flash before switching between standalone and dongle mode
   - board: nice_nano//zmk
     shield: settings_reset
