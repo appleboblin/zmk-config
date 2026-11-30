@@ -155,7 +155,7 @@ The lock is its own label so its vertical offset can be tuned on hardware.
 
 ### 7.3 W3/W4 Battery panels
 
-- Data: `zmk_peripheral_battery_state_changed` (central fetching is already on in `corne_dongle.conf`), `zmk_split_peripheral_status_changed`.
+- Data: `zmk_peripheral_battery_state_changed` (central fetching is already on in `corne_dongle.conf`). Level 0 means disconnected: ZMK sends it for a slot when that half disconnects (§8.2).
 - Bar: `[` + 10 cells + `]`. Filled cells = `floor(pct / 10)`, minimum 1 when pct > 0. Filled `#` in the level color, empty `-` in surface1.
 - Level color: green ≥ 50, yellow 20–49, red < 20. `NN%` in text color, red when < 20.
 - Disconnected: border and title red, bar all `-` in surface1, `--%` red.
@@ -206,6 +206,7 @@ The lock is its own label so its vertical offset can be tuned on hardware.
 
 ### 8.2 Connection
 
+- Data: per split slot, from `zmk_peripheral_battery_state_changed` (fork `src/halves.c`). ZMK raises no connect/disconnect event on the central (`zmk_split_peripheral_status_changed` fires only on the halves), but on disconnect it sends battery level 0 for that slot; once connected, the first battery read sends the real level. So level 0 = disconnected (owner decision, Nov 30). A half really at 0 % counts as disconnected; connecting shows up when the first level arrives.
 - ❯ red when either half is disconnected; green when both are connected.
 - OFFLINE when both are disconnected (also the state at boot until a half connects).
 

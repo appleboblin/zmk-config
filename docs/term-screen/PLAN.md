@@ -25,7 +25,7 @@ Phases 0 and 2.1–2.3 can run before the parts arrive.
 4. Never flash hardware or ask for flashing as part of a task. The owner flashes and reports back.
 5. No patches to `zmk/` or `zephyr/` (SPEC D3). Do not edit west-managed `modules/`.
 6. Firmware builds run in the zmk-config workspace inside `nix develop` with `just build <target>`. Every firmware task ends with a successful build of the XIAO dongle target; tasks that touch the keymap or `&dscr` also build left central, left peripheral, right and the nice!nano dongle.
-7. One phase per branch: `term-screen/phase-N` in this repo (and in zmk-config when it changes). Commit per task.
+7. One branch per phase, `term-screen/phase-N`, or from Phase 3 on one branch and PR per task, `term-screen/N.M-<name>` (owner, Nov 30), in this repo and in zmk-config. Commit per task.
 8. When hardware results change a number in the spec (corner radius, offsets, brightness), update `SPEC.md` in the same branch and say so in the checkpoint report.
 
 ## Phase 0 — fork and build (no hardware)
@@ -93,7 +93,7 @@ One task per widget; each ends with a build and a short note of what it subscrib
 | # | Task | Acceptance |
 | --- | --- | --- |
 | 3.1 | W1 prompt (§7.1): host from `CONFIG_ZMK_KEYBOARD_NAME` (lowercased, spaces → `-`), custom host string, host on/off, optional user; 16-character check with build warning; cursor blink 500 ms paused while the screen is off | All four rows of the §7.1 table build and render as listed; an over-long user/host shows a build warning and `…` |
-| 3.2 | W2 layer box: highest layer name uppercased; OFFLINE when both halves are disconnected (border, title, text red) | — |
+| 3.2 | W2 layer box: highest layer name uppercased; OFFLINE when both halves are disconnected (border, title, text red) | Done Nov 30 (fork `bbe7877`): connection per slot in `src/halves.c` from battery events (SPEC §8.2). Simulator: OFFLINE at boot, then each layer name in turn; one half dropping keeps the name. XIAO 414,332 B (+688) |
 | 3.3 | W6 bar: endpoint-aware badge (§7.5), layer list with base slot, `pad`/`sys` only when active, `*` on the highest, `TERM_SCREEN_SHOW_LOWER_LAYERS` | — |
 | 3.4 | W3/W4 batteries: cells, thresholds, disconnected state; source 0 = left for now | — Also call `brightness_wake_screen_on_reconnect()` when a half reconnects (removed with the YADS battery widget in 2.4) |
 | 3.5 | W5 mods: uppercase pink active, lowercase gray inactive | — |
