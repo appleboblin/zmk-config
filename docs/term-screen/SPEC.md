@@ -174,7 +174,7 @@ The lock is its own label so its vertical offset can be tuned on hardware.
 
 ### 7.4 W5 Mods
 
-- Data: explicit modifiers from the HID report; left and right merged.
+- Data: explicit modifiers from the HID report (`zmk_hid_get_explicit_mods()`), read after each `zmk_keycode_state_changed`; left and right merged. ZMK `4de3133` declares `zmk_modifiers_state_changed` but never raises it.
 - Active: `SFT` `CTL` `ALT` `GUI` uppercase pink. Inactive: lowercase overlay0. `&sk LSHFT` shows as `SFT` while pending.
 - Right side (low priority): `CAPS` peach while host caps lock is on (`hid_indicators_changed`). `NUM` behind `CONFIG_TERM_SCREEN_NUMLOCK_INDICATOR` (default `n`). Both on: `CAPS NUM`.
 
@@ -244,7 +244,7 @@ The lock is its own label so its vertical offset can be tuned on hardware.
 | `zmk,term-screen` binding | `left-positions` array |
 | Kconfig | `TERM_SCREEN_PROMPT_USER` (default empty), `TERM_SCREEN_PROMPT_SHOW_HOST` (default y), `TERM_SCREEN_PROMPT_HOST` (default empty = keyboard name), `TERM_SCREEN_NUMLOCK_INDICATOR` (default n), `TERM_SCREEN_SHOW_LOWER_LAYERS` (default n); YADS brightness/idle options kept |
 
-ZMK events used: `zmk_layer_state_changed`, `zmk_position_state_changed`, `zmk_keycode_state_changed`, `zmk_modifiers_state_changed` (or the HID report), `zmk_peripheral_battery_state_changed`, `zmk_split_peripheral_status_changed`, `zmk_usb_conn_state_changed`, `zmk_endpoint_changed`, `zmk_ble_active_profile_changed`, `zmk_hid_indicators_changed`.
+ZMK events used: `zmk_layer_state_changed`, `zmk_position_state_changed`, `zmk_keycode_state_changed`, the HID report (`zmk_modifiers_state_changed` is never raised), `zmk_peripheral_battery_state_changed`, `zmk_split_peripheral_status_changed`, `zmk_usb_conn_state_changed`, `zmk_endpoint_changed`, `zmk_ble_active_profile_changed`, `zmk_hid_indicators_changed`.
 
 ## 10. Scope
 
