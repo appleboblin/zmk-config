@@ -180,7 +180,7 @@ The lock is its own label so its vertical offset can be tuned on hardware.
 
 ### 7.5 W6 tmux bar
 
-- Badge (D12): `usb` when output is USB, `bleN` (profile index) when BLE. Pink when the link is active (USB HID ready, or BLE profile connected), red otherwise. Data: `zmk_endpoints_selected()`, `zmk_ble_active_profile_index()`, `zmk_ble_active_profile_is_connected()`, endpoint and profile events.
+- Badge (D12): the output in use, `usb` or `bleN` (profile index), pink. While nothing is in use (USB HID not ready, BLE profile not connected), the preferred output in red. Data: `zmk_endpoint_changed` (raised on every change of the selected endpoint) and `zmk_endpoint_get_selected()` / `zmk_endpoint_get_preferred()` (ZMK `4de3133` names).
 - Layer list, fixed order, separated by one space:
 
   | Slot | Shown | Name |
