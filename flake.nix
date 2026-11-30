@@ -60,6 +60,9 @@
               pkgs.SDL2
               pkgs.pkg-config
 
+              # Screen fonts (zmk-term-screen scripts/gen_fonts.sh, term PLAN 2.2)
+              pkgs.lv_font_conv
+
               # -- Used by just_recipes and west_commands. Most systems already have them. --
               # pkgs.gawk
               # pkgs.unixtools.column
@@ -73,6 +76,8 @@
             shellHook = ''
               export ZMK_BUILD_DIR=$(pwd)/.build;
               export ZMK_SRC_DIR=$(pwd)/zmk/app;
+              # MesloLGS NF for the XIAO screen fonts, pinned by flake.lock
+              export TERM_SCREEN_MESLO_DIR=${pkgs.nerd-fonts.meslo-lg}/share/fonts/truetype/NerdFonts/MesloLG;
             '';
           };
         }
