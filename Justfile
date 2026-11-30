@@ -138,6 +138,8 @@ sim *args:
   set -euo pipefail
   ts=$(realpath "${TERM_SCREEN_DIR:-{{ current }}/zmk-term-screen}")
   [[ -d $ts/sim ]] || { echo "$ts has no sim/: move the zmk-term-screen pin or set TERM_SCREEN_DIR" >&2; exit 1; }
+  command -v pkg-config >/dev/null && pkg-config --exists sdl2 || {
+    echo "SDL2/pkg-config not found: run inside \`nix develop\` (or \`direnv reload\` after flake changes)" >&2; exit 1; }
   sdl_lib=$(pkg-config --variable=libdir sdl2)
   # ZMK caches its config dir: rebuild from scratch when the fork location changes.
   stamp="{{ build }}/sim/term-screen-src"
