@@ -35,6 +35,6 @@ manifest:
       # (YADS) upgrade-4.1. In every build as a module; only the XIAO target uses
       # its shield. Local fork checkout: TERM_SCREEN_DIR (README).
       remote: appleboblin
-      revision: bbe78773f06afc38b538690b0a08bee60031c45b # term-screen/3.2-layer-box: live layer box (term PLAN 3.2)
+      revision: 51f93d4b7e424d8efe1d53f3c42e6c06c1429dcb # term-screen/3.3-tmux-bar: live tmux bar (term PLAN 3.3)
   self:
     path: config
