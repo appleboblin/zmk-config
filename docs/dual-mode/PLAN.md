@@ -2,14 +2,14 @@
 
 Read `SPEC.md` first. Section numbers (§) refer to it.
 
-## Status (Nov 28, 2026)
+## Status (Nov 30, 2026)
 
 | Phase | What | Status |
 | --- | --- | --- |
 | 1 | Size spike | done |
 | 2 | Stock dongle test | done; owner traced part of the drops to a USB cable |
 | 3 | Dual-role left half | done; all Checkpoint 3 tests pass on hardware |
-| 4 | Prospector dongle | on hold: the owner is using the nice!nano dongle for a while first |
+| 4 | Second dongle (XIAO screen dongle) + two-dongle pairing | 4.2 and 4.5 done Nov 30, Checkpoint 4a pending; screen work in `docs/term-screen/` |
 | 5 | Polish | done and verified on hardware: mode on the nice!view, right-half race, keymap-drawer label, right-half dongle/left indicator |
 
 Also done after Checkpoint 3: stub CRC check, CI packing (unverified until the first push), README rewrite.
@@ -80,15 +80,44 @@ Owner decisions (Nov 28): 3.1 wiring = extra shields `corne_left_dual_central` /
 
 Open after Phase 3, all done Nov 28: stub image checksum (§6.1 item 4: manifest + CRC32, falls back to central); CI packing (`pack-left` job in `.github/workflows/build.yml`, unverified until the first push).
 
-## Phase 4 — Prospector
+## Phase 4 — second dongle (XIAO screen dongle)
 
-| # | Task | Acceptance |
+Owner guide: `SECOND-DONGLE.md`. Design: SPEC §5.11. Branch: `dual-mode/phase-4`.
+
+Goal: a XIAO nRF52840 with a Waveshare 1.69" screen becomes a second dongle next to the nice!nano. Both halves remember both dongles, so the owner can swap them without re-pairing. Standalone is unchanged.
+
+Replanned Nov 30: the dongle runs `term_screen`, a fork of YADS, instead of the Prospector module. Its design, the XIAO build target and the screen work are in `docs/term-screen/SPEC.md` and `docs/term-screen/PLAN.md` (term PLAN 0.3, 0.4, 6.1). This phase only covers what both dongles need from this repo.
+
+| # | Task | Status |
 | --- | --- | --- |
-| 4.1 | Add `prospector-zmk-module` (`feat/new-status-screens`, pinned SHA) to `west.yml` | — |
-| 4.2 | `build.yaml`: `corne_dongle prospector_adapter` on `xiao_ble//zmk` (keep the nice!nano dongle target) | Builds; report RAM % (was 88%) |
-| 4.3 | Layer `display-name`s in `corne.keymap` for the layer roller | — |
+| 4.1 | ~~Prospector module in `west.yml`~~ | Dropped Nov 30; YADS fork goes in through term PLAN 0.3/6.1 |
+| 4.2 | Move `CONFIG_ZMK_DISPLAY=n` from `config/corne_dongle.conf` to a new `config/corne_dongle_nice_nano.conf`. ZMK loads `<shield>_<board>.conf` only for that board, so the nice!nano dongle keeps no display and the XIAO build keeps `corne.conf`'s `ZMK_DISPLAY=y`. Anything left in `corne_dongle.conf` still loads last and wins on both dongles | Done Nov 30. nice!nano dongle: `CONFIG_ZMK_DISPLAY` not set, 242,792 B before and after |
+| 4.3 | ~~XIAO build target~~ | Moved to term PLAN 0.4, including the bootloader end-address check (SPEC §5.11) |
+| 4.4 | ~~Idle blanking for the Prospector~~ | Dropped: YADS has its own idle timeout (term SPEC §8.4) |
+| 4.5 | Multi-dongle pairing. `config/corne_left_dual_peripheral.conf`: `CONFIG_ZMK_SPLIT_BLE_ANY_CENTRAL=y`, `CONFIG_BT_MAX_PAIRED=2`. `config/corne_right.conf`: `CONFIG_BT_MAX_PAIRED=3`. `BT_MAX_CONN` stays 1 on both halves. Owner decision Nov 30: `CONFIG_BT_SMP_ALLOW_UNAUTH_OVERWRITE` stays **off** | Done Nov 30. Left peripheral 335,988 B (was 334,136 B; partition 360,448 B). Right 335,108 B (was 335,316 B). Left central unchanged (386,832 B). `.config`: `ANY_CENTRAL=y`, `MAX_PAIRED=2` (left peripheral), `MAX_PAIRED=3` (right), `BT_MAX_CONN=1` on both |
+| 4.6 | ~~Layer `display-name`s~~ | Dropped: term_screen uses `zmk_keymap_layer_name()` (term SPEC I6) |
+| 4.7 | README: short "Second dongle" section pointing to `SECOND-DONGLE.md` | — |
+| 4.8 | ~~Fork the Prospector module~~ | Dropped: that fork is now `zmk-term-screen` |
 
-**CHECKPOINT 4.** Owner swaps the dongle, re-pairs (left first, then right, for the battery widget order).
+**CHECKPOINT 4a (now, nice!nano only).** Owner flashes the left update file (`corne_left_dual.uf2`) and the new right firmware, then checks dongle mode with the nice!nano: typing, left-screen layer, `&dual_mode` both ways, standalone. Regression check for 4.5; existing pairings must survive. The nice!nano dongle needs no reflash (unchanged).
+
+**CHECKPOINT 4b (XIAO dongle, after term PLAN Checkpoint 0).** First the owner reads the XIAO's `INFO_UF2.TXT` (bootloader version, SPEC §5.11). Pair in this order:
+1. Unplug the nice!nano and **turn the right half off**.
+2. Put the left half in dongle mode (`&dual_mode`). The right half is off, so nothing can race.
+3. Flash the XIAO dongle, plug it in, and wait until it shows the left half.
+4. Turn the right half on.
+
+The order matters less than it did for the Prospector: term_screen learns which half is which from key presses (term SPEC D8). It still keeps stock YADS (term Phase 1) showing the batteries the right way round. A wrong pairing can only be fixed by resetting the XIAO and clearing the half that refuses it (`BT_SMP_ALLOW_UNAUTH_OVERWRITE` is off). Test:
+
+| Test | Expected |
+| --- | --- |
+| Typing through the XIAO dongle | works |
+| Left screen in dongle mode | dongle icon + layer |
+| `&dual_mode` both ways | switches; with the XIAO plugged in, the right half joins the left within ~15 s |
+| Swap back to the nice!nano (XIAO unplugged) | both halves reconnect without re-pairing |
+| Swap to the XIAO again | both halves reconnect without re-pairing |
+
+Known upstream issue: ZMK #3156 (a half may stop registering keys after connecting; reset it).
 
 ## Phase 5 — polish (each item needs owner approval first)
 

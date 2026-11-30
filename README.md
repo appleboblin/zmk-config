@@ -204,6 +204,14 @@ pad to GND twice.)
   starts, so keys still held from the switch can't flip it straight back.
 - In dongle mode the `&bt` keys act on the dongle's own (unused) profiles.
 
+### Second dongle
+
+Both halves remember two dongles: the spare nice!nano (no screen) and a
+XIAO with a colour screen (`term_screen`, being built). Unplug one, plug in
+the other, and the halves reconnect without pairing again. Use one at a
+time. Setup and limits:
+[`docs/dual-mode/SECOND-DONGLE.md`](docs/dual-mode/SECOND-DONGLE.md).
+
 ### If something goes wrong
 
 - **Left half looks dead or stuck:** double-tap reset and flash
