@@ -94,7 +94,7 @@ One task per widget; each ends with a build and a short note of what it subscrib
 | --- | --- | --- |
 | 3.1 | W1 prompt (§7.1): host from `CONFIG_ZMK_KEYBOARD_NAME` (lowercased, spaces → `-`), custom host string, host on/off, optional user; 16-character check with build warning; cursor blink 500 ms paused while the screen is off | All four rows of the §7.1 table build and render as listed; an over-long user/host shows a build warning and `…` |
 | 3.2 | W2 layer box: highest layer name uppercased; OFFLINE when both halves are disconnected (border, title, text red) | Done Nov 30 (fork `bbe7877`): connection per slot in `src/halves.c` from battery events (SPEC §8.2). Simulator: OFFLINE at boot, then each layer name in turn; one half dropping keeps the name. XIAO 414,332 B (+688) |
-| 3.3 | W6 bar: endpoint-aware badge (§7.5), layer list with base slot, `pad`/`sys` only when active, `*` on the highest, `TERM_SCREEN_SHOW_LOWER_LAYERS` | — |
+| 3.3 | W6 bar: endpoint-aware badge (§7.5), layer list with base slot, `pad`/`sys` only when active, `*` on the highest, `TERM_SCREEN_SHOW_LOWER_LAYERS` | Done Nov 30 (fork `51f93d4`). Badge shows the output in use (pink), else the preferred one (red), so a fallback to another output is shown truthfully. Simulator: every slot and `*`, `pad`/`sys` appearing, `qwt`, gray while OFFLINE, red badge for a 'host asleep' step; `bleN` needs hardware. XIAO 415,400 B (+1,068) |
 | 3.4 | W3/W4 batteries: cells, thresholds, disconnected state; source 0 = left for now | — Also call `brightness_wake_screen_on_reconnect()` when a half reconnects (removed with the YADS battery widget in 2.4) |
 | 3.5 | W5 mods: uppercase pink active, lowercase gray inactive | — |
 | 3.6 | `❯` color from connection state (§8.2) | — |
