@@ -147,7 +147,7 @@ sim *args:
   [[ -f $stamp && $(<"$stamp") == "$ts" ]] || pristine=always
   LIBRARY_PATH="$sdl_lib${LIBRARY_PATH:+:$LIBRARY_PATH}" \
     west build -p "$pristine" -s zmk/app -d "{{ build }}/sim" -b native_sim//zmk_display_testing -- \
-    -DSHIELD=dongle_screen \
+    -DSHIELD=term_screen \
     -DZMK_CONFIG="$ts/sim/config" \
     -DZMK_EXTRA_MODULES="$ts;$ts/sim" \
     -DEXTRA_DTC_OVERLAY_FILE="$ts/sim/sim.overlay" \
