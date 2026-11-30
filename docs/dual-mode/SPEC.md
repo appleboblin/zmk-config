@@ -9,7 +9,7 @@ Repo: `appleboblin/zmk-config`. Hardware: Corne (choc, Typeractive), nice!nano v
 - **How:** the left half's flash holds two ZMK firmwares plus a 476-byte boot stub that picks one at power-on from a saved mode, after checking the chosen firmware's CRC. The packer (`scripts/pack_left.py`) builds the two left-half UF2 files, locally and in CI.
 - **Requirements found while testing:** the left nice!nano needs UF2 bootloader ≥ 0.7.0 (§6.1); custom behavior node names must be ≤ 8 characters (§5.5).
 - **Extras:** the left screen shows a dongle icon and the current layer in dongle mode (§5.10); the dongle lets go of both halves for 15 s after `&dual_mode`, so the right half follows the left into standalone (§5.7).
-- **Planned:** a Prospector as a second dongle, with both halves remembering both dongles (§5.11, `PROSPECTOR.md`).
+- **In progress:** a second dongle, a XIAO with a colour screen (`term_screen`, `docs/term-screen/`); both halves already remember two dongles (§5.11, `SECOND-DONGLE.md`).
 - **For everyday use**, read the README's "Dongle and standalone modes" section. The rest of this file is the detailed design.
 
 ## 1. Goal
@@ -18,7 +18,7 @@ One Corne firmware set that runs in two modes, switched **without reflashing**:
 
 | Mode | Central (runs keymap) | Peripherals | Host link |
 | --- | --- | --- | --- |
-| Dongle (desk) | Dongle (spare nice!nano now, Prospector later) | Corne L, Corne R | USB only |
+| Dongle (desk) | Dongle (spare nice!nano, or the XIAO screen dongle) | Corne L, Corne R | USB only |
 | Standalone (grab-and-go) | Corne L | Corne R | BLE, profiles 0–4 |
 
 Only the left half changes role. The right half is always a peripheral.
@@ -30,7 +30,7 @@ Only the left half changes role. The right half is always a peripheral.
 | D1a | Endgame trackball stays separate: stock efogtech firmware + its own ESB dongle / BT. Not part of this repo. |
 | D2a | Mode switch = `&dual_mode` key on the SYS layer: persist flag, reboot. |
 | D3 | Left-half dual-role = **Option A**: two stock ZMK images + boot stub (sizes verified, §6). Option B is fallback only. |
-| D4 | Final dongle = Prospector. Interim dongle = spare nice!nano (no display). Owner update Nov 28: keep both as interchangeable dongles if the Prospector is ordered (§5.11). |
+| D4 | Two interchangeable dongles: XIAO nRF52840 + Waveshare 1.69" with `term_screen` (desk; design in `docs/term-screen/SPEC.md`), and the spare nice!nano with no display (grab-and-go). Updated Nov 30; was "final dongle = Prospector" (§5.11). |
 | D5 | Dongle output is USB only. No host BT profiles paired on the dongle. |
 | D6 | Power-on override key forces **standalone**. Key position is set at build time in `config/corne.keymap`. |
 | D7 | `&bt` keys in dongle mode act on the dongle's unused profiles — accepted, no mode-aware keys. |
@@ -50,7 +50,7 @@ Only the left half changes role. The right half is always a peripheral.
 | Zephyr | `zmkfirmware/zephyr` `v4.1.0+zmk-fixes` |
 | SDK | Zephyr SDK 0.16.9, `arm-zephyr-eabi` (matches flake `sdk-0_16`) |
 | Existing modules | `urob/zmk-helpers`, `urob/zmk-auto-layer`, `appleboblin/nice-view-custom` (all `main`) |
-| Prospector | `carrefinho/prospector-zmk-module` `feat/new-status-screens` @ `ed98221` (WIP branch; `main` is ZMK v0.3 only) |
+| Dongle screen | `appleboblin/zmk-term-screen` (fork of `janpfischer/zmk-dongle-screen` `upgrade-4.1`), pinned in term PLAN 0.3/6.1. Replaces the earlier Prospector module plan (Nov 30) |
 | Multi-central bonding | `kristijanribaric/zmk-multi-dongle` @ `2795890` (2026-11-24); builds on ZMK `4de3133`, transport priority 0 < stock 1 (verified Nov 28). Fetched from the unchanged fork `appleboblin/zmk-multi-dongle`: upstream is new (one commit, 2026-11-24) and might not stay available. Sync the fork and move the SHA to take upstream changes |
 | Build | `nix develop` + `just build <target>` (repo Justfile) |
 
@@ -60,7 +60,7 @@ Only the left half changes role. The right half is always a peripheral.
 
 | # | Component | Location | Runs on | Type |
 | --- | --- | --- | --- | --- |
-| C1 | Dongle shield `corne_dongle` | `config/boards/shields/corne_dongle/` | dongle (nice!nano; Prospector planned, §5.11) | DTS/Kconfig |
+| C1 | Dongle shield `corne_dongle` | `config/boards/shields/corne_dongle/` | dongle (nice!nano; XIAO screen dongle, §5.11) | DTS/Kconfig |
 | C2 | Left-half flash layout overlays (central, peripheral) | `config/boards/shields/corne_left_dual/`: shields `corne_left_dual_central`, `corne_left_dual_peripheral` | left | DTS |
 | C3 | Boot stub | `stub/` | left | bare-metal C, own build |
 | C4 | `dual-mode` code: mode store, `&dual_mode` behavior, power-on override | `config/dual-mode/` (built through the `config/` Zephyr module, §5.9) | left (both images), dongle, right | C + DTS bindings |
@@ -154,8 +154,8 @@ Built into: left central image, left peripheral image, dongle, right half. All f
 - Shield `corne_dongle`: mock kscan, the two Corne matrix transforms and `foostan_corne_{5,6}col` physical layouts, copied from `zmk/app/boards/shields/corne/corne.dtsi` **without** the OLED/kscan nodes. The Nov 28 spike version of this shield built cleanly.
 - `Kconfig.defconfig`: `ZMK_SPLIT=y`, `ZMK_SPLIT_ROLE_CENTRAL=y`, `ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS=2`, keyboard name "Corne".
 - Keymap: `config/corne_dongle.keymap` containing only `#include "corne.keymap"`. (Not strictly required: ZMK also tries the shield name with `_suffix` parts stripped, so `corne.keymap` would be found. Kept so the build log names the dongle keymap.)
-- Conf: the same fallback means ZMK merges `config/corne.conf` into the dongle, then `config/corne_dongle.conf` (later wins). HKRO, USB wake and BT TX power are inherited. `corne_dongle.conf` turns off what is half-specific (`CONFIG_ZMK_DISPLAY=n`, `CONFIG_ZMK_SLEEP=n`) and sets `CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING=y`. Expect harmless Kconfig warnings for the inherited nice!view and idle-sleep symbols. Anything added to `corne.conf` later reaches the dongle unless overridden here. (Planned, PLAN 4.2: `CONFIG_ZMK_DISPLAY=n` moves to `corne_dongle_nice_nano.conf`, so a Prospector build keeps its display; §5.11.)
-- Interim board: `nice_nano//zmk`. Final: `xiao_ble//zmk` + `prospector_adapter`.
+- Conf: the same fallback means ZMK merges `config/corne.conf` into the dongle, then `config/corne_dongle.conf` (later wins). HKRO, USB wake and BT TX power are inherited. `corne_dongle.conf` turns off what is half-specific (`CONFIG_ZMK_SLEEP=n`) and sets `CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING=y`. Expect harmless Kconfig warnings for the inherited nice!view and idle-sleep symbols. Anything added to `corne.conf` later reaches the dongle unless overridden here. `CONFIG_ZMK_DISPLAY=n` is in `corne_dongle_nice_nano.conf` (PLAN 4.2), so it applies only to the nice!nano dongle and the XIAO build keeps its display (§5.11).
+- Boards: `nice_nano//zmk` (no display) and `xiao_ble//zmk` + `term_screen` (term SPEC §2).
 
 ### 5.7 Right half (C6)
 
@@ -218,39 +218,39 @@ Proposed dongle icon (10×16, `X` = foreground):
 ..........
 ```
 
-The Prospector (Phase 4, §5.11) is also a central, so the relay and the left-screen display work the same with it.
+The XIAO screen dongle (Phase 4, §5.11) is also a central, so the relay and the left-screen display work the same with it.
 
-### 5.11 Prospector as a second dongle (planned, Nov 28)
+### 5.11 Second dongle: XIAO screen dongle (Nov 30; replanned from the Prospector)
 
-Goal: the Prospector (`xiao_ble//zmk` + `prospector_adapter`) is a second dongle. Both halves remember both dongles, so the owner swaps dongles by unplugging one and plugging in the other, with no re-pairing. One dongle at a time.
+Goal: a XIAO nRF52840 with a Waveshare 1.69" screen (`xiao_ble//zmk` + `term_screen`) is a second dongle. Both halves remember both dongles, so the owner swaps dongles by unplugging one and plugging in the other, with no re-pairing. One dongle at a time. The screen itself (layout, widgets, `&dscr`) is designed in `docs/term-screen/SPEC.md`; this section covers only what touches dual-mode.
+
+Until Nov 29 the plan was a Prospector with `carrefinho/prospector-zmk-module`. It is the same XIAO and screen, so the bootloader and RAM notes below still apply.
 
 **Firmware**
-- Prospector build: shield `corne_dongle prospector_adapter`, artifact `corne_dongle-prospector`. Module `carrefinho/prospector-zmk-module` @ `ed98221` (`feat/new-status-screens`, Zephyr 4.1, marked work-in-progress; last upstream push Feb 17, 2026; `main` is ZMK v0.3 only).
-- It runs the same dongle code as the nice!nano: the `&dual_mode` forward, the 15 s hand-off, and the layer relay. All of these come from the `config/` module and `corne.conf`, not from the board.
-- Conf layering (`zmk/app/boards/post_boards_shields.cmake`): ZMK merges, in order, `corne_dongle_<board>`, `corne_dongle`, `corne_dongle_<board>`, `corne_dongle`, `corne_<board>`, `corne`, `corne_dongle_<board>`, `corne_dongle` (`.conf`, where they exist). Later files win. A probe `corne_dongle_nice_nano.conf` on Nov 28 showed up in that order in the build log. So `CONFIG_ZMK_DISPLAY=n` moves from `corne_dongle.conf` to `corne_dongle_nice_nano.conf`: it applies only to the nice!nano dongle, and the Prospector keeps `ZMK_DISPLAY=y` from `corne.conf` (the module's `Kconfig.defconfig` also defaults it to y). Anything left in `corne_dongle.conf` loads last and wins on both dongles.
+- XIAO build: shield `corne_dongle term_screen` (stock YADS `dongle_screen` first, term PLAN 0.4). It runs the same dongle code as the nice!nano: the `&dual_mode` forward, the 15 s hand-off, and the layer relay. All of these come from the `config/` module and `corne.conf`, not from the board.
+- Conf layering (`zmk/app/boards/post_boards_shields.cmake`): ZMK merges, in order, `corne_dongle_<board>`, `corne_dongle`, `corne_dongle_<board>`, `corne_dongle`, `corne_<board>`, `corne`, `corne_dongle_<board>`, `corne_dongle` (`.conf`, where they exist). Later files win. Confirmed again in the Nov 30 build log. So `CONFIG_ZMK_DISPLAY=n` lives in `corne_dongle_nice_nano.conf` (PLAN 4.2): it applies only to the nice!nano dongle, and the XIAO keeps `ZMK_DISPLAY=y` from `corne.conf`. Anything in `corne_dongle.conf` loads last and wins on both dongles, so it must never set the display.
 - Board names in conf filenames are the board without qualifiers: `nice_nano`, `xiao_ble`.
-- Idle: the Prospector screen never blanks. `CONFIG_ZMK_DISPLAY_BLANK_ON_IDLE` defaults to y only for SSD1306, and the module has no idle handling; the ambient light sensor only dims it. `CONFIG_ZMK_IDLE_TIMEOUT` alone turns no screen off (owner choice, PLAN 4.4).
-- XIAO bootloader: the app area starts at `0x27000` (`nrf52840_partition_uf2_sdv7.dtsi`). With a UF2 bootloader older than 0.7.0, blocks at or above `0xAD000` are dropped (§6.1). The spike image ended at `0xABEE8`, about 4 KB below. PLAN 4.3 checks the end address against the owner's `INFO_UF2.TXT`. The packer's `0xEA000` check covers only the left half.
-- Layer names: the Prospector shows `display-name`, falling back to the index. `ZMK_LAYER()` from zmk-helpers already sets `display-name` on every layer.
+- The YADS module's top-level `CMakeLists.txt` calls `zephyr_library()` outside its shield guard, and every west project is passed as a module (Justfile and CI), so it is part of every build. Owner decision Nov 30: accept it, and check that the nice!nano dongle and both halves keep their flash sizes when it is added.
+- XIAO bootloader: the app area starts at `0x27000` (`nrf52840_partition_uf2_sdv7.dtsi`). With a UF2 bootloader older than 0.7.0, blocks at or above `0xAD000` are dropped (§6.1). The Prospector spike image ended at `0xABEE8`, about 4 KB below. Term PLAN 0.4 checks the end address against the owner's `INFO_UF2.TXT`. The packer's `0xEA000` check covers only the left half.
 
 **Pairing (zmk-multi-dongle on both halves)**
 
-| Image | Today | Planned |
+| Image | Before Nov 30 | Now (PLAN 4.5) |
 | --- | --- | --- |
-| Left peripheral (dongle mode) | stock ZMK peripheral, `BT_MAX_PAIRED=1` (ZMK default for split peripherals), directed advertising to its one central | `CONFIG_ZMK_SPLIT_BLE_ANY_CENTRAL=y`, `BT_MAX_PAIRED=2` (nice!nano + Prospector) |
-| Right | `ANY_CENTRAL=y`, `BT_MAX_PAIRED=2` | `BT_MAX_PAIRED=3` (left central + nice!nano + Prospector) |
+| Left peripheral (dongle mode) | stock ZMK peripheral, `BT_MAX_PAIRED=1` (ZMK default for split peripherals), directed advertising to its one central | `CONFIG_ZMK_SPLIT_BLE_ANY_CENTRAL=y`, `BT_MAX_PAIRED=2` (nice!nano + XIAO) |
+| Right | `ANY_CENTRAL=y`, `BT_MAX_PAIRED=2` | `BT_MAX_PAIRED=3` (left central + nice!nano + XIAO) |
 | Left central (standalone) | central | unchanged |
 
 - `ZMK_SPLIT_BLE_ANY_CENTRAL` depends on `ZMK_SPLIT_BLE && !ZMK_SPLIT_ROLE_CENTRAL`, so it is valid for the left peripheral image. It reuses ZMK's split GATT service unchanged, so the `&dual_mode` forward and `&dm_layer` keep working.
 - `BT_MAX_CONN` stays 1 on both halves: one central at a time.
 - `zmk-multi-dongle` implies `BT_KEYS_OVERWRITE_OLDEST`. When the key store is full, a new pairing overwrites the key with the lowest aging counter among keys not in use (`zephyr/subsys/bluetooth/host/keys.c`). The counter is bumped on each connection but only in RAM, and saved to flash only at pairing time (`BT_KEYS_SAVE_AGING_COUNTER_ON_PAIRING` is not set). So after a reboot the choice is roughly "paired earliest", which on the right half is the left central. A third dongle would break standalone; don't pair more dongles without raising the limits.
 - Existing bonds survive the switch from the stock peripheral to zmk-multi-dongle: the stock peripheral keeps no transport settings (it finds its central with `bt_foreach_bond`), and bonds saved without an aging counter load through Zephyr's compatibility path. The dongles need no change.
-- Pairing order: a new central reserves and saves a peripheral slot the first time it sees one advertising (`zmk/app/src/split/bluetooth/central.c`, `zmk/app/src/ble.c`), and the Prospector's battery widget follows the slot order. The right half must be off until the Prospector has the left half (PLAN Checkpoint 4b). Recovering from a wrong order means resetting the Prospector. The halves then refuse to re-pair with it, because `BT_SMP_ALLOW_UNAUTH_OVERWRITE` is off, so the right half must be cleared too, losing its other bonds. PLAN 4.5 asks the owner about enabling that option.
+- Pairing order: a new central reserves and saves a peripheral slot the first time it sees one advertising (`zmk/app/src/split/bluetooth/central.c`, `zmk/app/src/ble.c`). Stock YADS shows batteries in slot order; term_screen learns the sides from key presses (term SPEC D8), so the order only matters before that. Pair left first anyway (PLAN Checkpoint 4b). Recovering from a bad pairing means resetting the XIAO; the halves then refuse to re-pair with it, because `BT_SMP_ALLOW_UNAUTH_OVERWRITE` stays off (owner decision Nov 30), so the half must be cleared too, losing its other bonds.
 - Both dongles powered at once: each half connects to whichever dongle reaches it first, so the halves can be split across dongles. Usage rule: one dongle at a time.
 
 **Risks**
-- Prospector RAM: 88% in the spike, before our dongle code. Fallback: `CONFIG_LV_Z_VDB_SIZE=25` (module README).
-- Upstream inactivity (no push since 2026-02-17 UTC): if a ZMK bump breaks the module, the Prospector can run `corne_dongle` without `prospector_adapter`, with no screen. That needs its own build entry with `cmake-args: -DCONFIG_ZMK_DISPLAY=n`. With `ZMK_DISPLAY=y` from `corne.conf` and no `zephyr,display` chosen on the bare XIAO, `zmk/app/src/display/main.c` fails to compile, and the setting can't go in `corne_dongle_xiao_ble.conf`, which the Prospector build also loads.
+- XIAO RAM: the Prospector spike used 88%; YADS uses a full-screen LVGL buffer (`LV_Z_VDB_SIZE=100`, ~134 KB). Term PLAN Checkpoint 0 reports RAM; fallback is a smaller buffer in a new `config/corne_dongle_xiao_ble.conf`.
+- No-screen fallback for the XIAO: `corne_dongle` on `xiao_ble//zmk` without the screen shield needs its own build entry with `cmake-args: -DCONFIG_ZMK_DISPLAY=n`. With `ZMK_DISPLAY=y` from `corne.conf` and no `zephyr,display` chosen on the bare XIAO, `zmk/app/src/display/main.c` fails to compile, and the setting can't go in `corne_dongle_xiao_ble.conf`, which the screen build also loads.
 - ZMK #3156: a peripheral may stop registering keys after connecting; reset it.
 
 ## 6. Verified facts (Nov 28 spike, build-only)
@@ -261,7 +261,7 @@ Goal: the Prospector (`xiao_ble//zmk` + `prospector_adapter`) is a second dongle
 | Left peripheral (`-DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n`) | `nice_nano//zmk` | 332,352 B |
 | Right | `nice_nano//zmk` | 332,336 B |
 | Dongle, nice!nano | `nice_nano//zmk` | 242,488 B |
-| Dongle, Prospector | `xiao_ble//zmk` | 544,488 B, RAM 88% |
+| Dongle, Prospector (spike, plan since replaced by term_screen) | `xiao_ble//zmk` | 544,488 B, RAM 88% |
 
 Also confirmed in source:
 - Adafruit nRF52 bootloader (`0ee8343`): UF2 installs set `bank_0_crc = 0` (no CRC check); per-page read-modify-write; completion triggers when `numWritten >= numBlocks` (why UF2s must never be concatenated).
@@ -306,7 +306,7 @@ Consequences for Option A (approved Nov 28; left bootloader updated to 0.11.0 th
 | Artifact | Board | Shield | Extra | Flash to |
 | --- | --- | --- | --- | --- |
 | `corne_dongle-nice_nano` | `nice_nano//zmk` | `corne_dongle` | — | spare nice!nano |
-| `corne_dongle-prospector` | `xiao_ble//zmk` | `corne_dongle prospector_adapter` | — | Prospector |
+| XIAO screen dongle (name set in term PLAN 0.4) | `xiao_ble//zmk` | `corne_dongle term_screen` | — | XIAO dongle |
 | `corne_left_dual_central` | `nice_nano//zmk` | `corne_left corne_left_dual_central nice_view_adapter nice_view_custom` | — | input to packer only |
 | `corne_left_dual_peripheral` | `nice_nano//zmk` | `corne_left corne_left_dual_peripheral nice_view_adapter nice_view_custom` | `-DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n` | input to packer only |
 | `corne_left_dual.uf2` | — | — | packer: stub + both images (update) | left half |
@@ -332,9 +332,9 @@ zmk-config/
 │   ├── dual-mode/                    # C4 sources (src/, include/)
 │   ├── corne.keymap                  # + dual_mode_config node, behavior include, &dual_mode binding
 │   ├── corne_dongle.keymap           # #include "corne.keymap"
-│   ├── corne_dongle.conf
+│   ├── corne_dongle.conf, corne_dongle_nice_nano.conf
 │   ├── corne.conf / corne_right.conf
-│   └── west.yml                      # + prospector (later), + zmk-multi-dongle
+│   └── west.yml                      # + zmk-multi-dongle, + zmk-term-screen
 ├── build.yaml
 └── Justfile                          # + artifact-name, cmake-args, pack-left recipe
 ```
@@ -349,7 +349,7 @@ zmk-config/
 | Right half races two centrals | v1 usage rule (§5.7) |
 | `zmk-multi-dongle` incompatible with ZMK `main` | Verify in Phase 3 before depending on it; fallback = clear bonds on mode switch |
 | `zmk-multi-dongle` upstream is new and could later be deleted or force-pushed | Already building from the fork `appleboblin/zmk-multi-dongle` at the pinned SHA (§4), so the build doesn't depend on upstream |
-| Prospector branch is WIP | Keep nice!nano dongle target; Prospector is Phase 4 |
+| Screen dongle firmware is a young fork | Keep the nice!nano dongle target (no screen) as the fallback |
 | Need to roll back | Flash the current single-image `corne_left` UF2: it uses the stock layout (code at `0x26000`, settings at `0xEC000`) and overwrites the stub. Keep a copy of today's UF2s |
 | Bricked mode (bad record) | Stub defaults to standalone; power-on override; `corne_left_dual_init.uf2`; UF2 bootloader always reachable by double-tap reset |
 
