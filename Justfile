@@ -25,6 +25,13 @@ _build_single $board $shield $artifact_name='' $cmake_args='' *west_args:
   modules=$(yq '.manifest.projects[].name' config/west.yml | tr -d '"' | grep -Ev '^(zmk|zephyr)$' | paste -sd ' ' -)
   modules=$(printf "{{ current }}/%s;" $modules)
   modules=${modules%;}
+  # Build a local zmk-term-screen checkout instead of the west copy, so
+  # uncommitted fork changes build without pushing (term PLAN 0.3).
+  if [[ -n ${TERM_SCREEN_DIR:-} ]]; then
+    [[ -d $TERM_SCREEN_DIR/zephyr ]] || { echo "TERM_SCREEN_DIR=$TERM_SCREEN_DIR is not a Zephyr module" >&2; exit 1; }
+    modules=${modules//"{{ current }}/zmk-term-screen"/$(realpath "$TERM_SCREEN_DIR")}
+    echo "zmk-term-screen from $TERM_SCREEN_DIR"
+  fi
   echo "Building firmware for $artifact..."
   west build -s zmk/app -d "$build_dir" -b $board -- \
     -DSHIELD="${shield:+${shield// /;}}" \
@@ -124,6 +131,31 @@ test-dual-mode:
   cc -std=c11 -Wall -Wextra -Werror -I "{{ current }}/stub" \
     "{{ current }}/stub/crc32.c" "{{ current }}/stub/test_crc32.c" -o "{{ build }}/test/test_crc32"
   "{{ build }}/test/test_crc32"
+
+# open the XIAO dongle screen in a desktop window (term PLAN 0.5); args go to the simulator
+sim *args:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  ts=$(realpath "${TERM_SCREEN_DIR:-{{ current }}/zmk-term-screen}")
+  [[ -d $ts/sim ]] || { echo "$ts has no sim/: move the zmk-term-screen pin or set TERM_SCREEN_DIR" >&2; exit 1; }
+  command -v pkg-config >/dev/null && pkg-config --exists sdl2 || {
+    echo "SDL2/pkg-config not found: run inside \`nix develop\` (or \`direnv reload\` after flake changes)" >&2; exit 1; }
+  sdl_lib=$(pkg-config --variable=libdir sdl2)
+  # ZMK caches its config dir: rebuild from scratch when the fork location changes.
+  stamp="{{ build }}/sim/term-screen-src"
+  pristine=auto
+  [[ -f $stamp && $(<"$stamp") == "$ts" ]] || pristine=always
+  LIBRARY_PATH="$sdl_lib${LIBRARY_PATH:+:$LIBRARY_PATH}" \
+    west build -p "$pristine" -s zmk/app -d "{{ build }}/sim" -b native_sim//zmk_display_testing -- \
+    -DSHIELD=dongle_screen \
+    -DZMK_CONFIG="$ts/sim/config" \
+    -DZMK_EXTRA_MODULES="$ts;$ts/sim" \
+    -DEXTRA_DTC_OVERLAY_FILE="$ts/sim/sim.overlay" \
+    -DEXTRA_CONF_FILE="$ts/sim/sim.conf"
+  echo "$ts" > "$stamp"
+  # SDL's native Wayland window fails here (no Vulkan); go through XWayland.
+  env -u WAYLAND_DISPLAY LD_LIBRARY_PATH="$sdl_lib" SDL_VIDEODRIVER=x11 SDL_RENDER_DRIVER=software \
+    "{{ build }}/sim/zephyr/zmk.exe" {{ args }}
 
 # build the dual-mode boot stub (PLAN 3.6): .build/stub/stub.{elf,hex,lst}
 build-stub:

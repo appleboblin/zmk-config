@@ -115,6 +115,23 @@ Use `just build <target>` to build the firmware that matches the target. `just l
 
 `just test-dual-mode` runs the small host tests for the dual-mode code.
 
+`just build xiao_ble` builds the XIAO screen dongle (`docs/term-screen/`). To build
+it from your local `zmk-term-screen` checkout instead of the pinned copy in
+`config/west.yml`, so uncommitted changes build without pushing, set
+`TERM_SCREEN_DIR`:
+
+```bash
+TERM_SCREEN_DIR=~/github/zmk-term-screen just build xiao_ble
+```
+
+It applies to every target you build in that command. CI always uses the
+commit pinned in `west.yml`; move the pin when the fork's changes are pushed.
+
+`just sim` opens the XIAO dongle's screen in a window on your desktop (a
+simulator, no hardware needed). It also takes `TERM_SCREEN_DIR`, and extra
+arguments go to the simulator, e.g. `just sim --stop_at=30` to quit after 30
+seconds. The data on it is fake. Details: `zmk-term-screen/sim/README.md`.
+
 To clear the build cache, type `just clean`. To clear the generated environment, type `just clean-all`.
 
 GitHub Actions builds everything on every push. The `firmware` download
@@ -126,8 +143,8 @@ files are named a little differently there, e.g.
 
 #### Updating the build environment
 
-`just update` pulls ZMK and modules from `config/west.yml`. ZMK and
-zmk-multi-dongle are pinned to a commit; the other modules follow `main`.
+`just update` pulls ZMK and modules from `config/west.yml`. ZMK,
+zmk-multi-dongle and zmk-term-screen are pinned to a commit; the other modules follow `main`.
 Commit any local changes to ZMK or modules first; this overwrites them.
 
 `just upgrade-sdk` updates all Nix inputs (`flake.lock`). Use with care: it can break

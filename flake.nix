@@ -56,6 +56,10 @@
 
               pkgs.keymap-drawer
 
+              # Screen simulator (`just sim`, term PLAN 0.5)
+              pkgs.SDL2
+              pkgs.pkg-config
+
               # -- Used by just_recipes and west_commands. Most systems already have them. --
               # pkgs.gawk
               # pkgs.unixtools.column
