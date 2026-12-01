@@ -6,6 +6,8 @@ config := absolute_path('config')
 build := absolute_path('.build')
 out := absolute_path('firmware')
 current := absolute_path('')
+# zmk-dual-mode checkout: the west copy, or DUAL_MODE_DIR for local changes (SPEC §11)
+dual_mode := env('DUAL_MODE_DIR', absolute_path('zmk-dual-mode'))
 
 # parse build.yaml and filter targets by expression
 _parse_targets $expr:
@@ -31,6 +33,12 @@ _build_single $board $shield $artifact_name='' $cmake_args='' *west_args:
     [[ -d $TERM_SCREEN_DIR/zephyr ]] || { echo "TERM_SCREEN_DIR=$TERM_SCREEN_DIR is not a Zephyr module" >&2; exit 1; }
     modules=${modules//"{{ current }}/zmk-term-screen"/$(realpath "$TERM_SCREEN_DIR")}
     echo "zmk-term-screen from $TERM_SCREEN_DIR"
+  fi
+  # Same for zmk-dual-mode (PLAN 6.3).
+  if [[ -n ${DUAL_MODE_DIR:-} ]]; then
+    [[ -d $DUAL_MODE_DIR/zephyr ]] || { echo "DUAL_MODE_DIR=$DUAL_MODE_DIR is not a Zephyr module" >&2; exit 1; }
+    modules=${modules//"{{ current }}/zmk-dual-mode"/$(realpath "$DUAL_MODE_DIR")}
+    echo "zmk-dual-mode from $DUAL_MODE_DIR"
   fi
   echo "Building firmware for $artifact..."
   west build -s zmk/app -d "$build_dir" -b $board -- \
@@ -88,7 +96,7 @@ init:
 
   # add git repo to .gitignore
   while IFS= read -r proj; do
-    grep -qxF "/$proj" .gitignore || echo "/$proj" >> .gitignore  # anchored: config/zephyr/ is tracked
+    grep -qxF "/$proj" .gitignore || echo "/$proj" >> .gitignore  # anchored: only the top-level checkouts
   done < <(
     yq  '.manifest.projects[].name' config/west.yml \
     | tr -d '"'
@@ -124,12 +132,12 @@ test-dual-mode:
   #!/usr/bin/env bash
   set -euo pipefail
   mkdir -p "{{ build }}/test"
-  dm="{{ config }}/dual-mode"
+  dm="{{ dual_mode }}"
   cc -std=c11 -Wall -Wextra -Werror -I "$dm/include" \
     "$dm/src/mode_record.c" "$dm/tests/test_mode_record.c" -o "{{ build }}/test/test_mode_record"
   "{{ build }}/test/test_mode_record"
-  cc -std=c11 -Wall -Wextra -Werror -I "{{ current }}/stub" \
-    "{{ current }}/stub/crc32.c" "{{ current }}/stub/test_crc32.c" -o "{{ build }}/test/test_crc32"
+  cc -std=c11 -Wall -Wextra -Werror -I "$dm/stub" \
+    "$dm/stub/crc32.c" "$dm/stub/test_crc32.c" -o "{{ build }}/test/test_crc32"
   "{{ build }}/test/test_crc32"
 
 # open the XIAO dongle screen in a desktop window (term PLAN 0.5); args go to the simulator
@@ -159,7 +167,7 @@ sim *args:
 
 # build the dual-mode boot stub (PLAN 3.6): .build/stub/stub.{elf,hex,lst}
 build-stub:
-  "{{ current }}/scripts/build_stub.sh" "${ZEPHYR_SDK_INSTALL_DIR}/arm-zephyr-eabi/bin/arm-zephyr-eabi" "{{ current }}" "{{ build }}/stub"
+  "{{ dual_mode }}/scripts/build_stub.sh" "${ZEPHYR_SDK_INSTALL_DIR}/arm-zephyr-eabi/bin/arm-zephyr-eabi" "{{ dual_mode }}" "{{ build }}/stub"
 
 # build both dual-mode left images and pack them (PLAN 3.7)
 pack-left:
@@ -167,7 +175,7 @@ pack-left:
 
 # pack the already-built dual-mode left images + stub into firmware/corne_left_dual{,_init}.uf2
 _pack-left: build-stub
-  python3 -I "{{ current }}/scripts/pack_left.py" \
+  python3 -I "{{ dual_mode }}/scripts/pack_left.py" \
     --stub "{{ build }}/stub/stub.hex" \
     --central "{{ build }}/corne_left_dual_central/zephyr/zmk.hex" \
     --peripheral "{{ build }}/corne_left_dual_peripheral/zephyr/zmk.hex" \

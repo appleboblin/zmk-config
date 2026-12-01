@@ -1,2 +1,0 @@
-# Kconfig entry point for this repo's Zephyr module (SPEC §5.9).
-rsource "dual-mode/Kconfig"

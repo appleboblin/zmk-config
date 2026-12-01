@@ -7,7 +7,7 @@ parse_config:
   zmk_additional_includes:
     - zmk-helpers/include
     - zmk-auto-layer/dts
-    - config/dts # dual-mode behaviors (config/dts/behaviors/dual_mode.dtsi)
+    - zmk-dual-mode/dts # dual-mode behaviors (zmk-dual-mode dts/behaviors/dual_mode.dtsi)
 
   # labels for custom behaviors
   raw_binding_map:
