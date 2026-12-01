@@ -70,7 +70,7 @@ Only the left half changes role. The right half is always a peripheral.
 
 ### 5.2 Left-half flash layout (nRF52840, 4 KiB pages)
 
-Moved to zmk-dual-mode `docs/SPEC.md` §3 (with the per-board headers). The Corne's left half uses the nice!nano layout: stub `0x26000`, mode `0x27000`, central image `0x28000` (400 KiB), peripheral image `0x8C000` (352 KiB), settings `0xE4000` and `0xEC000`. Headroom on Nov 30: central 386,832 B of 409,600 B, peripheral 335,988 B of 360,448 B.
+Moved to zmk-dual-mode `docs/SPEC.md` §3. Since its PLAN 6.11 (Dec 1) one layout serves every board: stub from `0x26000` (the nice!nano's app start), mode `0x28000`, central image `0x29000` (396 KiB), peripheral image `0x8C000` (352 KiB), settings `0xE4000` and `0xEC000`. Until then the nice!nano layout was 4 KiB lower (central image `0x28000`, 400 KiB); moving needed one flash of `corne_left_dual_init.uf2` and a settings reset of the right half and the dongle, done and tested by the owner Dec 1. Headroom on Dec 1: central 386,900 B of 405,504 B, peripheral 336,068 B of 360,448 B.
 
 ### 5.3 Boot stub (C3)
 
