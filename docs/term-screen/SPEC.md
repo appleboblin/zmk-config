@@ -115,6 +115,7 @@ All values in pixels, origin top-left. Panels: 1 px border, 3 px corner radius. 
 | W2 Layer panel | 6 | 32 | 268 × 70 | Title `layer`; name centered, 40 px |
 | W3 Left battery | 6 | 112 | 131 × 52 | Title `left`; bar line 1, `NN%` line 2 |
 | W4 Right battery | 143 | 112 | 131 × 52 | Title `right` |
+| W3' One battery (1 peripheral, §7.3) | 6 | 112 | 268 × 52 | Title `battery`; `[` 20 cells `]  NN%` on one line, centred at y 141 (14 px) |
 | W5 Mods panel | 6 | 174 | 268 × 30 | Title `mods`; `sft ctl alt gui` left, `CAPS NUM` right-aligned |
 | W6 tmux bar | 0 | 216 | 280 × 24 | Crust background |
 | W6a Badge | 0 | 216 | 56 × 24 | Pink, square edge; bold 12 px text centered at x ≈ 32 |
@@ -170,7 +171,8 @@ The lock is its own label so its vertical offset can be tuned on hardware.
   };
   ```
 
-  Before the first key press, source 0 = left. Not persisted. With one peripheral (a keyboard that isn't split) nothing is learned (single-controller layout: PLAN Phase 8).
+  Before the first key press, source 0 = left. Not persisted. With one peripheral (a keyboard that isn't split) nothing is learned.
+- One peripheral (PLAN 8.3; owner chose the render Dec 1): when `CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS` is 1, W3/W4 become one full-width panel W3' titled `battery`: `[` + 20 cells + `]`, two spaces, `NN%`, one line centred in the panel. Cells = `pct * 20 / 100` (5 % each), minimum 1 when pct > 0. Colours and the disconnected look (red border and title, gray bar, red `--%`) as above. Chosen at build time; the simulator stands in with `CONFIG_TERM_SCREEN_SIM_PERIPHERALS=1`.
 
 ### 7.4 W5 Mods
 
@@ -207,7 +209,7 @@ The lock is its own label so its vertical offset can be tuned on hardware.
 ### 8.2 Connection
 
 - Data: per split slot, from `zmk_peripheral_battery_state_changed` (fork `src/halves.c`). ZMK raises no connect/disconnect event on the central (`zmk_split_peripheral_status_changed` fires only on the halves), but on disconnect it sends battery level 0 for that slot; once connected, the first battery read sends the real level. So level 0 = disconnected (owner decision, Nov 30). A half really at 0 % counts as disconnected; connecting shows up when the first level arrives.
-- ❯ red when either half is disconnected; green when both are connected.
+- ❯ red when either half is disconnected; green when both are connected. With one peripheral (§7.3): green while it is connected.
 - OFFLINE when both are disconnected (also the state at boot until a half connects).
 
 ### 8.3 Screen controls (`&dscr`, D7)

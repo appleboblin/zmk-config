@@ -149,10 +149,15 @@ sim *args:
   command -v pkg-config >/dev/null && pkg-config --exists sdl2 || {
     echo "SDL2/pkg-config not found: run inside \`nix develop\` (or \`direnv reload\` after flake changes)" >&2; exit 1; }
   sdl_lib=$(pkg-config --variable=libdir sdl2)
-  # ZMK caches its config dir: rebuild from scratch when the fork location changes.
+  # Simulator options (zmk-term-screen sim/Kconfig): SIM_PERIPHERALS=1 draws the
+  # screen for a keyboard that isn't split; SIM_DUMP_STEP=N logs the screen after
+  # step N for sim/frame_to_png.py.
+  opts="${SIM_PERIPHERALS:-2} ${SIM_DUMP_STEP:--1}"
+  # ZMK caches its config dir, and Kconfig values stick in the CMake cache:
+  # rebuild from scratch when the fork location or an option changes.
   stamp="{{ build }}/sim/term-screen-src"
   pristine=auto
-  [[ -f $stamp && $(<"$stamp") == "$ts" ]] || pristine=always
+  [[ -f $stamp && $(<"$stamp") == "$ts $opts" ]] || pristine=always
   LIBRARY_PATH="$sdl_lib${LIBRARY_PATH:+:$LIBRARY_PATH}" \
     west build -p "$pristine" -s zmk/app -d "{{ build }}/sim" -b native_sim//zmk_display_testing -- \
     -DSHIELD=term_screen \
@@ -160,8 +165,10 @@ sim *args:
     -DZMK_EXTRA_MODULES="$ts;$ts/sim" \
     -DEXTRA_DTC_OVERLAY_FILE="$ts/sim/sim.overlay" \
     -DEXTRA_CONF_FILE="$ts/sim/sim.conf" \
-    -DDTS_EXTRA_CPPFLAGS="-I{{ config }}"
-  echo "$ts" > "$stamp"
+    -DDTS_EXTRA_CPPFLAGS="-I{{ config }}" \
+    -DCONFIG_TERM_SCREEN_SIM_PERIPHERALS="${SIM_PERIPHERALS:-2}" \
+    -DCONFIG_TERM_SCREEN_SIM_DUMP_STEP="${SIM_DUMP_STEP:--1}"
+  echo "$ts $opts" > "$stamp"
   # SDL's native Wayland window fails here (no Vulkan); go through XWayland.
   env -u WAYLAND_DISPLAY LD_LIBRARY_PATH="$sdl_lib" SDL_VIDEODRIVER=x11 SDL_RENDER_DRIVER=software \
     "{{ build }}/sim/zephyr/zmk.exe" {{ args }}
