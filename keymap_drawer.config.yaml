@@ -8,6 +8,8 @@ parse_config:
     - zmk-helpers/include
     - zmk-auto-layer/dts
     - zmk-dual-mode/dts # dual-mode behaviors (zmk-dual-mode dts/behaviors/dual_mode.dtsi)
+    - zmk-term-screen/dts # &dscr (zmk-term-screen dts/behaviors/dscr.dtsi)
+    - zmk-term-screen/include # DSCR_TOG/DN/UP (dt-bindings/zmk/dscr.h)
 
   # labels for custom behaviors
   raw_binding_map:
@@ -31,6 +33,9 @@ parse_config:
     "&sys_reset": "Reset"
     "&bootloader": "Boot"
     "&dual_mode": "Dongle ⇄ BT"
+    "&dscr DSCR_TOG": "Scr"
+    "&dscr DSCR_DN": "Bri−"
+    "&dscr DSCR_UP": "Bri+"
 
   # combos are active on Graphite/QWERTY/NumRow; only draw them on Graphite.
   # keys are combo_<name> (zmk-helpers node names); extra fields set placement.
