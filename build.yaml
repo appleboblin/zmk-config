@@ -14,9 +14,9 @@
 ---
 include:
   - board: nice_nano//zmk
-    shield: corne_left nice_view_adapter nice_view_custom
+    shield: corne_left nice_view_adapter nice_view_art
   - board: nice_nano//zmk
-    shield: corne_right nice_view_adapter nice_view_custom
+    shield: corne_right nice_view_adapter nice_view_art
   # Dongle for dual-mode: central with no keys, USB to the host
   - board: nice_nano//zmk
     shield: dual_mode_dongle
@@ -28,8 +28,8 @@ include:
     shield: settings_reset
   # Dual-role left half (Phase 3): packer inputs only, do not flash these alone
   - board: nice_nano//zmk
-    shield: corne_left dual_mode_standalone nice_view_adapter nice_view_custom
+    shield: corne_left dual_mode_standalone nice_view_adapter nice_view_art
     artifact-name: corne_left_dual_central
   - board: nice_nano//zmk
-    shield: corne_left dual_mode_peripheral nice_view_adapter nice_view_custom
+    shield: corne_left dual_mode_peripheral nice_view_adapter nice_view_art
     artifact-name: corne_left_dual_peripheral

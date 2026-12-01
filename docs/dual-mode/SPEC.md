@@ -50,7 +50,7 @@ Only the left half changes role. The right half is always a peripheral.
 | ZMK | `zmkfirmware/zmk` `main` @ `4de3133` (2026-11-14) |
 | Zephyr | `zmkfirmware/zephyr` `v4.1.0+zmk-fixes` |
 | SDK | Zephyr SDK 0.16.9, `arm-zephyr-eabi` (matches flake `sdk-0_16`) |
-| Existing modules | `urob/zmk-helpers`, `urob/zmk-auto-layer`, `appleboblin/nice-view-custom` (all `main`) |
+| Existing modules | `urob/zmk-helpers`, `urob/zmk-auto-layer`, `appleboblin/nice-view-art` (all `main`) |
 | Dongle screen | `appleboblin/zmk-term-screen` (fork of `janpfischer/zmk-dongle-screen` `upgrade-4.1`), pinned in term PLAN 0.3/6.1. Replaces the earlier Prospector module plan (Nov 30) |
 | Multi-central bonding | `kristijanribaric/zmk-multi-dongle` @ `2795890` (2026-11-24); builds on ZMK `4de3133`, transport priority 0 < stock 1 (verified Nov 28). Fetched from the unchanged fork `appleboblin/zmk-multi-dongle`: upstream is new (one commit, 2026-11-24) and might not stay available. Sync the fork and move the SHA to take upstream changes |
 | Build | `nix develop` + `just build <target>` (repo Justfile) |
@@ -121,7 +121,7 @@ Constraint: in dongle mode the keymap runs on the dongle. ZMK's layer event and 
 
 **C7a: layer relay**: moved to zmk-dual-mode `docs/SPEC.md` §8 (the dongle sends `&dm_layer` with the active layer; the halves raise `dual_mode_layer_changed`). On the Corne, `CONFIG_ZMK_DUAL_MODE_LAYER_DISPLAY=y` is set in `dual_mode_peripheral.conf` and `corne_right.conf`.
 
-**C7b: nice-view-custom** (owner's repo; diff proposed for review, owner pushes)
+**C7b: nice-view-custom** (now nice-view-art, renamed Dec 1, with its options `CONFIG_NICE_VIEW_ART_*`; owner's repo; diff proposed for review, owner pushes)
 - New option `NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE` (bool, default n). When on, the peripheral screen:
   - top band, connected: draws a new 10×16 1-bit `dongle_icon` (same format as `bt_rune.c`) instead of the BT rune. Must differ from `LV_SYMBOL_USB`, which the standalone screen uses for USB output. Disconnected: unchanged (`LV_SYMBOL_CLOSE`).
   - bottom band: subscribes to `dual_mode_layer_changed` and draws the layer name, resolved on the peripheral from the keymap devicetree (`display-name`, else `Layer N`, matching the central screen). Before the first message: blank.
@@ -206,11 +206,11 @@ Moved to zmk-dual-mode `docs/SPEC.md` §9. In short: the left nice!nano shipped 
 | --- | --- | --- | --- | --- |
 | `dual_mode_dongle-nice_nano` | `nice_nano//zmk` | `dual_mode_dongle` | — | spare nice!nano |
 | `dual_mode_dongle+term_screen-xiao_ble` | `xiao_ble//zmk` | `dual_mode_dongle term_screen` | — | XIAO dongle |
-| `corne_left_dual_central` | `nice_nano//zmk` | `corne_left dual_mode_standalone nice_view_adapter nice_view_custom` | — | input to packer only |
-| `corne_left_dual_peripheral` | `nice_nano//zmk` | `corne_left dual_mode_peripheral nice_view_adapter nice_view_custom` | — (the shield's `.conf` makes it a peripheral) | input to packer only |
+| `corne_left_dual_central` | `nice_nano//zmk` | `corne_left dual_mode_standalone nice_view_adapter nice_view_art` | — | input to packer only |
+| `corne_left_dual_peripheral` | `nice_nano//zmk` | `corne_left dual_mode_peripheral nice_view_adapter nice_view_art` | — (the shield's `.conf` makes it a peripheral) | input to packer only |
 | `corne_left_dual.uf2` | — | — | packer: stub + both images (update) | left half |
 | `corne_left_dual_init.uf2` | — | — | packer: same + `0xFF` over mode and settings | left half, first install / reset |
-| `corne_right` | `nice_nano//zmk` | `corne_right nice_view_adapter nice_view_custom` | multi-dongle | right half |
+| `corne_right` | `nice_nano//zmk` | `corne_right nice_view_adapter nice_view_art` | multi-dongle | right half |
 | `settings_reset` | each board | `settings_reset` | — | recovery for dongle and right only (not the dual left) |
 
 The Justfile needs `artifact-name` and `cmake-args` support from `build.yaml`, because both left builds share board + shield. Today `_build_single` ignores both fields.
