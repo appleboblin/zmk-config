@@ -10,7 +10,7 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 | 1 | Stock YADS on the XIAO | not started | yes (XIAO + screen, ~Dec 17) |
 | 2 | Rename, fonts, palette, static screen | 2.1–2.4 done Nov 30 (checked in the simulator); 2.5 waits for Checkpoint 1 | 2.5 yes; Checkpoint 2 photo yes |
 | 3 | Live widgets | 3.1–3.6 done Nov 30 (simulator); Checkpoint 3 pending | yes |
-| 4 | Side learning, latched NUMPAD, caps word | 4.1 done Nov 30 (simulator) | yes |
+| 4 | Side learning, latched NUMPAD, caps word | 4.1, 4.2 done Nov 30 (simulator) | yes |
 | 5 | `&dscr` screen controls | not started | yes |
 | 6 | zmk-config integration and docs | 6.2 done Nov 30 | no |
 | 7 | Low priority and stretch | not started | yes |
@@ -117,7 +117,7 @@ One task per widget; each ends with a build and a short note of what it subscrib
 | # | Task | Acceptance |
 | --- | --- | --- |
 | 4.1 | Side learning per §7.3 / D8. Owner chose (Nov 30): automatic from the physical layout, with an optional `left-positions` list in a `zmk,term-screen` node in the user's keymap | Done Nov 30 (fork #4, `c01f447`). `halves.c` learns the left slot from key presses; the battery panels redraw only when something changed. No zmk-config change: the Corne needs no list. Simulator: a slot-1 left key swaps the panels, a right key doesn't, a slot-0 left key swaps back. Both Corne layouts and every split layout ZMK ships divide evenly. XIAO 415,316 B (+288), RAM unchanged, UF2 ends `0x8C700`; every other image unchanged |
-| 4.2 | Held-key counter and latched NUMPAD (§8.1): peach border/title/text, lock as its own label, bar `pad` + lock without `*`. Owner, Nov 30: the latching layer comes from the `zmk,term-screen` node in the keymap (`latch` on the NUMPAD bar slot, using the keymap's `NUMPAD` macro), not a fixed layer 5 | — |
+| 4.2 | Held-key counter and latched NUMPAD (§8.1): peach border/title/text, lock as its own label, bar `pad` + lock without `*`. Owner, Nov 30: the latching layer comes from the `zmk,term-screen` node in the keymap (`latch` on the NUMPAD bar slot, using the keymap's `NUMPAD` macro), not a fixed layer 5 | Done Nov 30 (fork #6, `3762eb2`), simulator: NUMPAD with no key held is peach with the lock (box and bar, no `*`), matching `renders/2-numpad-latched.png`; held it stays pink `pad*`; every other scripted step pixel-identical to before. The lock is its own label (`LOCK_DY` in `layer_box.c` to tune on hardware). LVGL's heap ran out at 16 KiB with the lock (peak 14.3 KiB plus fragmentation; it was already 84 % full): raised to 24 KiB (owner). The simulator now logs LVGL heap use per step. XIAO 416,108 B (+868), RAM 233,144 B (88.9 %); every other image unchanged |
 | 4.3 | Caps word (§8.5): read `data->active` after position and keycode events; prompt uppercase peach, `❯` keeps its color. Comment in code pointing at SPEC D9 | — |
 
 **CHECKPOINT 4.** Owner tests:
