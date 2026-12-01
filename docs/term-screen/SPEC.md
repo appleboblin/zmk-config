@@ -219,6 +219,8 @@ The lock is its own label so its vertical offset can be tuned on hardware.
 | `&dscr DSCR_UP` | RM2 | Brightness + one step |
 
 - Behavior node `dscr`, `#binding-cells = <1>`, locality central. Compiled into every image via the module (I5); does nothing unless `term_screen` is built in. In standalone mode it is a no-op.
+- Wiring (owner, Nov 30; PLAN 5.1): `src/behavior_dscr.c` calls `ts_screen_toggle()` / `ts_screen_brightness_step()` in the shield's `brightness.c` directly (`include/term_screen/screen.h`); the keymap includes `<behaviors/dscr.dtsi>` and `<dt-bindings/zmk/dscr.h>` comes with it. YADS's F22–F24 keycode control and its `DONGLE_SCREEN_*_KEYCODE` options are gone (D7); `DONGLE_SCREEN_BRIGHTNESS_KEYBOARD_CONTROL` now means "`&dscr` works".
+- keymap-drawer labels (owner): `Scr`, `Bri−`, `Bri+`.
 - Brightness feedback: the prompt's `<cmd>` shows `brightness NN%` (or `bri NN%` if the line is too long, §7.1) for 1.5 s after each change.
 - YADS defaults kept unless tuned on hardware: max 80 %, min 1 %, step 10.
 

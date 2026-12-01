@@ -277,9 +277,9 @@ layers:
   - → QWERTY
   - → Graphite
   - Dongle ⇄ BT
-  - {type: trans}
-  - {type: trans}
-  - {type: trans}
+  - Scr
+  - Bri−
+  - Bri+
   - {type: trans}
   - {type: trans}
   - {type: trans}
