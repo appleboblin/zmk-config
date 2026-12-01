@@ -20,7 +20,7 @@ manifest:
       # Local checkout: DUAL_MODE_DIR (README). Listed first so it keeps the
       # place of the old config/ module in the link order and the images don't change.
       remote: appleboblin
-      revision: 673ecf48979a0529d3662ff5e184835b3c4fcd31 # PLAN 6.11 (#11)
+      revision: 5b1efe8cb4b564031b8a394b7d103e91a49c4322 # PLAN 6.12 mode page as a log (#14)
     - name: zmk-helpers
     - name: zmk-auto-layer
     - name: zephyr
@@ -42,6 +42,6 @@ manifest:
       # (YADS) upgrade-4.1. In every build as a module; only the XIAO target uses
       # its shield. Local fork checkout: TERM_SCREEN_DIR (README).
       remote: appleboblin
-      revision: 6ccdf31eda8330f99c21dbecd6d98704cf271832 # PLAN 8.3 one battery (#13)
+      revision: c5d762b7351b3a45d290d8fc75675d0319d4f294 # PLAN 5.4 manual off, 5.5 idle timing (#14, #15)
   self:
     path: config

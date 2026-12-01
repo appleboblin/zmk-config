@@ -15,7 +15,7 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 
 Also done after Checkpoint 3: stub CRC check, CI packing (unverified until the first push), README rewrite.
 
-**In review (Dec 1):** zmk-dual-mode #14 (module PLAN 6.12: the mode page becomes a log of records, so it wears about 512 times slower; with `scripts/dump_mode.py` to check it on hardware) and zmk-config #39 (the halves at the default 0 dBm transmit power). After #14 merges, move the `zmk-dual-mode` pin in `config/west.yml` and flash the left half with `corne_left_dual.uf2` (keeps mode and bonds); #39 needs both halves reflashed. Hardware checks: switching still works and each switch adds a record (`dump_mode.py` on `CURRENT.UF2` before and after), and the halves keep their range.
+**Merged Dec 1, waiting for a hardware check:** zmk-dual-mode #14 (module PLAN 6.12, pinned at `5b1efe8`: the mode page is a log of records, so it wears about 512 times slower; `scripts/dump_mode.py` checks it on hardware) and zmk-config #39 (the halves at the default 0 dBm transmit power). Flash the left half with `corne_left_dual.uf2` (keeps mode and bonds) and the right half with its usual UF2. Hardware checks: switching still works and each switch adds a record (`dump_mode.py` on `CURRENT.UF2` before and after), and the halves keep their range.
 
 ## Rules for agents
 
