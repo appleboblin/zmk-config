@@ -1,0 +1,2 @@
+// Both dongles run the same keymap as the left-half central (SPEC §5.6).
+#include "corne.keymap"

@@ -36,7 +36,7 @@ Consumer: `appleboblin/zmk-config` (Corne dongle). Hardware: Seeed XIAO nRF52840
 | --- | --- | --- |
 | I1 | zmk-config pins ZMK `main` @ `4de3133`, Zephyr `v4.1.0+zmk-fixes`. | Base the fork on YADS `upgrade-4.1`; board `xiao_ble//zmk`. |
 | I2 | The dongle is the split central and runs the keymap. | Layer state, modifiers, caps word and key positions are all local on the dongle; no relay needed. |
-| I3 | `corne.conf` sets `CONFIG_ZMK_DISPLAY=y` (for the halves' nice!views) and every dongle loads it. | `CONFIG_ZMK_DISPLAY=n` lives in `corne_dongle_nice_nano.conf` (zmk-config PLAN 4.2, done Nov 30), so only the nice!nano dongle turns the display off. It must not go back into `corne_dongle.conf`, which the XIAO build also loads. Simply deleting it would break the nice!nano build: display on, no display device. |
+| I3 | Obsolete since dual-mode PLAN 6.4: the dongles use `dual_mode_dongle`, which doesn't load `corne.conf`, and `term_screen.conf` turns the display on. Was: `corne.conf` sets `CONFIG_ZMK_DISPLAY=y` (for the halves' nice!views) and every dongle loads it. | `CONFIG_ZMK_DISPLAY=n` lives in `corne_dongle_nice_nano.conf` (zmk-config PLAN 4.2, done Nov 30), so only the nice!nano dongle turns the display off. It must not go back into `corne_dongle.conf`, which the XIAO build also loads. Simply deleting it would break the nice!nano build: display on, no display device. |
 | I4 | zmk-config SPEC D4 / §5.6 named `prospector_adapter` as the final dongle. | Updated to XIAO + `term_screen` on Nov 30 (zmk-config #10). |
 | I5 | The keymap compiles into all four images (left central, left peripheral, right, dongle). | `&dscr` must exist in every image (no-op without the screen), like `&dual_mode`. Node name ≤ 8 characters (zmk-config SPEC §5.5). |
 | I6 | Layer names come from `ZMK_LAYER(Graphite, …)` etc. (zmk-helpers); nice-view-custom shows the same names. | The layer box shows `zmk_keymap_layer_name()` uppercased, so the dongle and the halves agree. |
@@ -47,7 +47,7 @@ Consumer: `appleboblin/zmk-config` (Corne dongle). Hardware: Seeed XIAO nRF52840
 Changes to zmk-config (done when the XIAO dongle is built):
 
 - `west.yml`: add `zmk-term-screen` (remote `appleboblin`), pinned to a commit.
-- `build.yaml`: add `board: xiao_ble//zmk`, `shield: corne_dongle term_screen`. Keep the nice!nano `corne_dongle` target.
+- `build.yaml`: add `board: xiao_ble//zmk`, `shield: dual_mode_dongle term_screen` (`corne_dongle` until dual-mode PLAN 6.4). Keep the nice!nano dongle target.
 - ~~`corne_dongle.conf`: remove `CONFIG_ZMK_DISPLAY=n`~~: done differently, see I3.
 - `corne.keymap`: `&dscr DSCR_TOG` / `DSCR_DN` / `DSCR_UP` on SYS RM0 / RM1 / RM2; add the `term_screen_config` node (§7.3).
 - ~~`docs/dual-mode/SPEC.md`: update D4 and §5.6 (I4)~~: done Nov 30.
@@ -155,7 +155,7 @@ The lock is its own label so its vertical offset can be tuned on hardware.
 
 ### 7.3 W3/W4 Battery panels
 
-- Data: `zmk_peripheral_battery_state_changed` (central fetching is already on in `corne_dongle.conf`). Level 0 means disconnected: ZMK sends it for a slot when that half disconnects (§8.2).
+- Data: `zmk_peripheral_battery_state_changed` (central fetching is on by default in the `dual_mode_dongle` shield). Level 0 means disconnected: ZMK sends it for a slot when that half disconnects (§8.2).
 - Bar: `[` + 10 cells + `]`. Filled cells = `floor(pct / 10)`, minimum 1 when pct > 0. Filled `#` in the level color, empty `-` in surface1.
 - Level color: green ≥ 50, yellow 20–49, red < 20. `NN%` in text color, red when < 20.
 - Disconnected: border and title red, bar all `-` in surface1, `--%` red.

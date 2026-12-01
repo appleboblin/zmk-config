@@ -20,7 +20,7 @@ manifest:
       # Local checkout: DUAL_MODE_DIR (README). Listed first so it keeps the
       # place of the old config/ module in the link order and the images don't change.
       remote: appleboblin
-      revision: 55f38cf32fbca7f358145584f5463707ca7d810d # PLAN 6.2 (#2)
+      revision: 8dbcde56aecc0ac5b069b33d1920d9f38d723912 # PLAN 6.4 (#3)
     - name: zmk-helpers
     - name: zmk-auto-layer
     - name: zephyr

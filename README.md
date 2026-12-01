@@ -142,7 +142,7 @@ GitHub Actions builds everything on every push. The `firmware` download
 contains the same firmware as the local `firmware/` folder, including the
 packed `corne_left_dual.uf2` and `corne_left_dual_init.uf2`. The other
 files are named a little differently there, e.g.
-`corne_dongle-nice_nano__zmk-zmk.uf2` and
+`dual_mode_dongle-nice_nano__zmk-zmk.uf2` and
 `corne_right nice_view_adapter nice_view_custom-nice_nano__zmk-zmk.uf2`.
 
 #### Updating the build environment
@@ -185,7 +185,7 @@ changes: it connects to whichever is around, the left half or the dongle.
 | --- | --- | --- |
 | `corne_left_dual_init.uf2` | left half | first install, or to start over (clears its pairings) |
 | `corne_left_dual.uf2` | left half | every other update (keeps the mode and pairings) |
-| `corne_dongle-nice_nano.uf2` | the dongle | |
+| `dual_mode_dongle-nice_nano.uf2` | the dongle | |
 | `corne_right+nice_view_adapter+nice_view_custom-nice_nano.uf2` | right half | |
 | `settings_reset-nice_nano.uf2` | dongle or right half | to clear its pairings |
 
