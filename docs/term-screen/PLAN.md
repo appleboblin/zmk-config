@@ -22,7 +22,7 @@ Phases 0 and 2.1–2.3 can run before the parts arrive.
 - The XIAO and the screen arrive about Dec 17. Then Checkpoint 1 (stock YADS on the XIAO, with the power wiring: VCC to 3V3, not yet confirmed), 2.5, and Checkpoints 2–5 (photos, side learning, latched NUMPAD, caps word, `&dscr`), in PLAN order. Every widget has only run in the simulator.
 - XIAO RAM is at 89.2 % (233,784 B, Dec 1), close to the ~90 % line; LVGL's heap is 24 KiB and peaks at about 14.3 KB in the simulator. Watch it on hardware.
 - Phase 7 (low priority) needs owner approval per item.
-- 5.4 (a screen you turned off stays off) and 5.5 (idle timing) are done in the simulator and pinned (`c5d762b`, Dec 1); Checkpoint 5 now also covers them on hardware.
+- 5.4 (a screen you turned off stays off) and 5.5 (idle timing) are done in the simulator and pinned (`c5d762b`, Dec 1); Checkpoint 5 now also covers them on hardware. Fork #16 (`7f5047c`, Dec 1) only renamed the widgets' `NAME_MAX`/`LINE_MAX`, which clashed with the C library's, to `LAYER_NAME_MAX`, `PROMPT_NAME_MAX` and `PROMPT_LINE_MAX`; the firmware is byte for byte the same, so the pin stays at `c5d762b` until the next screen change.
 - Simulator tools: `SIM_PERIPHERALS=1 just sim` draws the one-battery screen; `SIM_DUMP_STEP=N` plus the fork's `sim/frame_to_png.py` makes a screenshot; per-step screen checksums in the log prove a change didn't move pixels (fork `sim/README.md`).
 
 ## Rules for agents
