@@ -49,7 +49,7 @@ Changes to zmk-config (done when the XIAO dongle is built):
 - `west.yml`: add `zmk-term-screen` (remote `appleboblin`), pinned to a commit.
 - `build.yaml`: add `board: xiao_ble//zmk`, `shield: dual_mode_dongle term_screen` (`corne_dongle` until dual-mode PLAN 6.4). Keep the nice!nano dongle target.
 - ~~`corne_dongle.conf`: remove `CONFIG_ZMK_DISPLAY=n`~~: done differently, see I3.
-- `corne.keymap`: `&dscr DSCR_TOG` / `DSCR_DN` / `DSCR_UP` on SYS RM0 / RM1 / RM2; add the `term_screen_config` node (§7.3).
+- `corne.keymap`: `&dscr DSCR_TOG` / `DSCR_DN` / `DSCR_UP` on SYS RM0 / RM1 / RM2; add the `term_screen_config` node (§7.3), kept with the layer numbers in `config/term_screen_bar.dtsi` so the simulator draws the same bar (PLAN 8.2a).
 - ~~`docs/dual-mode/SPEC.md`: update D4 and §5.6 (I4)~~: done Nov 30.
 
 ## 3. Screen and platform

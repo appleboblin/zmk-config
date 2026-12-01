@@ -159,7 +159,8 @@ sim *args:
     -DZMK_CONFIG="$ts/sim/config" \
     -DZMK_EXTRA_MODULES="$ts;$ts/sim" \
     -DEXTRA_DTC_OVERLAY_FILE="$ts/sim/sim.overlay" \
-    -DEXTRA_CONF_FILE="$ts/sim/sim.conf"
+    -DEXTRA_CONF_FILE="$ts/sim/sim.conf" \
+    -DDTS_EXTRA_CPPFLAGS="-I{{ config }}"
   echo "$ts" > "$stamp"
   # SDL's native Wayland window fails here (no Vulkan); go through XWayland.
   env -u WAYLAND_DISPLAY LD_LIBRARY_PATH="$sdl_lib" SDL_VIDEODRIVER=x11 SDL_RENDER_DRIVER=software \
