@@ -12,7 +12,7 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 | 3 | Live widgets | 3.1–3.6 done Nov 30 (simulator); Checkpoint 3 pending | yes |
 | 4 | Side learning, latched NUMPAD, caps word | 4.1–4.3 done Nov 30 (simulator); Checkpoint 4 waits for the XIAO | yes |
 | 5 | `&dscr` screen controls | 5.1–5.3 done Nov 30 (simulator); Checkpoint 5 waits for the XIAO | yes |
-| 6 | zmk-config integration and docs | 6.2 done Nov 30 | no |
+| 6 | zmk-config integration and docs | 6.2 done Nov 30, 6.3 Dec 1 | no |
 | 7 | Low priority and stretch | not started | yes |
 | 8 | Any keyboard: bar and latch from the keymap, single controller | 8.1 done Nov 30, 8.2 Dec 1 (simulator); 8.3 needs a proposal | yes |
 
@@ -148,7 +148,7 @@ One task per widget; each ends with a build and a short note of what it subscrib
 | --- | --- | --- |
 | 6.1 | zmk-config `west.yml`: pin `zmk-term-screen` to a commit; remove any dev-only wiring from 0.3 | CI build passes with the XIAO target |
 | 6.2 | zmk-config `docs/dual-mode/SPEC.md`: update D4 and §5.6 (final dongle = XIAO + `term_screen`, link to this spec) | Done Nov 30 (zmk-config #10) |
-| 6.3 | README in this repo: what it is, hardware, wiring, `west.yml` / `build.yaml` snippets, Kconfig options, credits to YADS | — |
+| 6.3 | README in this repo: what it is, hardware, wiring, `west.yml` / `build.yaml` snippets, Kconfig options, credits to YADS | Done Dec 1 (fork #11, `ffe33a4`): what it shows with simulator screenshots (`docs/screens/`), hardware and wiring, `west.yml` / `build.yaml` snippets, keymap settings (bar, `left-positions`, `&dscr`), options, notes, simulator, fonts, credits to YADS. Says it is simulator-checked only; power wiring (3V3) still to confirm on hardware |
 | 6.4 | Mark SPEC §11 checkboxes from the checkpoint reports | — |
 
 ## Phase 7 — low priority and stretch (each needs owner approval first)
