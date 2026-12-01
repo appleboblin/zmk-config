@@ -48,8 +48,10 @@ jobs:
           python3 -c "import intelhex; print('intelhex ok')"
           sdk="${ZEPHYR_SDK_INSTALL_DIR:-$(ls -d /opt/zephyr-sdk-* | head -1)}"
           echo "Zephyr SDK: $sdk"
-          zmk-dual-mode/scripts/build_stub.sh "$sdk/arm-zephyr-eabi/bin/arm-zephyr-eabi" "$PWD/zmk-dual-mode" build/stub
-          python3 zmk-dual-mode/scripts/pack_left.py \
+          zmk-dual-mode/scripts/build_stub.sh "$sdk/arm-zephyr-eabi/bin/arm-zephyr-eabi" "$PWD/zmk-dual-mode" build/stub nice_nano
+          python3 zmk-dual-mode/scripts/pack.py \
+            --board nice_nano \
+            --name corne_left_dual \
             --stub build/stub/stub.hex \
             --central firmware/corne_left_dual_central.uf2 \
             --peripheral firmware/corne_left_dual_peripheral.uf2 \
