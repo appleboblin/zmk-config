@@ -194,7 +194,7 @@ The lock is its own label so its vertical offset can be tuned on hardware.
 
 - Highest active layer: pink with `*` (`gph*`, `nav*`). Latched NUMPAD: `pad` peach + lock, no `*`. Inactive: overlay0. OFFLINE: everything overlay0, no `*`.
 - Layers active below the highest (e.g. FN and NUMROW while SYS is on): overlay0, same as inactive (default). With `CONFIG_TERM_SCREEN_SHOW_LOWER_LAYERS=y`: text color, no `*`. The base slot stays overlay0 in both modes unless it is the highest layer.
-- Short names are a fixed table in v1.
+- Slots and short names come from the `bar` node of the `zmk,term-screen` node in the user's keymap (PLAN 8.1, owner Nov 30); the table above is the Corne's, in zmk-config `corne.keymap`. Each slot lists its layers (keymap macros) and one label per layer (≤ 6 characters); it shows the label of the first active layer, or the last when none is. `only-while-active` hides it while inactive; `latch` marks the layer with the latched look (4.2). A slot containing layer 0 is the base slot: never "lower". Without a `bar` node every layer gets a slot labelled with the first three letters of its name, lowercased (provisional until 8.2).
 
 ## 8. Behavior
 

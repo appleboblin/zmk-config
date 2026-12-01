@@ -67,6 +67,24 @@
     };
 };
 
+/* XIAO screen dongle (zmk-term-screen): the bottom bar, one slot per line,
+   in order. A slot shows the label of its first active layer;
+   only-while-active hides it otherwise; latch gives the numpad its latched
+   look (term-screen PLAN 4.2). Only the screen dongle reads this. */
+/ {
+    term_screen_config: term_screen_config {
+        compatible = "zmk,term-screen";
+        bar {
+            base   { layers = <QWERT GRAPHITE>; labels = "qwt", "gph"; };
+            numrow { layers = <NUMROW>; labels = "nr"; };
+            nav    { layers = <NAV>;    labels = "nav"; };
+            fn     { layers = <FN>;     labels = "fn"; };
+            numpad { layers = <NUMPAD>; labels = "pad"; only-while-active; latch; };
+            sys    { layers = <SYS>;    labels = "sys"; only-while-active; };
+        };
+    };
+};
+
 /* Caps-word, num-word */
 // tap: sticky-shift | shift + tap/ double-tap: caps-word | hold: shift
 ZMK_MOD_MORPH(smart_shft,

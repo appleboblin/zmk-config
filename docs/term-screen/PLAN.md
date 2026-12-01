@@ -14,7 +14,7 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 | 5 | `&dscr` screen controls | not started | yes |
 | 6 | zmk-config integration and docs | 6.2 done Nov 30 | no |
 | 7 | Low priority and stretch | not started | yes |
-| 8 | Any keyboard: bar and latch from the keymap, single controller | proposed Nov 30 | yes |
+| 8 | Any keyboard: bar and latch from the keymap, single controller | 8.1 done Nov 30 (simulator); 8.2, 8.3 need proposals | yes |
 
 Phases 0 and 2.1–2.3 can run before the parts arrive.
 
@@ -157,7 +157,7 @@ One task per widget; each ends with a build and a short note of what it subscrib
 - Num lock indicator behind `TERM_SCREEN_NUMLOCK_INDICATOR` (default n); `CAPS NUM` when both.
 - Stretch: boot line (the prompt types `status` before the panels appear).
 
-## Phase 8 — any keyboard (proposed Nov 30; needs owner approval of the design first)
+## Phase 8 — any keyboard (owner approved the node design Nov 30; 8.2 and 8.3 still need proposals)
 
 Goal: term-screen works on any keyboard without code changes. Owner, Nov 30: settings go in a `zmk,term-screen` node in the user's keymap, using the keymap's layer macros. Sketch the owner liked:
 
@@ -177,7 +177,7 @@ term_screen_config: term_screen_config {
 
 | # | Task | Notes |
 | --- | --- | --- |
-| 8.1 | Bottom bar from the node: slots in order, `only-while-active`, `latch` (§7.5) | Replaces the fixed table in `tmux_bar.c` |
+| 8.1 | Bottom bar from the node: slots in order, `only-while-active`, `latch` (§7.5) | Done Nov 30 (fork #5, `6f9060d`), before 4.2 (owner). The Corne's bar moved into `corne.keymap`; the simulator screen is pixel-identical at every scripted step (new per-step screen checksums in `sim_stubs.c`). Too-long labels and layers past the keymap fail the build with a message. Without a node: one slot per layer, first three letters (gives `num` twice on the Corne, hence 8.2). XIAO 415,240 B (−76), RAM unchanged; every other image unchanged |
 | 8.2 | Bar without a node: one slot per layer, labelled from its name; layers past what fits show only while active | **Propose the label rule** (e.g. first 3 letters, lowercased) |
 | 8.3 | Single controller (one peripheral): one battery panel; `❯` green when every expected peripheral is connected | Changes the layout (§6): **propose a render first** |
 
