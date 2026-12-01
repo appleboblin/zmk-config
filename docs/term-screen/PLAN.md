@@ -10,7 +10,7 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 | 1 | Stock YADS on the XIAO | not started | yes (XIAO + screen, ~Dec 17) |
 | 2 | Rename, fonts, palette, static screen | 2.1–2.4 done Nov 30 (checked in the simulator); 2.5 waits for Checkpoint 1 | 2.5 yes; Checkpoint 2 photo yes |
 | 3 | Live widgets | 3.1–3.6 done Nov 30 (simulator); Checkpoint 3 pending | yes |
-| 4 | Side learning, latched NUMPAD, caps word | not started; waits for dual-mode PLAN Phase 6 (the dongle shield moves to `zmk-dual-mode` and gets a new name) | yes |
+| 4 | Side learning, latched NUMPAD, caps word | not started. The dongle shield is now `dual_mode_dongle` (dual-mode PLAN 6.4), so a dongle-only node goes in `config/dual_mode_dongle.keymap` | yes |
 | 5 | `&dscr` screen controls | not started | yes |
 | 6 | zmk-config integration and docs | 6.2 done Nov 30 | no |
 | 7 | Low priority and stretch | not started | yes |
@@ -160,7 +160,7 @@ One task per widget; each ends with a build and a short note of what it subscrib
 
 ```bash
 just build xiao                # XIAO dongle (exact target name set in 0.4)
-just build corne_dongle        # nice!nano dongle, no screen
+just build dual_mode_dongle-nice_nano  # nice!nano dongle, no screen
 just build corne_left          # keymap/&dscr changes: build all images
 just pack-left
 ```

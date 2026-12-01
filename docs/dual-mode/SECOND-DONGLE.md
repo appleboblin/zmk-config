@@ -30,7 +30,7 @@ The nice!nano dongle has no screen and doesn't change.
 
 | Board | Change |
 | --- | --- |
-| XIAO dongle | new build: `corne_dongle` + `term_screen` on `xiao_ble//zmk`, with the same dongle code as the nice!nano |
+| XIAO dongle | new build: `dual_mode_dongle` + `term_screen` on `xiao_ble//zmk` (the shield was `corne_dongle` until PLAN 6.4), with the same dongle code as the nice!nano |
 | nice!nano dongle | none; its "no display" setting moved to its own conf file so it doesn't switch off the XIAO's screen |
 | Left half, dongle mode | uses zmk-multi-dongle (like the right half) and remembers 2 dongles instead of 1 |
 | Left half, standalone | none |

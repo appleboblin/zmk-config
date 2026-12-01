@@ -115,7 +115,7 @@ upgrade-sdk:
     nix flake update --flake .
 
 # draw the keymap diagram into keymap-drawer/ (corne.keymap only, like CI;
-# corne_dongle.keymap just includes it)
+# dual_mode_dongle.keymap just includes it)
 draw:
   #!/usr/bin/env bash
   set -euo pipefail
