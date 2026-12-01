@@ -23,7 +23,7 @@ Consumer: `appleboblin/zmk-config` (Corne dongle). Hardware: Seeed XIAO nRF52840
 | D5 | Terminal look: layout "A+B+tmux" (prompt line, bordered panels, tmux status bar). Catppuccin Macchiato, pink as accent only. |
 | D6 | Font: MesloLGS Nerd Font Mono (same as the owner's foot terminal), converted with `lv_font_conv`, 4-bit antialiasing. |
 | D7 | Screen controls are a custom behavior `&dscr` (not F22–F24 keycodes), so nothing reaches the host. |
-| D8 | Left/right battery panels are mapped by learning which split slot sends left-half key positions; slot 0 = left until learned. |
+| D8 | Left/right battery panels are mapped by learning which split slot sends left-half key positions; slot 0 = left until learned. Left-half keys come from the physical layout (left of its middle) unless a `left-positions` list overrides them (owner, Nov 30; §7.3). |
 | D9 | Caps word state is read from `behavior_caps_word`'s private `data->active` (upstream sends no event). Re-verify whenever the ZMK pin moves. |
 | D10 | NUMPAD is "latched" when the NUMPAD layer is active and no key is held. Covers `&sl`, `&num_word` and `&tog` with one style. |
 | D11 | The nice!nano dongle target stays, without a screen, as the grab-and-go dongle. Both halves remember both dongles (zmk-config SPEC §5.11, PLAN 4.5). |
@@ -159,7 +159,7 @@ The lock is its own label so its vertical offset can be tuned on hardware.
 - Bar: `[` + 10 cells + `]`. Filled cells = `floor(pct / 10)`, minimum 1 when pct > 0. Filled `#` in the level color, empty `-` in surface1.
 - Level color: green ≥ 50, yellow 20–49, red < 20. `NN%` in text color, red when < 20.
 - Disconnected: border and title red, bar all `-` in surface1, `--%` red.
-- Side mapping (D8): devicetree node in zmk-config:
+- Side mapping (D8; owner, Nov 30): on each `zmk_position_state_changed` press from a split source, the dongle decides whether the key is on the left half; if so that source is left, otherwise right. A key is on the left half if its centre is left of the middle of the keyboard's physical layout (`zmk_physical_layouts_get_list`; the dongle has the keyboard's layout, e.g. zmk-config `config/dual_mode_dongle.overlay`). This needs no configuration and gives 21/21 on the 6-column Corne, 18/18 on the 5-column one, and an even split on every split layout ZMK ships (Lily58 29/29 with its inner keys). Optional override, for a layout where the middle rule is wrong, in the user's keymap:
 
   ```dts
   / {
@@ -170,7 +170,7 @@ The lock is its own label so its vertical offset can be tuned on hardware.
   };
   ```
 
-  On each `zmk_position_state_changed` from a split source, if the position is in `left-positions`, that source is left, otherwise right. Before the first key press, source 0 = left. Not persisted.
+  Before the first key press, source 0 = left. Not persisted. With one peripheral (a keyboard that isn't split) nothing is learned (single-controller layout: PLAN Phase 8).
 
 ### 7.4 W5 Mods
 
@@ -241,7 +241,7 @@ The lock is its own label so its vertical offset can be tuned on hardware.
 | Widgets W1–W6 | Replace the YADS widgets |
 | Fonts | Four generated files (§5) + licenses |
 | `&dscr` behavior + binding | Built whenever the module is present; real action only with the shield |
-| `zmk,term-screen` binding | `left-positions` array |
+| `zmk,term-screen` binding | `dts/bindings/zmk,term-screen.yaml`: optional `left-positions` array (4.1); later the bar and latch settings (4.2, Phase 8). The node goes in the user's keymap (owner, Nov 30) |
 | Kconfig | `TERM_SCREEN_PROMPT_USER` (default empty), `TERM_SCREEN_PROMPT_SHOW_HOST` (default y), `TERM_SCREEN_PROMPT_HOST` (default empty = keyboard name), `TERM_SCREEN_NUMLOCK_INDICATOR` (default n), `TERM_SCREEN_SHOW_LOWER_LAYERS` (default n); YADS brightness/idle options kept |
 
 ZMK events used: `zmk_layer_state_changed`, `zmk_position_state_changed`, `zmk_keycode_state_changed`, the HID report (`zmk_modifiers_state_changed` is never raised), `zmk_peripheral_battery_state_changed`, `zmk_split_peripheral_status_changed`, `zmk_usb_conn_state_changed`, `zmk_endpoint_changed`, `zmk_ble_active_profile_changed`, `zmk_hid_indicators_changed`.

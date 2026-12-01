@@ -156,7 +156,7 @@ Rule 7 is per task here, not per phase: one PR per task, in whichever repo the t
 
 **CHECKPOINT 6b.** Owner flashes every image and repeats the Checkpoint 3 and 4a tests.
 
-**Checkpoint 6b report (Nov 30).** Stage 2 left every image byte for byte the same as before stage 1: both dongles, both halves, both left-half images, both packed files and the stub (clean builds, compared hex for hex after each of 6.4–6.7). Flashing would install the same firmware, so the Checkpoint 3 and 4a results still hold. Only names changed: the dongle files are now `dual_mode_dongle-nice_nano.uf2` and `dual_mode_dongle+term_screen-xiao_ble.uf2`. Build-only checks: non-split keyboards (REVIUNG41 on a nice!nano, Hummingbird on a XIAO) build both images, and the XIAO one packs. Unverified on hardware: any non-split keyboard and any XIAO switching part (the owner has neither).
+**Checkpoint 6b report (Nov 30).** Stage 2 left every image byte for byte the same as before stage 1: both dongles, both halves, both left-half images, both packed files and the stub (clean builds, compared hex for hex after each of 6.4–6.7). Flashing would install the same firmware, so the Checkpoint 3 and 4a results still hold. Only names changed: the dongle files are now `dual_mode_dongle-nice_nano.uf2` and `dual_mode_dongle+term_screen-xiao_ble.uf2`. Build-only checks: non-split keyboards (REVIUNG41 on a nice!nano, Hummingbird on a XIAO) build both images, and the XIAO one packs. Unverified on hardware: any non-split keyboard and any XIAO switching part (the owner has neither). Owner flashed the test build (`firmware/test-2026-11-30/`) on Nov 30: works so far; the other Checkpoint 3/4a tests not yet repeated.
 
 **Stage 3 — for other people**
 

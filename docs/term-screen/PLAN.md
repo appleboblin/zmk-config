@@ -10,10 +10,11 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 | 1 | Stock YADS on the XIAO | not started | yes (XIAO + screen, ~Dec 17) |
 | 2 | Rename, fonts, palette, static screen | 2.1–2.4 done Nov 30 (checked in the simulator); 2.5 waits for Checkpoint 1 | 2.5 yes; Checkpoint 2 photo yes |
 | 3 | Live widgets | 3.1–3.6 done Nov 30 (simulator); Checkpoint 3 pending | yes |
-| 4 | Side learning, latched NUMPAD, caps word | not started. The dongle shield is now `dual_mode_dongle` (dual-mode PLAN 6.4), so a dongle-only node goes in `config/dual_mode_dongle.keymap` | yes |
+| 4 | Side learning, latched NUMPAD, caps word | 4.1 done Nov 30 (simulator) | yes |
 | 5 | `&dscr` screen controls | not started | yes |
 | 6 | zmk-config integration and docs | 6.2 done Nov 30 | no |
 | 7 | Low priority and stretch | not started | yes |
+| 8 | Any keyboard: bar and latch from the keymap, single controller | proposed Nov 30 | yes |
 
 Phases 0 and 2.1–2.3 can run before the parts arrive.
 
@@ -115,8 +116,8 @@ One task per widget; each ends with a build and a short note of what it subscrib
 
 | # | Task | Acceptance |
 | --- | --- | --- |
-| 4.1 | `zmk,term-screen` binding with `left-positions`; side learning per §7.3 / D8. zmk-config: add `term_screen_config` to `corne.keymap`. **Propose where the node lives** (keymap vs. a dongle-only overlay, since only the dongle reads it) | All four keymap images still build |
-| 4.2 | Held-key counter and latched NUMPAD (§8.1): peach border/title/text, lock as its own label, bar `pad` + lock without `*` | — |
+| 4.1 | Side learning per §7.3 / D8. Owner chose (Nov 30): automatic from the physical layout, with an optional `left-positions` list in a `zmk,term-screen` node in the user's keymap | Done Nov 30 (fork #4, `c01f447`). `halves.c` learns the left slot from key presses; the battery panels redraw only when something changed. No zmk-config change: the Corne needs no list. Simulator: a slot-1 left key swaps the panels, a right key doesn't, a slot-0 left key swaps back. Both Corne layouts and every split layout ZMK ships divide evenly. XIAO 415,316 B (+288), RAM unchanged, UF2 ends `0x8C700`; every other image unchanged |
+| 4.2 | Held-key counter and latched NUMPAD (§8.1): peach border/title/text, lock as its own label, bar `pad` + lock without `*`. Owner, Nov 30: the latching layer comes from the `zmk,term-screen` node in the keymap (`latch` on the NUMPAD bar slot, using the keymap's `NUMPAD` macro), not a fixed layer 5 | — |
 | 4.3 | Caps word (§8.5): read `data->active` after position and keycode events; prompt uppercase peach, `❯` keeps its color. Comment in code pointing at SPEC D9 | — |
 
 **CHECKPOINT 4.** Owner tests:
@@ -156,11 +157,36 @@ One task per widget; each ends with a build and a short note of what it subscrib
 - Num lock indicator behind `TERM_SCREEN_NUMLOCK_INDICATOR` (default n); `CAPS NUM` when both.
 - Stretch: boot line (the prompt types `status` before the panels appear).
 
+## Phase 8 — any keyboard (proposed Nov 30; needs owner approval of the design first)
+
+Goal: term-screen works on any keyboard without code changes. Owner, Nov 30: settings go in a `zmk,term-screen` node in the user's keymap, using the keymap's layer macros. Sketch the owner liked:
+
+```dts
+term_screen_config: term_screen_config {
+    compatible = "zmk,term-screen";
+    bar {
+        base   { layers = <QWERT GRAPHITE>; labels = "qwt", "gph"; };  // one slot, first active wins
+        numrow { layers = <NUMROW>; labels = "nr"; };
+        nav    { layers = <NAV>;    labels = "nav"; };
+        fn     { layers = <FN>;     labels = "fn"; };
+        numpad { layers = <NUMPAD>; labels = "pad"; only-while-active; latch; };
+        sys    { layers = <SYS>;    labels = "sys"; only-while-active; };
+    };
+};
+```
+
+| # | Task | Notes |
+| --- | --- | --- |
+| 8.1 | Bottom bar from the node: slots in order, `only-while-active`, `latch` (§7.5) | Replaces the fixed table in `tmux_bar.c` |
+| 8.2 | Bar without a node: one slot per layer, labelled from its name; layers past what fits show only while active | **Propose the label rule** (e.g. first 3 letters, lowercased) |
+| 8.3 | Single controller (one peripheral): one battery panel; `❯` green when every expected peripheral is connected | Changes the layout (§6): **propose a render first** |
+
 ## Reference commands (zmk-config, inside `nix develop`)
 
 ```bash
 just build xiao                # XIAO dongle (exact target name set in 0.4)
 just build dual_mode_dongle-nice_nano  # nice!nano dongle, no screen
+TERM_SCREEN_DIR=~/github/zmk-term-screen just sim   # simulator from a local checkout
 just build corne_left          # keymap/&dscr changes: build all images
 just pack-left
 ```
