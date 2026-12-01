@@ -54,11 +54,16 @@
 
 /* Dual-mode (dongle / standalone), SPEC §5.5. Hold the override key while
    powering on the left half to force standalone mode. */
+// Every key on the left half, for dual-mode's switching-positions.
+#define CORNE_LEFT_KEYS LT5 LT4 LT3 LT2 LT1 LT0 LM5 LM4 LM3 LM2 LM1 LM0 LB5 LB4 LB3 LB2 LB1 LB0 LH2 LH1 LH0
+
 / {
     dual_mode_config: dual_mode_config {
         compatible = "zmk,dual-mode";
-        override-key-position = <LT5>;  // must be a left-half key
+        override-key-position = <LT5>;  // must be one of switching-positions
         override-hold-ms = <500>;
+        // The left half switches; the build checks the override key is on it.
+        switching-positions = <CORNE_LEFT_KEYS>;
     };
 };
 
