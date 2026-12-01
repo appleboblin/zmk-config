@@ -11,7 +11,7 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 | 3 | Dual-role left half | done; all Checkpoint 3 tests pass on hardware |
 | 4 | Second dongle (XIAO screen dongle) + two-dongle pairing | 4.2 and 4.5 done Nov 30, Checkpoint 4a pending; screen work in `docs/term-screen/` |
 | 5 | Polish | done and verified on hardware: mode on the nice!view, right-half race, keymap-drawer label, right-half dongle/left indicator |
-| 6 | Standalone module `zmk-dual-mode` (SPEC §11) | stage 1 (6.1–6.3) done Nov 30, every image unchanged; stage 2 (6.4–6.7) done Nov 30, images unchanged; Checkpoint 6b (owner flashes and retests) and stage 3 next. Comes before term PLAN Phase 4 |
+| 6 | Standalone module `zmk-dual-mode` (SPEC §11) | stage 1 (6.1–6.3) done Nov 30, every image unchanged; stage 2 (6.4–6.7) done Nov 30, images unchanged; Checkpoint 6b reported; 6.10 done, and the rest of stage 3 (6.8, 6.9) continues in zmk-dual-mode `docs/PLAN.md`. Comes before term PLAN Phase 4 |
 
 Also done after Checkpoint 3: stub CRC check, CI packing (unverified until the first push), README rewrite.
 
@@ -162,9 +162,9 @@ Rule 7 is per task here, not per phase: one PR per task, in whichever repo the t
 
 | # | Task | Acceptance |
 | --- | --- | --- |
-| 6.8 | Module README (SPEC §11.3) | — |
-| 6.9 | Module CI: host tests, stub, and example builds of a split and a non-split keyboard | Green on `main` |
-| 6.10 | Move the general design into the module's `docs/`; this SPEC keeps the Corne-specific parts | Links work both ways |
+| 6.8 | Module README (SPEC §11.3) | — Moved to zmk-dual-mode `docs/PLAN.md` |
+| 6.9 | Module CI: host tests, stub, and example builds of a split and a non-split keyboard | Green on `main` Moved to zmk-dual-mode `docs/PLAN.md` |
+| 6.10 | Move the general design into the module's `docs/`; this SPEC keeps the Corne-specific parts | Links work both ways Done Nov 30: the general design is zmk-dual-mode `docs/SPEC.md` (§12 maps the old section numbers); the remaining tasks (6.8, 6.9) are in its `docs/PLAN.md`. This SPEC keeps the Corne-specific parts and points there |
 
 ## Reference commands (inside `nix develop`)
 
