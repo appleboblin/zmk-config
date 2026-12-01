@@ -15,6 +15,8 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 
 Also done after Checkpoint 3: stub CRC check, CI packing (unverified until the first push), README rewrite.
 
+**Merged Dec 1, waiting for a hardware check:** zmk-dual-mode #14 (module PLAN 6.12, pinned at `5b1efe8`: the mode page is a log of records, so it wears about 512 times slower; `scripts/dump_mode.py` checks it on hardware) and zmk-config #39 (the halves at the default 0 dBm transmit power). Flash the left half with `corne_left_dual.uf2` (keeps mode and bonds) and the right half with its usual UF2. Hardware checks: switching still works and each switch adds a record (`dump_mode.py` on `CURRENT.UF2` before and after), and the halves keep their range.
+
 ## Rules for agents
 
 1. The design in `SPEC.md` is approved. Do not change a locked decision (§2) or the flash layout (§5.2) without asking.

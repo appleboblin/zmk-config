@@ -216,8 +216,8 @@ The lock is its own label so its vertical offset can be tuned on hardware.
 
 | Binding | Key (SYS) | Action |
 | --- | --- | --- |
-| `&dscr DSCR_TOG` | RM0 | Screen off/on (YADS toggle; a manual off is not undone by key activity) |
-| `&dscr DSCR_DN` | RM1 | Brightness − one step |
+| `&dscr DSCR_TOG` | RM0 | Screen off/on (YADS toggle). A manual off lasts until RM0 again, a brightness key or a dongle reset (PLAN 5.4) |
+| `&dscr DSCR_DN` | RM1 | Brightness − one step; below the minimum the screen turns off like RM0 |
 | `&dscr DSCR_UP` | RM2 | Brightness + one step |
 
 - Behavior node `dscr`, `#binding-cells = <1>`, locality central. Compiled into every image via the module (I5); does nothing unless `term_screen` is built in. In standalone mode it is a no-op.
@@ -225,10 +225,12 @@ The lock is its own label so its vertical offset can be tuned on hardware.
 - keymap-drawer labels (owner): `Scr`, `Bri−`, `Bri+`.
 - Brightness feedback: the prompt's `<cmd>` shows `brightness NN%` (or `bri NN%` if the line is too long, §7.1) for 1.5 s after each change.
 - YADS defaults kept unless tuned on hardware: max 80 %, min 1 %, step 10.
+- A brightness key while the screen is off turns it on at the new level. The level you set lasts until the dongle is reset (it isn't saved); the idle timeout brings it back at that level (PLAN 5.4).
 
 ### 8.4 Idle and power
 
-- Screen off after 600 s without key presses (`DONGLE_SCREEN_IDLE_TIMEOUT_S=600`); any key press wakes it, unless it was turned off with `DSCR_TOG`.
+- Screen off after 600 s without key presses (`DONGLE_SCREEN_IDLE_TIMEOUT_S=600`); any key press or a half reconnecting wakes it, unless it was turned off with `DSCR_TOG` or dimmed to off with `DSCR_DN` (§8.3). Turning it on restarts the countdown (PLAN 5.4).
+- The idle thread reads the last-activity time as one atomic 32-bit value and waits on a semaphore, so a key press can't be read half written or its wake lost (PLAN 5.5).
 - Cursor blink paused while off.
 
 ### 8.5 Caps word (D9)
