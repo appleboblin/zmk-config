@@ -11,7 +11,7 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 | 2 | Rename, fonts, palette, static screen | 2.1–2.4 done Nov 30 (checked in the simulator); 2.5 waits for Checkpoint 1 | 2.5 yes; Checkpoint 2 photo yes |
 | 3 | Live widgets | 3.1–3.6 done Nov 30 (simulator); Checkpoint 3 pending | yes |
 | 4 | Side learning, latched NUMPAD, caps word | 4.1–4.3 done Nov 30 (simulator); Checkpoint 4 waits for the XIAO | yes |
-| 5 | `&dscr` screen controls | 5.1, 5.3 done Nov 30 (simulator); 5.2 next | yes |
+| 5 | `&dscr` screen controls | 5.1–5.3 done Nov 30 (simulator); Checkpoint 5 waits for the XIAO | yes |
 | 6 | zmk-config integration and docs | 6.2 done Nov 30 | no |
 | 7 | Low priority and stretch | not started | yes |
 | 8 | Any keyboard: bar and latch from the keymap, single controller | 8.1 done Nov 30 (simulator); 8.2, 8.3 need proposals | yes |
@@ -137,7 +137,7 @@ One task per widget; each ends with a build and a short note of what it subscrib
 | # | Task | Acceptance |
 | --- | --- | --- |
 | 5.1 | Behavior `&dscr` (node `dscr`, ≤ 8 characters, `#binding-cells = <1>`, `DSCR_TOG`/`DSCR_DN`/`DSCR_UP`), locality central; compiled whenever the module is present, no-op without `term_screen`. **Propose how it reaches the YADS brightness/toggle code** (direct call vs. an internal event) | Builds in all five images (left central, left peripheral, right, nice!nano dongle, XIAO dongle); left images still fit their partitions (SPEC zmk-config §5.2) Done Nov 30 (fork #8, `836bb32`), direct call (owner). Builds in all five images, each 80–128 B larger, RAM unchanged; left central 386,916 B of 409,600, left peripheral 336,084 B of 360,448. Simulator: toggle off (0 %) and on (80 %), down to 70 %, up to 80 %; the picture unchanged, as it should be (no backlight in the simulator) |
-| 5.2 | Brightness feedback `brightness NN%` (or `bri NN%` when the line is too long) for 1.5 s (§7.1, §8.3) | Both forms tested by setting a long user |
+| 5.2 | Brightness feedback `brightness NN%` (or `bri NN%` when the line is too long) for 1.5 s (§7.1, §8.3) | Both forms tested by setting a long user Done Nov 30 (fork #9, `1a47a23`), simulator: `corne ~ ❯ brightness 70%` for 1.5 s after a step, then `status` again; with user `appleboblin` (37 characters) `bri 70%`. Uppercase in caps word. No new screen objects (the command text changes on ZMK's display work queue); LVGL heap peak unchanged; the simulator now also takes a checksum 1 s into each step. XIAO 417,096 B (+548), RAM unchanged (89.1 %); other images unchanged |
 | 5.3 | zmk-config: SYS RM0/RM1/RM2 bindings; keymap-drawer labels. **Ask the owner for the labels** | keymap-drawer renders Done Nov 30: `&dscr DSCR_TOG` / `DSCR_DN` / `DSCR_UP` on SYS RM0–RM2; keymap-drawer labels `Scr`, `Bri−`, `Bri+` (owner) |
 
 **CHECKPOINT 5.** Owner tests: RM0 toggles the screen (and a key press doesn't wake it after a manual off), RM1/RM2 step brightness with `brightness NN%` feedback, nothing reaches the host (check with `wev` or `evtest`), and in standalone mode the keys do nothing.
