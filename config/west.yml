@@ -43,6 +43,6 @@ manifest:
       # (YADS) upgrade-4.1. In every build as a module; only the XIAO target uses
       # its shield. Local fork checkout: TERM_SCREEN_DIR (README).
       remote: appleboblin
-      revision: c5d762b7351b3a45d290d8fc75675d0319d4f294 # PLAN 5.4 manual off, 5.5 idle timing (#14, #15)
+      revision: 7f5047c13cf31cb204327069bab4ffdb31439aff # libc-safe length limits (#16)
   self:
     path: config
