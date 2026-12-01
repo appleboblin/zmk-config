@@ -78,7 +78,7 @@ Moved to zmk-dual-mode `docs/SPEC.md` §4. The Corne's stub is 476 B.
 
 ### 5.4 Mode record
 
-Moved to zmk-dual-mode `docs/SPEC.md` §5. zmk-config packs with `--name corne_left_dual`, so the files are `corne_left_dual.uf2` (update) and `corne_left_dual_init.uf2` (first install / reset). Never flash `settings_reset` to the left half: it overwrites the stub and clears only one settings partition; use `corne_left_dual_init.uf2`.
+Moved to zmk-dual-mode `docs/SPEC.md` §5. Module PLAN 6.12 (in review Dec 1, module #14) turns the 4 KiB mode page into a log of 512 eight-byte records, so the page is erased once per 512 switches instead of on every switch (about 5 million switches instead of 10,000); the left half takes it with the normal update file, no init flash. Its `scripts/dump_mode.py` reads the page back from the bootloader's `CURRENT.UF2` to check this on hardware (module README, "Checking the saved mode"). zmk-config packs with `--name corne_left_dual`, so the files are `corne_left_dual.uf2` (update) and `corne_left_dual_init.uf2` (first install / reset). Never flash `settings_reset` to the left half: it overwrites the stub and clears only one settings partition; use `corne_left_dual_init.uf2`.
 
 ### 5.5 `dual-mode` module (C4)
 
@@ -94,6 +94,7 @@ Since PLAN 6.4 the shield is zmk-dual-mode's generic `dual_mode_dongle` (§11.2)
 
 ### 5.7 Right half (C6)
 
+- Transmit power: both halves use the 0 dBm default since Dec 1 (zmk-config #39, in review; was +8 dBm since `36c2489`), to spare the batteries. Both dongles keep +8 dBm in `dual_mode_dongle.conf`; they run on USB. If keys drop at the usual distance, put `CONFIG_BT_CTLR_TX_PWR_PLUS_8=y` back in `corne.conf`.
 - Stock `corne_right`, plus `zmk-multi-dongle`: `CONFIG_ZMK_SPLIT_BLE_ANY_CENTRAL=y`, `CONFIG_BT_MAX_PAIRED=2`.
 - Advertises undirected; first bonded central to connect wins. Race: if the dongle is powered and in range when the left half switches to standalone, the right half could stay on the dongle.
 - Mitigation (Nov 28): `&dual_mode` in dongle mode passes through the dongle, which forwards it, waits 0.5 s, then disables its BLE central transport (disconnects both halves, stops scanning) for `CONFIG_ZMK_DUAL_MODE_HANDOFF_PAUSE_S` (default 15 s) through ZMK's `zmk_split_transport_central` API. The rebooted left central picks up the advertising right half; when the dongle resumes, neither half advertises for it. Not covered: the power-on override (it bypasses the dongle; meant for when the dongle is away).
