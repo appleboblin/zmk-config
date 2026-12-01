@@ -356,3 +356,58 @@ zmk-config/
 ## 10. Deferred: trackball as peripheral (D1b)
 
 Not in scope. Notes for later: the trackball runs `efogdev/zmk` @ `e324927d` (ZMK v0.3.0 + 4 patches for ESB/ble-shell/kscan) on an nRF52833 board in HWMv1 format with ~20 efogdev modules. Porting means an HWMv2 board conversion plus porting ~10 modules to Zephyr 4.1. In the peripheral role it would lose MUI, Studio and ESB. Nothing in this design blocks adding it later as another peripheral.
+
+## 11. Standalone module `zmk-dual-mode` (owner decisions Nov 30)
+
+Goal: dual-mode as a ZMK module anyone can add to their own config, for any split keyboard. The dongle can be any ZMK board with BLE. The half that switches between standalone and dongle mode needs an nRF52840 with the Adafruit UF2 bootloader (M3). zmk-config becomes one user of the module.
+
+| ID | Decision |
+| --- | --- |
+| M1 | New repo `appleboblin/zmk-dual-mode` holds all of dual-mode: the `dual-mode` code (C4), the dongle shield (C1), the flash-layout shields (C2), the boot stub (C3) and the packer (C5). zmk-config keeps the keymap, the `.conf` files, `build.yaml` and the `west.yml` pins. |
+| M2 | Move first, unchanged (stage 1), then make it generic (stage 2). Stage 1 must not change any image, so any later difference comes from stage 2. |
+| M3 | Switching half, first version: nRF52840 boards with the Adafruit nRF52 UF2 bootloader. Layouts ship for `nice_nano` and `xiao_ble`, with docs for adding a board. MCUboot and other chips later. Dongle mode alone (halves + dongle, no switching) works on any ZMK board with BLE. |
+| M4 | Names in code stay `dual_mode` (`&dual_mode`, `CONFIG_ZMK_DUAL_MODE*`, `<dual_mode/…>` headers), so keymaps and nice-view-custom need no change. |
+
+### 11.1 Stage 1: move
+
+Target layout:
+
+```
+zmk-dual-mode/
+├── zephyr/module.yml        # name: zmk-dual-mode; cmake, kconfig, board_root, dts_root
+├── CMakeLists.txt, Kconfig  # from config/dual-mode/ (+ the config/ module entry points)
+├── src/, include/dual_mode/, tests/
+├── dts/bindings/, dts/behaviors/dual_mode.dtsi
+├── boards/shields/corne_dongle/, boards/shields/corne_left_dual/   # unchanged in stage 1
+├── stub/
+└── scripts/pack_left.py, scripts/build_stub.sh
+```
+
+zmk-config after stage 1:
+- `west.yml` pins `zmk-dual-mode` (remote `appleboblin`) to a commit.
+- `config/zephyr/module.yml`, `config/CMakeLists.txt` and `config/Kconfig` go: nothing is left in the `config/` module (§5.9 becomes history).
+- Justfile: the stub, packer and host-test recipes run from the module checkout. `DUAL_MODE_DIR=<path>` swaps in a local checkout, like `TERM_SCREEN_DIR`.
+- CI `pack-left` job: checks out `zmk-dual-mode` at the commit pinned in `west.yml` and runs its stub build and packer.
+- Files are copied into the new repo, not moved with their git history: carrying history over needs a history rewrite (`git filter-repo`), which the repo rules forbid. The first commit names the zmk-config commit it was copied from.
+
+### 11.2 Stage 2: generic
+
+Each item below leaves something open. The agent proposes options with a recommendation before writing it (PLAN rule 2).
+
+| Piece | Now | Generic |
+| --- | --- | --- |
+| Dongle shield (C1) | `corne_dongle`, Corne layouts copied in | One shield for any keyboard (name open; e.g. `split_dongle`): mock kscan, split central, `ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS` default 2. The user's config supplies the physical layout and matrix transform in `config/<shield>.overlay`, which ZMK already loads |
+| Flash layout (C2) | `corne_left_dual_{central,peripheral}`, nice!nano addresses | Two generic shields (names open) plus one layout file per board (`nice_nano`, `xiao_ble`), picked by board. A board without a layout file fails the build with a message |
+| Stub and packer (C3, C5) | nice!nano addresses as constants | Read from the same per-board layout, so the stub, packer and devicetree can't disagree (open: generate from devicetree, or one per-board table all three read) |
+| Power-on override check | `BUILD_ASSERT` on the Corne's left positions | The switching half's positions come from the `zmk,dual-mode` node (property name open). Either half can be the switching one |
+| Packer output names | `corne_left_dual{,_init}.uf2` | From the user's build target |
+
+Consequences for zmk-config:
+- A generic dongle shield name no longer starts with `corne_`, so `corne.conf` stops loading into the dongle (§5.6, §5.11 conf layering). The dongle conf must repeat what it needs from `corne.conf` (HKRO, USB wake, TX power). `CONFIG_ZMK_DISPLAY=y` no longer reaches the dongle, so `corne_dongle_nice_nano.conf` and term SPEC I3 go away.
+- `build.yaml` targets and the term-screen build (term SPEC §2) switch to the new shield names.
+
+### 11.3 Stage 3: for other people
+
+- README in the module: what it does, supported boards, how to add it to a config, how to add a board layout, flashing and recovery.
+- CI in the module repo: host tests, the stub, and a build of an example config.
+- The general design moves from this file into the module's `docs/`. This file keeps the Corne-specific parts (hardware, sizes, pairing notes).

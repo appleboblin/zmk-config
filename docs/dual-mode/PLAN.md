@@ -11,6 +11,7 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 | 3 | Dual-role left half | done; all Checkpoint 3 tests pass on hardware |
 | 4 | Second dongle (XIAO screen dongle) + two-dongle pairing | 4.2 and 4.5 done Nov 30, Checkpoint 4a pending; screen work in `docs/term-screen/` |
 | 5 | Polish | done and verified on hardware: mode on the nice!view, right-half race, keymap-drawer label, right-half dongle/left indicator |
+| 6 | Standalone module `zmk-dual-mode` (SPEC §11) | planned Nov 30; comes before term PLAN Phase 4 |
 
 Also done after Checkpoint 3: stub CRC check, CI packing (unverified until the first push), README rewrite.
 
@@ -125,6 +126,41 @@ Known upstream issue: ZMK #3156 (a half may stop registering keys after connecti
 - Mitigate the right-half central race (§5.7). Done (Nov 28): the dongle lets go of both halves for 15 s after forwarding `&dual_mode`. Verified on hardware Nov 28: the right half follows the left into standalone.
 - Right half shows dongle vs. left half (§5.10, branch `dual-mode/right-dongle-indicator` + nice-view-custom `peripheral-dongle-detect`). Verified on hardware Nov 28: dongle icon + layer on the dongle, Bluetooth icon on the left half.
 - `keymap-drawer` label for `&dual_mode`. Done (Nov 28): "Dongle ⇄ BT".
+
+## Phase 6 — standalone module `zmk-dual-mode` (SPEC §11)
+
+Goal: dual-mode as a module that works with any split keyboard; zmk-config becomes one user of it. Owner decisions Nov 30 (SPEC M1–M4): all of dual-mode moves, the repo is `appleboblin/zmk-dual-mode`, the switching half supports nRF52840 + UF2 bootloader first, and the code moves unchanged before it's made generic. Comes before term PLAN Phase 4.
+
+Rule 7 is per task here, not per phase: one PR per task, in whichever repo the task touches.
+
+**Stage 1 — move (no change to any image)**
+
+| # | Task | Acceptance |
+| --- | --- | --- |
+| 6.1 | Owner creates the empty repo `appleboblin/zmk-dual-mode` on GitHub | Repo exists with a `main` branch |
+| 6.2 | Module repo: copy the files in SPEC §11.1 from zmk-config, add `zephyr/module.yml` (`name: zmk-dual-mode`). Paths inside files that point at zmk-config (comments, `SPEC §` references) say "zmk-config `docs/dual-mode/SPEC.md`" | Host tests (`test-dual-mode`, CRC test) pass from the new location |
+| 6.3 | zmk-config: pin `zmk-dual-mode` in `west.yml`, delete the moved files and the `config/` module entry points, point the Justfile and the CI `pack-left` job at the module, add `DUAL_MODE_DIR` | Every target in `build.yaml` builds; `just pack-left` works. Flash sizes match the Nov 30 numbers (PLAN 4.5, term Checkpoint 0/3), and the packed `corne_left_dual.uf2`, the right half and both dongles are byte for byte the same as before the move. Any difference is explained (e.g. a source path compiled into a log string) |
+
+**CHECKPOINT 6a.** Report sizes and the byte comparison. If every image matches, nothing needs flashing. CI runs on the PR, but packing is only checked once it's merged.
+
+**Stage 2 — generic.** Each task: propose first (rule 2), then one PR in the module and, where needed, one in zmk-config.
+
+| # | Task | Acceptance |
+| --- | --- | --- |
+| 6.4 | Generic dongle shield (SPEC §11.2). zmk-config moves the Corne layout into its own overlay and copies the settings it needs from `corne.conf` into the dongle conf; `corne_dongle_nice_nano.conf` goes | Both dongles build; their `.config` keeps HKRO, USB wake, TX power, battery fetching, sleep off; the XIAO keeps its display, the nice!nano has none |
+| 6.5 | Per-board flash layouts and generic switching-half shields; `nice_nano` and `xiao_ble` layouts | Left images build at the same addresses as SPEC §5.2. A board without a layout fails with a clear message |
+| 6.6 | Stub and packer take their addresses from the board layout | Packed UF2s for the nice!nano left half match stage 1 byte for byte |
+| 6.7 | Switching-half positions in the `zmk,dual-mode` node; either half can switch | A position outside the list fails the build |
+
+**CHECKPOINT 6b.** Owner flashes every image and repeats the Checkpoint 3 and 4a tests.
+
+**Stage 3 — for other people**
+
+| # | Task | Acceptance |
+| --- | --- | --- |
+| 6.8 | Module README (SPEC §11.3) | — |
+| 6.9 | Module CI: host tests, stub, example config build | Green on `main` |
+| 6.10 | Move the general design into the module's `docs/`; this SPEC keeps the Corne-specific parts | Links work both ways |
 
 ## Reference commands (inside `nix develop`)
 
