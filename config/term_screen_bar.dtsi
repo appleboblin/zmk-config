@@ -8,6 +8,9 @@
 
 #define GRAPHITE 0
 #define QWERT 1
+/* zmk-helpers' key-labels/42.h defines NUMROW as the (empty) number-row key
+   group; here it is the layer. Nothing in this config uses the key group. */
+#undef NUMROW
 #define NUMROW 2
 #define NAV 3
 #define FN 4
