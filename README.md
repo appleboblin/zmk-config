@@ -92,10 +92,8 @@ Your zmk-config folder should look something like this after following the steps
 
 ```
 zmk-config
-├── config            keymap, conf files, and the dual-mode code (a Zephyr module)
+├── config            keymap and conf files
 ├── docs/dual-mode    design notes for the dual-mode feature
-├── scripts           pack_left.py (builds the left-half UF2s), build_stub.sh
-├── stub              the left half's tiny boot stub
 ├── firmware          built UF2 files (after building)
 ├── keymap-drawer     generated diagram
 ├── modules           Zephyr HALs                       ┐
@@ -103,6 +101,7 @@ zmk-config
 ├── zephyr                                              │ downloaded by
 ├── zmk                                                 │ `just init`
 ├── zmk-auto-layer                                      │
+├── zmk-dual-mode     dual-mode code, stub, packer      │
 ├── zmk-helpers                                         │
 └── zmk-multi-dongle                                    ┘
 ```
@@ -114,6 +113,11 @@ To build the firmware, type `just build` from anywhere in the folder. It default
 Use `just build <target>` to build the firmware that matches the target. `just list` shows all valid build targets. For example, `just build corne_right` builds only the right half, and `just build corne_left_dual` builds and packs the left half. Generated firmware will be in the `firmware` folder.
 
 `just test-dual-mode` runs the small host tests for the dual-mode code.
+
+The dual-mode code, the left-half boot stub and the packer live in the
+`zmk-dual-mode` module. `DUAL_MODE_DIR=~/github/zmk-dual-mode` builds, packs
+and tests from a local checkout instead of the pinned copy, the same way as
+`TERM_SCREEN_DIR` below.
 
 `just build xiao_ble` builds the XIAO screen dongle (`docs/term-screen/`). To build
 it from your local `zmk-term-screen` checkout instead of the pinned copy in
@@ -144,7 +148,7 @@ files are named a little differently there, e.g.
 #### Updating the build environment
 
 `just update` pulls ZMK and modules from `config/west.yml`. ZMK,
-zmk-multi-dongle and zmk-term-screen are pinned to a commit; the other modules follow `main`.
+zmk-dual-mode, zmk-multi-dongle and zmk-term-screen are pinned to a commit; the other modules follow `main`.
 Commit any local changes to ZMK or modules first; this overwrites them.
 
 `just upgrade-sdk` updates all Nix inputs (`flake.lock`). Use with care: it can break

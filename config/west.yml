@@ -36,5 +36,11 @@ manifest:
       # its shield. Local fork checkout: TERM_SCREEN_DIR (README).
       remote: appleboblin
       revision: 4377e5aaf7a84a3c08d7aad58a7559ae4ceea6aa # main after its history was reworded through PRs
+    - name: zmk-dual-mode
+      # Dongle / standalone switching: the &dual_mode code, the dongle and
+      # left-half flash layout shields, the boot stub and the packer (SPEC §11).
+      # Local checkout: DUAL_MODE_DIR (README).
+      remote: appleboblin
+      revision: 9de0314a4ea3e4174310f6ac9421ed1db9011882 # PLAN 6.2
   self:
     path: config

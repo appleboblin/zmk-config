@@ -15,6 +15,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The stub and packer live in zmk-dual-mode: use the commit west.yml pins.
+      - name: Read the zmk-dual-mode pin
+        id: dual-mode
+        shell: bash
+        run: |
+          rev=$(python3 -c 'import yaml; p = yaml.safe_load(open("config/west.yml"))["manifest"]["projects"]; print(next(x["revision"] for x in p if x["name"] == "zmk-dual-mode"))')
+          echo "rev=$rev" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          repository: appleboblin/zmk-dual-mode
+          ref: ${{ steps.dual-mode.outputs.rev }}
+          path: zmk-dual-mode
+
       - uses: actions/download-artifact@v4
         with:
           name: firmware
@@ -34,8 +48,8 @@ jobs:
           python3 -c "import intelhex; print('intelhex ok')"
           sdk="${ZEPHYR_SDK_INSTALL_DIR:-$(ls -d /opt/zephyr-sdk-* | head -1)}"
           echo "Zephyr SDK: $sdk"
-          scripts/build_stub.sh "$sdk/arm-zephyr-eabi/bin/arm-zephyr-eabi" "$PWD" build/stub
-          python3 scripts/pack_left.py \
+          zmk-dual-mode/scripts/build_stub.sh "$sdk/arm-zephyr-eabi/bin/arm-zephyr-eabi" "$PWD/zmk-dual-mode" build/stub
+          python3 zmk-dual-mode/scripts/pack_left.py \
             --stub build/stub/stub.hex \
             --central firmware/corne_left_dual_central.uf2 \
             --peripheral firmware/corne_left_dual_peripheral.uf2 \
