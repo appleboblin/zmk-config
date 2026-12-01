@@ -14,7 +14,7 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 | 5 | `&dscr` screen controls | 5.1–5.3 done Nov 30 (simulator); Checkpoint 5 waits for the XIAO | yes |
 | 6 | zmk-config integration and docs | 6.2 done Nov 30 | no |
 | 7 | Low priority and stretch | not started | yes |
-| 8 | Any keyboard: bar and latch from the keymap, single controller | 8.1 done Nov 30 (simulator); 8.2, 8.3 need proposals | yes |
+| 8 | Any keyboard: bar and latch from the keymap, single controller | 8.1 done Nov 30, 8.2 Dec 1 (simulator); 8.3 needs a proposal | yes |
 
 Phases 0 and 2.1–2.3 can run before the parts arrive.
 
@@ -178,7 +178,7 @@ term_screen_config: term_screen_config {
 | # | Task | Notes |
 | --- | --- | --- |
 | 8.1 | Bottom bar from the node: slots in order, `only-while-active`, `latch` (§7.5) | Done Nov 30 (fork #5, `6f9060d`), before 4.2 (owner). The Corne's bar moved into `corne.keymap`; the simulator screen is pixel-identical at every scripted step (new per-step screen checksums in `sim_stubs.c`). Too-long labels and layers past the keymap fail the build with a message. Without a node: one slot per layer, first three letters (gives `num` twice on the Corne, hence 8.2). XIAO 415,240 B (−76), RAM unchanged; every other image unchanged |
-| 8.2 | Bar without a node: one slot per layer, labelled from its name; layers past what fits show only while active | **Propose the label rule** (e.g. first 3 letters, lowercased) |
+| 8.2 | Bar without a node: one slot per layer, labelled from its name; layers past what fits show only while active | Done Dec 1 (fork #10, `fffaccb`). Owner chose: shortest start of the name that no other layer shares, 3–6 letters, lowercased (`gra qwe numr nav fun nump sys` for the Corne's names); names alike for 6 letters get the layer number; layers shown in keymap order while they fit the 30-character bar, the rest only while active. Checked in the simulator with the Corne's names and a 13-layer keymap. Keymaps with a bar node: firmware byte for byte the same |
 | 8.3 | Single controller (one peripheral): one battery panel; `❯` green when every expected peripheral is connected | Changes the layout (§6): **propose a render first** |
 
 ## Reference commands (zmk-config, inside `nix develop`)
