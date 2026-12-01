@@ -30,12 +30,12 @@
           pkgs = nixpkgs.legacyPackages.${system};
           zephyr = zephyr-nix.packages.${system};
 
-          # Art converter from the nice-view-custom module (fetched by `just update`).
+          # Art converter from the nice-view-art module (fetched by `just update`).
           # Usage: png2lvgl art.png -o config/art.c --preview preview.png
           png2lvgl = pkgs.writeShellScriptBin "png2lvgl" ''
             root=$(git rev-parse --show-toplevel)
             exec ${pkgs.python3.withPackages (ps: [ ps.pillow ])}/bin/python3 \
-              "$root/nice-view-custom/tools/png2lvgl.py" "$@"
+              "$root/nice-view-art/tools/png2lvgl.py" "$@"
           '';
         in
         {

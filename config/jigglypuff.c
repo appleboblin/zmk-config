@@ -6,12 +6,12 @@
 #define LV_ATTRIBUTE_MEM_ALIGN
 #endif
 
-#ifndef LV_ATTRIBUTE_IMG_NICE_VIEW_CUSTOM_ART
-#define LV_ATTRIBUTE_IMG_NICE_VIEW_CUSTOM_ART
+#ifndef LV_ATTRIBUTE_IMG_NICE_VIEW_ART_IMAGE
+#define LV_ATTRIBUTE_IMG_NICE_VIEW_ART_IMAGE
 #endif
 
-const LV_ATTRIBUTE_MEM_ALIGN LV_ATTRIBUTE_LARGE_CONST LV_ATTRIBUTE_IMG_NICE_VIEW_CUSTOM_ART uint8_t nice_view_custom_art_map[] = {
-#if CONFIG_NICE_VIEW_CUSTOM_INVERTED
+const LV_ATTRIBUTE_MEM_ALIGN LV_ATTRIBUTE_LARGE_CONST LV_ATTRIBUTE_IMG_NICE_VIEW_ART_IMAGE uint8_t nice_view_art_image_map[] = {
+#if CONFIG_NICE_VIEW_ART_INVERTED
     0x00, 0x00, 0x00, 0xff, /* index 0: background (black) */
     0xff, 0xff, 0xff, 0xff, /* index 1: foreground (white) */
 #else
@@ -60,12 +60,12 @@ const LV_ATTRIBUTE_MEM_ALIGN LV_ATTRIBUTE_LARGE_CONST LV_ATTRIBUTE_IMG_NICE_VIEW
     0x00, 0x00, 0x00, 0x00,
 };
 
-const lv_image_dsc_t nice_view_custom_art = {
+const lv_image_dsc_t nice_view_art_image = {
     .header.magic = LV_IMAGE_HEADER_MAGIC,
     .header.cf = LV_COLOR_FORMAT_I1,
     .header.w = 72,
     .header.h = 68,
     .header.stride = 9,
-    .data_size = sizeof(nice_view_custom_art_map),
-    .data = nice_view_custom_art_map,
+    .data_size = sizeof(nice_view_art_image_map),
+    .data = nice_view_art_image_map,
 };
