@@ -288,7 +288,7 @@ In a `.conf` file (`config/corne.conf` reaches every board):
 | `CONFIG_ZMK_DUAL_MODE_OVERRIDE_WINDOW_MS` | 2000 | how long after power-on the override key counts |
 | `CONFIG_ZMK_DUAL_MODE_HANDOFF_PAUSE_S` | 15 | how long the dongle lets go of the halves after `&dual_mode` (0 = off) |
 
-The dongle-mode screen is set in `config/corne_left_dual_peripheral.conf`
+The dongle-mode screen is set in `config/dual_mode_peripheral.conf`
 (`CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE`, and the text shown before the
 first layer arrives, `CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_LABEL`).
 

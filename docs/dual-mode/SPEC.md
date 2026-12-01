@@ -61,7 +61,7 @@ Only the left half changes role. The right half is always a peripheral.
 | # | Component | Location | Runs on | Type |
 | --- | --- | --- | --- | --- |
 | C1 | Dongle shield `dual_mode_dongle` (was `corne_dongle` until PLAN 6.4) | zmk-dual-mode `boards/shields/dual_mode_dongle/`; the Corne layouts in `config/dual_mode_dongle.overlay` | dongle (nice!nano; XIAO screen dongle, §5.11) | DTS/Kconfig |
-| C2 | Left-half flash layout overlays (central, peripheral) | `config/boards/shields/corne_left_dual/`: shields `corne_left_dual_central`, `corne_left_dual_peripheral` | left | DTS |
+| C2 | Flash layout of the switching part (standalone, dongle-mode images) | zmk-dual-mode `boards/shields/dual_mode/`: shields `dual_mode_standalone`, `dual_mode_peripheral`, one layout per board in `boards/` (PLAN 6.5; was `corne_left_dual_{central,peripheral}`) | left | DTS |
 | C3 | Boot stub | `stub/` | left | bare-metal C, own build |
 | C4 | `dual-mode` code: mode store, `&dual_mode` behavior, power-on override | `config/dual-mode/` (built through the `config/` Zephyr module, §5.9) | left (both images), dongle, right | C + DTS bindings |
 | C5 | Image packer (stub + central + peripheral → one UF2) | `scripts/pack_left.py` + Justfile recipe | host | Python |
@@ -198,7 +198,7 @@ Constraint: in dongle mode the keymap runs on the dongle. ZMK's layer event and 
   - top band, connected: draws a new 10×16 1-bit `dongle_icon` (same format as `bt_rune.c`) instead of the BT rune. Must differ from `LV_SYMBOL_USB`, which the standalone screen uses for USB output. Disconnected: unchanged (`LV_SYMBOL_CLOSE`).
   - bottom band: subscribes to `dual_mode_layer_changed` and draws the layer name, resolved on the peripheral from the keymap devicetree (`display-name`, else `Layer N`, matching the central screen). Before the first message: blank.
 - The option includes `<dual_mode/events.h>` from this repo's module; nice-view-custom builds unchanged when it is off.
-- Replaces `CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_LABEL="DONGLE"` in `corne_left_dual_peripheral.conf`.
+- Replaces `CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_LABEL="DONGLE"` in `corne_left_dual_peripheral.conf` (now `dual_mode_peripheral.conf`).
 
 Proposed dongle icon (10×16, `X` = foreground):
 
@@ -310,8 +310,8 @@ Consequences for Option A (approved Nov 28; left bootloader updated to 0.11.0 th
 | --- | --- | --- | --- | --- |
 | `dual_mode_dongle-nice_nano` | `nice_nano//zmk` | `dual_mode_dongle` | — | spare nice!nano |
 | `dual_mode_dongle+term_screen-xiao_ble` | `xiao_ble//zmk` | `dual_mode_dongle term_screen` | — | XIAO dongle |
-| `corne_left_dual_central` | `nice_nano//zmk` | `corne_left corne_left_dual_central nice_view_adapter nice_view_custom` | — | input to packer only |
-| `corne_left_dual_peripheral` | `nice_nano//zmk` | `corne_left corne_left_dual_peripheral nice_view_adapter nice_view_custom` | `-DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n` | input to packer only |
+| `corne_left_dual_central` | `nice_nano//zmk` | `corne_left dual_mode_standalone nice_view_adapter nice_view_custom` | — | input to packer only |
+| `corne_left_dual_peripheral` | `nice_nano//zmk` | `corne_left dual_mode_peripheral nice_view_adapter nice_view_custom` | — (the shield's `.conf` makes it a peripheral) | input to packer only |
 | `corne_left_dual.uf2` | — | — | packer: stub + both images (update) | left half |
 | `corne_left_dual_init.uf2` | — | — | packer: same + `0xFF` over mode and settings | left half, first install / reset |
 | `corne_right` | `nice_nano//zmk` | `corne_right nice_view_adapter nice_view_custom` | multi-dongle | right half |
@@ -402,7 +402,7 @@ Each item below leaves something open. The agent proposes options with a recomme
 | Piece | Now | Generic |
 | --- | --- | --- |
 | Dongle shield (C1) | `corne_dongle`, Corne layouts copied in | Done in PLAN 6.4: `dual_mode_dongle` (M6), mock kscan, split central. The user's config supplies the physical layout and matrix transform in `config/dual_mode_dongle.overlay`, which ZMK applies after the shield |
-| Flash layout (C2) | `corne_left_dual_{central,peripheral}`, nice!nano addresses | Two generic `dual_mode_*` shields (names open) plus one layout file per board (`nice_nano`, `xiao_ble`), picked by board. A board without a layout file fails the build with a message. The standalone image may have no split at all (M5): the first-install wipe must build for "the standalone image", not only a split central |
+| Flash layout (C2) | `corne_left_dual_{central,peripheral}`, nice!nano addresses | Done in PLAN 6.5: shields `dual_mode_standalone` and `dual_mode_peripheral` in one folder `boards/shields/dual_mode/`, with one layout per board in `boards/<board>_<soc>_<variant>.overlay` (`nice_nano_nrf52840_zmk`, `xiao_ble_nrf52840_zmk`), which Zephyr picks by board. A board without one fails with `undefined node label 'central_partition'`, next to a comment saying what to add. Hidden options `ZMK_DUAL_MODE_STANDALONE_IMAGE` / `_PERIPHERAL_IMAGE` say which image is built, so the first-install wipe and the override work when the standalone image has no split (M5). `dual_mode_peripheral.conf` in the shield sets the peripheral role, because a Kconfig default loses to the keyboard shield's. Because the folder is named `dual_mode`, ZMK also loads a user's `config/dual_mode.conf` into both images (owner, Nov 30) |
 | Stub and packer (C3, C5) | nice!nano addresses as constants | Read from the same per-board layout, so the stub, packer and devicetree can't disagree (open: generate from devicetree, or one per-board table all three read) |
 | Power-on override check | `BUILD_ASSERT` on the Corne's left positions | The switching part's positions come from the `zmk,dual-mode` node (property name open). Either half can be the switching one; on a non-split keyboard every position is on it |
 | Packer output names | `corne_left_dual{,_init}.uf2` | From the user's build target |
