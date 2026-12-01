@@ -134,7 +134,11 @@ commit pinned in `west.yml`; move the pin when the fork's changes are pushed.
 `just sim` opens the XIAO dongle's screen in a window on your desktop (a
 simulator, no hardware needed). It also takes `TERM_SCREEN_DIR`, and extra
 arguments go to the simulator, e.g. `just sim --stop_at=30` to quit after 30
-seconds. The data on it is fake. Details: `zmk-term-screen/sim/README.md`.
+seconds. The data on it is fake. It draws the bar from
+`config/term_screen_bar.dtsi`, so label changes there show up. Options, as
+environment variables: `SIM_PERIPHERALS=1 just sim` shows the screen for a
+keyboard that isn't split (one battery), and `SIM_DUMP_STEP=N` logs the screen
+after step N for a screenshot. Details: `zmk-term-screen/sim/README.md`.
 
 To clear the build cache, type `just clean`. To clear the generated environment, type `just clean-all`.
 

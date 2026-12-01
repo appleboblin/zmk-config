@@ -42,6 +42,6 @@ manifest:
       # (YADS) upgrade-4.1. In every build as a module; only the XIAO target uses
       # its shield. Local fork checkout: TERM_SCREEN_DIR (README).
       remote: appleboblin
-      revision: 5aec99e2bc501884b0f089b7fc9bba90c25ccf45 # sim draws term_screen_bar.dtsi (#12)
+      revision: 6ccdf31eda8330f99c21dbecd6d98704cf271832 # PLAN 8.3 one battery (#13)
   self:
     path: config

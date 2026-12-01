@@ -2,7 +2,7 @@
 
 Read `SPEC.md` first. Section numbers (§) refer to it.
 
-## Status (Nov 30, 2026)
+## Status (Dec 1, 2026)
 
 | Phase | What | Status | Needs hardware |
 | --- | --- | --- | --- |
@@ -14,9 +14,15 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 | 5 | `&dscr` screen controls | 5.1–5.3 done Nov 30 (simulator); Checkpoint 5 waits for the XIAO | yes |
 | 6 | zmk-config integration and docs | 6.2 done Nov 30, 6.3 Dec 1 | no |
 | 7 | Low priority and stretch | not started | yes |
-| 8 | Any keyboard: bar and latch from the keymap, single controller | 8.1 done Nov 30, 8.2 Dec 1 (simulator); 8.3 needs a proposal | yes |
+| 8 | Any keyboard: bar and latch from the keymap, single controller | 8.1 done Nov 30; 8.2, 8.2a, 8.3 Dec 1 (simulator) | yes |
 
 Phases 0 and 2.1–2.3 can run before the parts arrive.
+
+**Next session (written Dec 1):** everything that can be done without hardware is done. What's left:
+- The XIAO and the screen arrive about Dec 17. Then Checkpoint 1 (stock YADS on the XIAO, with the power wiring: VCC to 3V3, not yet confirmed), 2.5, and Checkpoints 2–5 (photos, side learning, latched NUMPAD, caps word, `&dscr`), in PLAN order. Every widget has only run in the simulator.
+- XIAO RAM is at 89.2 % (233,784 B, Dec 1), close to the ~90 % line; LVGL's heap is 24 KiB and peaks at about 14.3 KB in the simulator. Watch it on hardware.
+- Phase 7 (low priority) needs owner approval per item.
+- Simulator tools: `SIM_PERIPHERALS=1 just sim` draws the one-battery screen; `SIM_DUMP_STEP=N` plus the fork's `sim/frame_to_png.py` makes a screenshot; per-step screen checksums in the log prove a change didn't move pixels (fork `sim/README.md`).
 
 ## Rules for agents
 
@@ -157,7 +163,7 @@ One task per widget; each ends with a build and a short note of what it subscrib
 - Num lock indicator behind `TERM_SCREEN_NUMLOCK_INDICATOR` (default n); `CAPS NUM` when both.
 - Stretch: boot line (the prompt types `status` before the panels appear).
 
-## Phase 8 — any keyboard (owner approved the node design Nov 30; 8.2 and 8.3 still need proposals)
+## Phase 8 — any keyboard (owner approved the node design Nov 30; done Dec 1)
 
 Goal: term-screen works on any keyboard without code changes. Owner, Nov 30: settings go in a `zmk,term-screen` node in the user's keymap, using the keymap's layer macros. Sketch the owner liked:
 
@@ -180,7 +186,7 @@ term_screen_config: term_screen_config {
 | 8.1 | Bottom bar from the node: slots in order, `only-while-active`, `latch` (§7.5) | Done Nov 30 (fork #5, `6f9060d`), before 4.2 (owner). The Corne's bar moved into `corne.keymap`; the simulator screen is pixel-identical at every scripted step (new per-step screen checksums in `sim_stubs.c`). Too-long labels and layers past the keymap fail the build with a message. Without a node: one slot per layer, first three letters (gives `num` twice on the Corne, hence 8.2). XIAO 415,240 B (−76), RAM unchanged; every other image unchanged |
 | 8.2 | Bar without a node: one slot per layer, labelled from its name; layers past what fits show only while active | Done Dec 1 (fork #10, `fffaccb`). Owner chose: shortest start of the name that no other layer shares, 3–6 letters, lowercased (`gra qwe numr nav fun nump sys` for the Corne's names); names alike for 6 letters get the layer number; layers shown in keymap order while they fit the 30-character bar, the rest only while active. Checked in the simulator with the Corne's names and a 13-layer keymap. Keymaps with a bar node: firmware byte for byte the same |
 | 8.2a | The simulator draws the real bar | Done Dec 1 (fork #12, `5aec99e`; owner chose a shared file). The layer numbers and the bar node moved out of `corne.keymap` into `config/term_screen_bar.dtsi`, which it includes; `just sim` adds `config/` to the devicetree include path and the simulator keymap includes the file when it finds it, else its own copy of the Corne's bar. Screens identical at every step with either; a changed label in the file changes them. Layer names stay copied in the simulator keymap. Firmware byte for byte the same |
-| 8.3 | Single controller (one peripheral): one battery panel; `❯` green when every expected peripheral is connected | Changes the layout (§6): **propose a render first** |
+| 8.3 | Single controller (one peripheral): one battery panel; `❯` green when every expected peripheral is connected | Done Dec 1 (fork #13, `6ccdf31`). Owner chose the render: one full-width `battery` panel, 20-cell bar and `NN%` on one centred line (SPEC §6 W3', §7.3), when `CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS=1`; `❯` and `OFFLINE` already followed the number of peripherals. Checked in the simulator (`SIM_PERIPHERALS=1`: 82 %, 12 %, disconnected) with frame dumps; split screens pixel-identical at every step. XIAO (2 peripherals) 417,112 B (+16), RAM 233,784 B (+128, 89.2 %); a 1-peripheral XIAO build is 416,552 B, RAM 89.1 %. Simulator gained `sim/Kconfig` (`SIM_PERIPHERALS`, `SIM_DUMP_STEP`) and `sim/frame_to_png.py`; zmk-config `just sim` passes them |
 
 ## Reference commands (zmk-config, inside `nix develop`)
 
