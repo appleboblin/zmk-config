@@ -74,7 +74,7 @@ Moved to zmk-dual-mode `docs/SPEC.md` §3. Since its PLAN 6.11 (Dec 1) one layou
 
 ### 5.3 Boot stub (C3)
 
-Moved to zmk-dual-mode `docs/SPEC.md` §4. The Corne's stub is 476 B.
+Moved to zmk-dual-mode `docs/SPEC.md` §4. The Corne's stub is 544 B since module 6.12 (476 B before).
 
 ### 5.4 Mode record
 

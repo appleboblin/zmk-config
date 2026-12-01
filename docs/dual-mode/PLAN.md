@@ -168,7 +168,7 @@ Rule 7 is per task here, not per phase: one PR per task, in whichever repo the t
 | 6.9 | Module CI: host tests, stub, and example builds of a split and a non-split keyboard | Green on `main` Moved to zmk-dual-mode `docs/PLAN.md` |
 | 6.10 | Move the general design into the module's `docs/`; this SPEC keeps the Corne-specific parts | Links work both ways Done Nov 30: the general design is zmk-dual-mode `docs/SPEC.md` (§12 maps the old section numbers); the remaining tasks (6.8, 6.9) are in its `docs/PLAN.md`. This SPEC keeps the Corne-specific parts and points there |
 
-Later module work is tracked in zmk-dual-mode `docs/PLAN.md`. The one that touched this config: 6.11 (Dec 1), one flash layout for every board, which moved the nice!nano layout up 4 KiB. Owner flashed `corne_left_dual_init.uf2` with a settings reset of the right half and the nice!nano dongle, re-paired, and confirmed both modes work as before. Pinned here at `673ecf4`.
+Later module work is tracked in zmk-dual-mode `docs/PLAN.md`. The ones that touched this config: 6.11 (Dec 1), one flash layout for every board, which moved the nice!nano layout up 4 KiB. Owner flashed `corne_left_dual_init.uf2` with a settings reset of the right half and the nice!nano dongle, re-paired, and confirmed both modes work as before. Pinned here at `673ecf4`. 6.12 (Dec 1), the mode page as a log of records: pinned at `5b1efe8` (#40); the left half takes it with `corne_left_dual.uf2`, no init flash; not yet tried on hardware.
 
 ## Reference commands (inside `nix develop`)
 
