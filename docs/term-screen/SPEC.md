@@ -201,7 +201,7 @@ The lock is its own label so its vertical offset can be tuned on hardware.
 ### 8.1 Layers
 
 - Data: `zmk_layer_state_changed`, `zmk_keymap_layer_state()`, `zmk_keymap_highest_layer_active()`, `zmk_keymap_layer_name()`.
-- Latched NUMPAD (D10): NUMPAD (5) active and held-key count == 0. Held-key count comes from `zmk_position_state_changed` (pressed +1, released −1, all sources), reset to 0 when a half disconnects.
+- Latched NUMPAD (D10): a layer marked `latch` in the keymap's bar node (the Corne's `NUMPAD`) is active and no key is held. Held keys come from `zmk_position_state_changed`, all sources, as one bit per position and source (set on press, cleared on release; a half's bits cleared when it disconnects). Same result as a press/release counter, but applying an event twice, which the widgets do, is harmless (PLAN 4.2).
 - SYS is a conditional layer (FN + NUMROW), always momentary.
 
 ### 8.2 Connection
