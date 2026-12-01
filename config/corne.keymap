@@ -9,13 +9,7 @@
 #include "zmk-helpers/helper.h" // Requires zmk-helpers module
 #include "zmk-helpers/key-labels/42.h"
 
-#define GRAPHITE 0
-#define QWERT 1
-#define NUMROW 2
-#define NAV 3
-#define FN 4
-#define NUMPAD 5
-#define SYS 6
+#include "term_screen_bar.dtsi" // layer numbers + the XIAO screen's bar
 
 #define XXX &none
 #define ___ &trans
@@ -65,24 +59,6 @@
         override-hold-ms = <500>;
         // The left half switches; the build checks the override key is on it.
         switching-positions = <CORNE_LEFT_KEYS>;
-    };
-};
-
-/* XIAO screen dongle (zmk-term-screen): the bottom bar, one slot per line,
-   in order. A slot shows the label of its first active layer;
-   only-while-active hides it otherwise; latch gives the numpad its latched
-   look (term-screen PLAN 4.2). Only the screen dongle reads this. */
-/ {
-    term_screen_config: term_screen_config {
-        compatible = "zmk,term-screen";
-        bar {
-            base   { layers = <QWERT GRAPHITE>; labels = "qwt", "gph"; };
-            numrow { layers = <NUMROW>; labels = "nr"; };
-            nav    { layers = <NAV>;    labels = "nav"; };
-            fn     { layers = <FN>;     labels = "fn"; };
-            numpad { layers = <NUMPAD>; labels = "pad"; only-while-active; latch; };
-            sys    { layers = <SYS>;    labels = "sys"; only-while-active; };
-        };
     };
 };
 
