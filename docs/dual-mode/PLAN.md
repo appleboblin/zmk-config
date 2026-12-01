@@ -11,7 +11,7 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 | 3 | Dual-role left half | done; all Checkpoint 3 tests pass on hardware |
 | 4 | Second dongle (XIAO screen dongle) + two-dongle pairing | 4.2 and 4.5 done Nov 30, Checkpoint 4a pending; screen work in `docs/term-screen/` |
 | 5 | Polish | done and verified on hardware: mode on the nice!view, right-half race, keymap-drawer label, right-half dongle/left indicator |
-| 6 | Standalone module `zmk-dual-mode` (SPEC §11) | planned Nov 30; comes before term PLAN Phase 4 |
+| 6 | Standalone module `zmk-dual-mode` (SPEC §11) | stage 1 (6.1–6.3) done Nov 30, every image unchanged; stage 2 next. Comes before term PLAN Phase 4 |
 
 Also done after Checkpoint 3: stub CRC check, CI packing (unverified until the first push), README rewrite.
 
@@ -137,11 +137,13 @@ Rule 7 is per task here, not per phase: one PR per task, in whichever repo the t
 
 | # | Task | Acceptance |
 | --- | --- | --- |
-| 6.1 | Owner creates the empty repo `appleboblin/zmk-dual-mode` on GitHub | Repo exists with a `main` branch |
-| 6.2 | Module repo: copy the files in SPEC §11.1 from zmk-config, add `zephyr/module.yml` (`name: zmk-dual-mode`). Paths inside files that point at zmk-config (comments, `SPEC §` references) say "zmk-config `docs/dual-mode/SPEC.md`" | Host tests (`test-dual-mode`, CRC test) pass from the new location |
-| 6.3 | zmk-config: pin `zmk-dual-mode` in `west.yml`, delete the moved files and the `config/` module entry points, point the Justfile and the CI `pack-left` job at the module, add `DUAL_MODE_DIR` | Every target in `build.yaml` builds; `just pack-left` works. Flash sizes match the Nov 30 numbers (PLAN 4.5, term Checkpoint 0/3), and the packed `corne_left_dual.uf2`, the right half and both dongles are byte for byte the same as before the move. Any difference is explained (e.g. a source path compiled into a log string) |
+| 6.1 | Owner creates the empty repo `appleboblin/zmk-dual-mode` on GitHub | Repo exists with a `main` branch Done Nov 30: public, MIT, squash merges only, `CLAUDE.md` with the same workflow and style (#1) |
+| 6.2 | Module repo: copy the files in SPEC §11.1 from zmk-config, add `zephyr/module.yml` (`name: zmk-dual-mode`). Paths inside files that point at zmk-config (comments, `SPEC §` references) say "zmk-config `docs/dual-mode/SPEC.md`" | Host tests (`test-dual-mode`, CRC test) pass from the new location Done Nov 30 (module #2, `55f38cf`): copied from zmk-config `e38d9cd`; only paths changed. Host tests pass; the stub builds byte for byte the same |
+| 6.3 | zmk-config: pin `zmk-dual-mode` in `west.yml`, delete the moved files and the `config/` module entry points, point the Justfile and the CI `pack-left` job at the module, add `DUAL_MODE_DIR` | Every target in `build.yaml` builds; `just pack-left` works. Flash sizes match the Nov 30 numbers (PLAN 4.5, term Checkpoint 0/3), and the packed `corne_left_dual.uf2`, the right half and both dongles are byte for byte the same as before the move. Any difference is explained (e.g. a source path compiled into a log string) Done Nov 30. `zmk-dual-mode` is listed first in `west.yml`: listed after the other modules, the dual-mode code linked later and the right half and left peripheral changed byte order (same symbols and sizes) |
 
 **CHECKPOINT 6a.** Report sizes and the byte comparison. If every image matches, nothing needs flashing. CI runs on the PR, but packing is only checked once it's merged.
+
+**Checkpoint 6a report (Nov 30).** Clean builds of `main` and of the 6.3 branch, compared hex for hex: all seven images and both packed left-half files are byte for byte the same, so nothing needs flashing. Sizes: left 386,796 B, left central 386,832 B, left peripheral 335,988 B, right 335,108 B, nice!nano dongle 242,792 B, XIAO dongle 415,028 B, settings_reset 52,508 B; stub 476 B. `.config` differs only in the module symbol (`CONFIG_ZEPHYR_ZMK_DUAL_MODE_MODULE` instead of `…_ZMK_CONFIG_MODULE`). The XIAO is 415,028 B from a clean build of `main` too; term PLAN 3.1's 417,412 B came from an older build folder and doesn't reproduce. Unverified: the CI packing job until the PR runs.
 
 **Stage 2 — generic.** Each task: propose first (rule 2), then one PR in the module and, where needed, one in zmk-config.
 
