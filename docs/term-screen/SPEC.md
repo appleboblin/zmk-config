@@ -229,8 +229,8 @@ The lock is its own label so its vertical offset can be tuned on hardware.
 
 ### 8.5 Caps word (D9)
 
-- `DEVICE_DT_GET(DT_NODELABEL(caps_word))`, read `data->active` (`struct behavior_caps_word_data { bool active; }` in ZMK `4de3133`).
-- Re-read after every `zmk_position_state_changed` and `zmk_keycode_state_changed`.
+- Every `zmk,behavior-caps-word` instance (not only `caps_word`), read `data->active` (`struct behavior_caps_word_data { bool active; }` in ZMK `4de3133`); on if any is active.
+- Re-read after every `zmk_position_state_changed` and `zmk_keycode_state_changed`, in the display callback, so ZMK has already handled the key (as the mods row does, PLAN 3.5).
 - Re-check the struct whenever zmk-config moves its ZMK pin. Switch to an event if upstream adds one.
 
 ## 9. Firmware layout (fork)
