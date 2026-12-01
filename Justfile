@@ -167,7 +167,7 @@ sim *args:
 
 # build the dual-mode boot stub (PLAN 3.6): .build/stub/stub.{elf,hex,lst}
 build-stub:
-  "{{ dual_mode }}/scripts/build_stub.sh" "${ZEPHYR_SDK_INSTALL_DIR}/arm-zephyr-eabi/bin/arm-zephyr-eabi" "{{ dual_mode }}" "{{ build }}/stub"
+  "{{ dual_mode }}/scripts/build_stub.sh" "${ZEPHYR_SDK_INSTALL_DIR}/arm-zephyr-eabi/bin/arm-zephyr-eabi" "{{ dual_mode }}" "{{ build }}/stub" nice_nano
 
 # build both dual-mode left images and pack them (PLAN 3.7)
 pack-left:
@@ -175,7 +175,9 @@ pack-left:
 
 # pack the already-built dual-mode left images + stub into firmware/corne_left_dual{,_init}.uf2
 _pack-left: build-stub
-  python3 -I "{{ dual_mode }}/scripts/pack_left.py" \
+  python3 -I "{{ dual_mode }}/scripts/pack.py" \
+    --board nice_nano \
+    --name corne_left_dual \
     --stub "{{ build }}/stub/stub.hex" \
     --central "{{ build }}/corne_left_dual_central/zephyr/zmk.hex" \
     --peripheral "{{ build }}/corne_left_dual_peripheral/zephyr/zmk.hex" \

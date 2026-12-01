@@ -62,9 +62,9 @@ Only the left half changes role. The right half is always a peripheral.
 | --- | --- | --- | --- | --- |
 | C1 | Dongle shield `dual_mode_dongle` (was `corne_dongle` until PLAN 6.4) | zmk-dual-mode `boards/shields/dual_mode_dongle/`; the Corne layouts in `config/dual_mode_dongle.overlay` | dongle (nice!nano; XIAO screen dongle, §5.11) | DTS/Kconfig |
 | C2 | Flash layout of the switching part (standalone, dongle-mode images) | zmk-dual-mode `boards/shields/dual_mode/`: shields `dual_mode_standalone`, `dual_mode_peripheral`, one layout per board in `boards/` (PLAN 6.5; was `corne_left_dual_{central,peripheral}`) | left | DTS |
-| C3 | Boot stub | `stub/` | left | bare-metal C, own build |
+| C3 | Boot stub | zmk-dual-mode `stub/` | left | bare-metal C, own build |
 | C4 | `dual-mode` code: mode store, `&dual_mode` behavior, power-on override | `config/dual-mode/` (built through the `config/` Zephyr module, §5.9) | left (both images), dongle, right | C + DTS bindings |
-| C5 | Image packer (stub + central + peripheral → one UF2) | `scripts/pack_left.py` + Justfile recipe | host | Python |
+| C5 | Image packer (stub + central + peripheral → one UF2) | zmk-dual-mode `scripts/pack.py` (was `scripts/pack_left.py`) + Justfile recipe | host | Python |
 | C6 | Right-half multi-central bonding | `west.yml` + `corne_right.conf` | right | config |
 
 ### 5.2 Left-half flash layout (nRF52840, 4 KiB pages)
@@ -403,9 +403,9 @@ Each item below leaves something open. The agent proposes options with a recomme
 | --- | --- | --- |
 | Dongle shield (C1) | `corne_dongle`, Corne layouts copied in | Done in PLAN 6.4: `dual_mode_dongle` (M6), mock kscan, split central. The user's config supplies the physical layout and matrix transform in `config/dual_mode_dongle.overlay`, which ZMK applies after the shield |
 | Flash layout (C2) | `corne_left_dual_{central,peripheral}`, nice!nano addresses | Done in PLAN 6.5: shields `dual_mode_standalone` and `dual_mode_peripheral` in one folder `boards/shields/dual_mode/`, with one layout per board in `boards/<board>_<soc>_<variant>.overlay` (`nice_nano_nrf52840_zmk`, `xiao_ble_nrf52840_zmk`), which Zephyr picks by board. A board without one fails with `undefined node label 'central_partition'`, next to a comment saying what to add. Hidden options `ZMK_DUAL_MODE_STANDALONE_IMAGE` / `_PERIPHERAL_IMAGE` say which image is built, so the first-install wipe and the override work when the standalone image has no split (M5). `dual_mode_peripheral.conf` in the shield sets the peripheral role, because a Kconfig default loses to the keyboard shield's. Because the folder is named `dual_mode`, ZMK also loads a user's `config/dual_mode.conf` into both images (owner, Nov 30) |
-| Stub and packer (C3, C5) | nice!nano addresses as constants | Read from the same per-board layout, so the stub, packer and devicetree can't disagree (open: generate from devicetree, or one per-board table all three read) |
+| Stub and packer (C3, C5) | nice!nano addresses as constants | Done in PLAN 6.6: one header per board, `include/dual_mode/layouts/<board>.h` (`nice_nano.h`, `xiao_ble.h`), is the only place the addresses are written. The board's layout overlay includes it, `build_stub.sh … <board>` compiles and links the stub against it, and `pack.py --board <board>` reads it and checks the overlay's `partition@` node names against it (owner, Nov 30) |
 | Power-on override check | `BUILD_ASSERT` on the Corne's left positions | The switching part's positions come from the `zmk,dual-mode` node (property name open). Either half can be the switching one; on a non-split keyboard every position is on it |
-| Packer output names | `corne_left_dual{,_init}.uf2` | From the user's build target |
+| Packer output names | `corne_left_dual{,_init}.uf2` | Done in PLAN 6.6: `pack.py --name <name>` writes `<name>.uf2` and `<name>_init.uf2`; zmk-config passes `corne_left_dual`, so its files keep their names |
 
 Consequences for zmk-config:
 - Done in PLAN 6.4: `dual_mode_dongle` doesn't start with `corne_`, so `corne.conf` no longer loads into the dongles (§5.6, §5.11 conf layering). `config/dual_mode_dongle.conf` repeats what they need from it (keyboard name, `ZMK_DUAL_MODE`, HKRO, USB wake, TX power). `CONFIG_ZMK_DISPLAY=y` no longer reaches the dongles, so `corne_dongle_nice_nano.conf` and term SPEC I3 went away.
