@@ -27,7 +27,8 @@ parse_config:
     "&quote": "' _"
     "&comma": ", ?"
     "&hyphen": '- "'
-    "&slash": "/ <"
+    "&dot": ". <"
+    "&slash": "/ >"
     "&to GRAPHITE": "→ Graphite"
     "&to QWERT": "→ QWERTY"
     "&sys_reset": "Reset"
