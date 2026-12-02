@@ -32,7 +32,7 @@ manifest:
     - name: nice-view-art
       # The nice!view screens on both halves (was nice-view-custom).
       remote: appleboblin
-      revision: ae610942d6b18c279198c43f20ae77a7d8b75f06 # show the gear or X while unconnected (nice-view-art #4, unmerged)
+      revision: 7b6203c893ad36116edb5de9f621830ad1f07833 # show the gear or X while unconnected (#4)
     - name: zmk-multi-dongle
       # Unchanged fork of kristijanribaric/zmk-multi-dongle. Upstream is new (one
       # commit, 2026-11-24) and its longevity is unknown, so build from the fork.
