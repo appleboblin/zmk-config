@@ -256,6 +256,13 @@ zmk-config/
 
 Not in scope. Notes for later: the trackball runs `efogdev/zmk` @ `e324927d` (ZMK v0.3.0 + 4 patches for ESB/ble-shell/kscan) on an nRF52833 board in HWMv1 format with ~20 efogdev modules. Porting means an HWMv2 board conversion plus porting ~10 modules to Zephyr 4.1. In the peripheral role it would lose MUI, Studio and ESB. Nothing in this design blocks adding it later as another peripheral.
 
+Looked at again Dec 2 (`efogtech/endgame-trackball-config` @ `6cfe271`); owner chose to keep D1a, with the trackball standalone over Bluetooth to the host. Why the shared-dongle route was ruled out:
+
+- Port cost: 17 efogdev modules. Only `zmk-pmw3610-driver` has a Zephyr 4.1 branch; the rest, including `zmk-pointer-2s-mixer`, target ZMK v0.3. Every efogtech update would need porting again.
+- Twist-to-scroll needs both raw sensor streams, so `zmk-pointer-2s-mixer` has to run on the trackball. The scroll and snipe processors are chosen by layer, and the layers live on the central. So the processor modules would also have to build into the dongle (and into the left half for standalone mode), and the sensitivity behaviors would need to run on the trackball.
+- No speed gain: as a split peripheral it shares the dongle's BLE link with both halves, which is no faster than its own BLE link to the host.
+- If 1000 Hz is ever wanted, efogtech's config also builds the ESB receiver for a Holyiot nRF52840 dongle (`holyiot_dongle_1k`), separate from this repo.
+
 ## 11. Standalone module `zmk-dual-mode` (owner decisions Nov 30)
 
 Moved to zmk-dual-mode `docs/SPEC.md` §1 (decisions M1–M6) and §11 (the three stages). Done Nov 30: dual-mode is the module `appleboblin/zmk-dual-mode`, pinned in `west.yml`; this repo uses its `dual_mode_dongle`, `dual_mode_standalone` and `dual_mode_peripheral` shields with the Corne's layout, keymap and settings. None of it changed the Corne's firmware (PLAN Checkpoint 6a and 6b reports).
