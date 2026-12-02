@@ -33,9 +33,9 @@ layers:
   - V
   - K
   - P
-  - .
+  - . <
   - '- "'
-  - / <
+  - / >
   - Shift
   - LALT
   - {t: LGUI, h: 2xFn}
