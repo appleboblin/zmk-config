@@ -15,10 +15,16 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 | 6 | zmk-config integration and docs | 6.2 done Nov 30, 6.3 Dec 1 | no |
 | 7 | Low priority and stretch | not started | yes |
 | 8 | Any keyboard: bar and latch from the keymap, single controller | 8.1 done Nov 30; 8.2, 8.2a, 8.3 Dec 1 (simulator) | yes |
+| 9 | Layout for the rounded corners and arm's length | 9.1 done Dec 4 (simulator), in fork #17; 9.2 waits for its merge | yes |
 
 Phases 0 and 2.1–2.3 can run before the parts arrive.
 
-**Next session (written Dec 1):** everything that can be done without hardware is done. What's left:
+**Next session (written Dec 4):**
+1. Merge fork #17 (new layout), then do 9.2.
+2. The case is designed and ready to print: `~/github/term-screen-case` (its README has the print list, assembly and what to measure). Nothing has been printed yet.
+3. When the XIAO and the screen arrive, start at Checkpoint 1.
+
+**From Dec 1, still true:**
 - The XIAO and the screen arrive about Dec 17. Then Checkpoint 1 (stock YADS on the XIAO, with the power wiring: VCC to 3V3, not yet confirmed), 2.5, and Checkpoints 2–5 (photos, side learning, latched NUMPAD, caps word, `&dscr`), in PLAN order. Every widget has only run in the simulator.
 - XIAO RAM is at 89.2 % (233,784 B, Dec 1), close to the ~90 % line; LVGL's heap is 24 KiB and peaks at about 14.3 KB in the simulator. Watch it on hardware.
 - Phase 7 (low priority) needs owner approval per item.
@@ -162,7 +168,7 @@ One task per widget; each ends with a build and a short note of what it subscrib
 
 ## Phase 7 — low priority and stretch (each needs owner approval first)
 
-- Caps lock indicator: `CAPS` peach in the mods row (`hid_indicators_changed`).
+- Caps lock indicator: `CAPS` peach (`hid_indicators_changed`). The mods row has no room for it since 9.1, so propose a new place first.
 - Num lock indicator behind `TERM_SCREEN_NUMLOCK_INDICATOR` (default n); `CAPS NUM` when both.
 - Stretch: boot line (the prompt types `status` before the panels appear).
 
@@ -190,6 +196,13 @@ term_screen_config: term_screen_config {
 | 8.2 | Bar without a node: one slot per layer, labelled from its name; layers past what fits show only while active | Done Dec 1 (fork #10, `fffaccb`). Owner chose: shortest start of the name that no other layer shares, 3–6 letters, lowercased (`gra qwe numr nav fun nump sys` for the Corne's names); names alike for 6 letters get the layer number; layers shown in keymap order while they fit the 30-character bar, the rest only while active. Checked in the simulator with the Corne's names and a 13-layer keymap. Keymaps with a bar node: firmware byte for byte the same |
 | 8.2a | The simulator draws the real bar | Done Dec 1 (fork #12, `5aec99e`; owner chose a shared file). The layer numbers and the bar node moved out of `corne.keymap` into `config/term_screen_bar.dtsi`, which it includes; `just sim` adds `config/` to the devicetree include path and the simulator keymap includes the file when it finds it, else its own copy of the Corne's bar. Screens identical at every step with either; a changed label in the file changes them. Layer names stay copied in the simulator keymap. Firmware byte for byte the same |
 | 8.3 | Single controller (one peripheral): one battery panel; `❯` green when every expected peripheral is connected | Done Dec 1 (fork #13, `6ccdf31`). Owner chose the render: one full-width `battery` panel, 20-cell bar and `NN%` on one centred line (SPEC §6 W3', §7.3), when `CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS=1`; `❯` and `OFFLINE` already followed the number of peripherals. Checked in the simulator (`SIM_PERIPHERALS=1`: 82 %, 12 %, disconnected) with frame dumps; split screens pixel-identical at every step. XIAO (2 peripherals) 417,112 B (+16), RAM 233,784 B (+128, 89.2 %); a 1-peripheral XIAO build is 416,552 B, RAM 89.1 %. Simulator gained `sim/Kconfig` (`SIM_PERIPHERALS`, `SIM_DUMP_STEP`) and `sim/frame_to_png.py`; zmk-config `just sim` passes them |
+
+## Phase 9 — layout for the case (owner, Dec 4)
+
+| # | Task | Notes |
+| --- | --- | --- |
+| 9.1 | Keep text clear of the rounded corners and the case's frame; larger batteries, mods and badge (SPEC §6) | Done Dec 4, fork #17, not merged yet. Checked in the simulator at every scripted step up to caps word, and with one peripheral. XIAO 425,204 B, RAM 233,784 B (89.2 %, unchanged) |
+| 9.2 | After #17 is merged: pin its commit in `west.yml`, build the XIAO dongle | — |
 
 ## Reference commands (zmk-config, inside `nix develop`)
 

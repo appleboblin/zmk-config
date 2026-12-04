@@ -58,14 +58,14 @@ Changes to zmk-config (done when the XIAO dongle is built):
 | --- | --- |
 | Panel | Waveshare 1.69" Touch LCD (27057), ST7789V2, IPS, curved cover glass. Board revisions V1 and V2 differ in thickness (case only). |
 | Canvas | 280 × 240, landscape (`DONGLE_SCREEN_HORIZONTAL=y`, YADS default) |
-| Flip | `DONGLE_SCREEN_FLIPPED` — set when the case is modeled |
+| Flip | `DONGLE_SCREEN_FLIPPED`, if the picture is upside down. The screen goes in the case with its cable connector on the left, seen from the front; that keeps the lit area centred, so flip the picture and not the screen |
 | Color | RGB565, `LV_COLOR_DEPTH_16`, `LV_COLOR_16_SWAP=y` |
 | Panel offset | y-offset 20 (240×280 panel in 240×320 controller RAM), from the YADS XIAO overlay |
 | Refresh | LVGL partial redraw, `LV_DISP_DEF_REFR_PERIOD=20` |
 | Wiring | SCK D8, MOSI D10, CS D9, DC D7, RST D3, BL D6 (PWM) — YADS overlay, same as the Prospector diagram |
 | Touch | Not wired, not used |
 | Light sensor | None (YADS code kept, disabled) |
-| Safe area | Nothing important within 20 px of a corner (radius to be confirmed on hardware); 6 px outer margin on straight edges |
+| Safe area | The panel's corners are rounded by about 41 px (measured from Waveshare's photo, Dec 4; confirm on hardware). The case's frame covers about 3 px of each edge. Text in the top and bottom rows starts at x = 22; panels span x 10–270 |
 
 ## 4. Palette
 
@@ -96,10 +96,11 @@ MesloLGS NF, `lv_font_conv`, 4 bpp. License files (Apache 2.0 for Meslo, MIT for
 
 | Font | Size | Glyphs | Used by |
 | --- | --- | --- | --- |
-| Regular | 14 px | U+0020–007E, `❯` U+276F, `█` U+2588, `·` U+00B7, `…` U+2026 (prompt cut, added Nov 30) | Prompt, battery bars and %, mods row |
+| Regular | 14 px | U+0020–007E, `❯` U+276F, `█` U+2588, `·` U+00B7, `…` U+2026 (prompt cut, added Nov 30) | Prompt |
 | Regular | 12 px | U+0020–007E, `│` U+2502, lock U+F023 (nf-fa-lock) | Panel titles, tmux layer list, bar lock |
 | Regular | 40 px | `A–Z`, `0–9`, lock U+F023 | Layer name, layer-box lock |
-| Bold | 12 px | `b e l s u`, `0–9` | Badge (`usb`, `bleN`) |
+| Regular | 26 px | `A–Z`, `a–z`, `0`, space, `[ ] # -` | Battery bars, mods row |
+| Bold | 18 px | `b e l s u`, `0–9` | Badge (`usb`, `bleN`) |
 
 Estimated total: 40–60 KB flash.
 
@@ -111,17 +112,17 @@ All values in pixels, origin top-left. Panels: 1 px border, 3 px corner radius. 
 
 | Element | x | y | w × h | Content |
 | --- | --- | --- | --- | --- |
-| W1 Prompt | 20 | 4 | 254 × 18 | `corne ~ ❯ status█` (14 px) |
-| W2 Layer panel | 6 | 32 | 268 × 70 | Title `layer`; name centered, 40 px |
-| W3 Left battery | 6 | 112 | 131 × 52 | Title `left`; bar line 1, `NN%` line 2 |
-| W4 Right battery | 143 | 112 | 131 × 52 | Title `right` |
-| W3' One battery (1 peripheral, §7.3) | 6 | 112 | 268 × 52 | Title `battery`; `[` 20 cells `]  NN%` on one line, centred at y 141 (14 px) |
-| W5 Mods panel | 6 | 174 | 268 × 30 | Title `mods`; `sft ctl alt gui` left, `CAPS NUM` right-aligned |
-| W6 tmux bar | 0 | 216 | 280 × 24 | Crust background |
-| W6a Badge | 0 | 216 | 56 × 24 | Pink, square edge; bold 12 px text centered at x ≈ 32 |
-| W6b Layer list | 64 | 216 | → ≤ 260 | 12 px |
+| W1 Prompt | 22 | 11 | 240 × 18 | `corne ~ ❯ status█` (14 px) |
+| W2 Layer panel | 10 | 38 | 260 × 56 | Title `layer`; name centered, 40 px, up to 10 letters |
+| W3 Left battery | 10 | 104 | 127 × 44 | Title `left`; bar centered, 26 px |
+| W4 Right battery | 143 | 104 | 127 × 44 | Title `right` |
+| W3' One battery (1 peripheral, §7.3) | 10 | 104 | 260 × 44 | Title `battery`; 10-cell bar centered, 26 px |
+| W5 Mods panel | 10 | 158 | 260 × 41 | Title `mods`; `sft ctl alt gui` centered, 26 px |
+| W6 tmux bar | 0 | 206 | 280 × 34 | Crust background, down to the bottom edge |
+| W6a Badge | 26 | 209 | 56 × 20 | Pink, 3 px radius; bold 18 px |
+| W6b Layer list | 92 | 219 (middle) | → ≤ 260 | 12 px |
 
-Vertical budget: 4 + 18 + 10 + 70 + 10 + 52 + 10 + 30 + 12 + 24 = 240. Panels are 10 px apart border to border so titles don't collide.
+Changed Dec 4 (owner): the first layout was cut off by the rounded corners, and the dongle sits at arm's length, so the batteries and mods are larger. `renders/` shows the first layout; current screenshots are in the fork's `docs/screens/`.
 
 ## 7. Widgets
 
@@ -157,9 +158,9 @@ The lock is its own label so its vertical offset can be tuned on hardware.
 ### 7.3 W3/W4 Battery panels
 
 - Data: `zmk_peripheral_battery_state_changed` (central fetching is on by default in the `dual_mode_dongle` shield). Level 0 means disconnected: ZMK sends it for a slot when that half disconnects (§8.2).
-- Bar: `[` + 10 cells + `]`. Filled cells = `floor(pct / 10)`, minimum 1 when pct > 0. Filled `#` in the level color, empty `-` in surface1.
-- Level color: green ≥ 50, yellow 20–49, red < 20. `NN%` in text color, red when < 20.
-- Disconnected: border and title red, bar all `-` in surface1, `--%` red.
+- Bar: `[` + 5 cells + `]`. Filled cells = `pct × 5 / 100` rounded, minimum 1 when pct > 0. Filled `#` in the level color, empty `-` in surface1. No percentage (owner, Dec 4): ZMK only estimates it from the voltage.
+- Level color: green ≥ 50, yellow 20–49, red < 20.
+- Disconnected: border and title red, bar all `-` in surface1.
 - Side mapping (D8; owner, Nov 30): on each `zmk_position_state_changed` press from a split source, the dongle decides whether the key is on the left half; if so that source is left, otherwise right. A key is on the left half if its centre is left of the middle of the keyboard's physical layout (`zmk_physical_layouts_get_list`; the dongle has the keyboard's layout, e.g. zmk-config `config/dual_mode_dongle.overlay`). This needs no configuration and gives 21/21 on the 6-column Corne, 18/18 on the 5-column one, and an even split on every split layout ZMK ships (Lily58 29/29 with its inner keys). Optional override, for a layout where the middle rule is wrong, in the user's keymap:
 
   ```dts
@@ -172,13 +173,13 @@ The lock is its own label so its vertical offset can be tuned on hardware.
   ```
 
   Before the first key press, source 0 = left. Not persisted. With one peripheral (a keyboard that isn't split) nothing is learned.
-- One peripheral (PLAN 8.3; owner chose the render Dec 1): when `CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS` is 1, W3/W4 become one full-width panel W3' titled `battery`: `[` + 20 cells + `]`, two spaces, `NN%`, one line centred in the panel. Cells = `pct * 20 / 100` (5 % each), minimum 1 when pct > 0. Colours and the disconnected look (red border and title, gray bar, red `--%`) as above. Chosen at build time; the simulator stands in with `CONFIG_TERM_SCREEN_SIM_PERIPHERALS=1`.
+- One peripheral (PLAN 8.3): when `CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS` is 1, W3/W4 become one full-width panel W3' titled `battery` with a 10-cell bar. Colours and the disconnected look as above. Chosen at build time; the simulator stands in with `CONFIG_TERM_SCREEN_SIM_PERIPHERALS=1`.
 
 ### 7.4 W5 Mods
 
 - Data: explicit modifiers from the HID report (`zmk_hid_get_explicit_mods()`), read after each `zmk_keycode_state_changed`; left and right merged. ZMK `4de3133` declares `zmk_modifiers_state_changed` but never raises it.
 - Active: `SFT` `CTL` `ALT` `GUI` uppercase pink. Inactive: lowercase overlay0. `&sk LSHFT` shows as `SFT` while pending.
-- Right side (low priority): `CAPS` peach while host caps lock is on (`hid_indicators_changed`). `NUM` behind `CONFIG_TERM_SCREEN_NUMLOCK_INDICATOR` (default `n`). Both on: `CAPS NUM`.
+- Low priority, **needs a new place**: `CAPS` peach while host caps lock is on (`hid_indicators_changed`); `NUM` behind `CONFIG_TERM_SCREEN_NUMLOCK_INDICATOR` (default `n`). They were meant for the right of this row, which the larger text now fills.
 
 ### 7.5 W6 tmux bar
 
@@ -260,18 +261,19 @@ ZMK events used: `zmk_layer_state_changed`, `zmk_position_state_changed`, `zmk_k
 | v1, low priority | Caps lock indicator; num lock indicator (off by default) |
 | Stretch | Boot line: the prompt types `status` before the panels appear |
 | Deferred | Ambient light sensor; second page / screensaver; short layer names from devicetree; battery voltage readout (needs a custom BLE service on halves and dongle) |
-| Not planned | Touch; WPM; standalone/Bluetooth-mode screen; dongle battery; clock or timestamps; event log; CRT effects and extra animation; runtime settings (colors, names, ZMK Studio); trackball on the dongle; upstreaming to YADS; case design (separate project) |
+| Not planned | Touch; WPM; standalone/Bluetooth-mode screen; dongle battery; clock or timestamps; event log; CRT effects and extra animation; runtime settings (colors, names, ZMK Studio); trackball on the dongle; upstreaming to YADS; case design (separate project: `~/github/term-screen-case`, a local folder) |
 
 ## 11. Verify on hardware
 
-- [ ] Corner radius: draw a test pattern; adjust the 20 px safe area and prompt/badge insets. (With a user set, the 30-character prompt ends about 1 px inside a 20 px corner; the default host-only prompt has ample room.)
+- [ ] Corner radius: about 41 px from Waveshare's photo. Check that nothing is cut off, with the case's frame on.
 - [ ] Pink vs text at 12–14 px (active layer in the bar, active mods): nearly white in the reference render. Acceptable because `*` and uppercase also mark active; check on the panel.
-- [ ] Flip setting for the case orientation.
+- [ ] Flip setting, with the cable connector on the left (§3).
 - [ ] MesloLGS widths: prompt and tmux list fit; `GRAPHITE` / `FUNCTION` fit in the layer box.
 - [ ] Lock glyph vertical offset in the layer box and tmux bar.
 - [ ] Default brightness (80 % may be bright on Macchiato's dark background).
 - [ ] RGB565 colors on the panel, especially crust vs base.
-- [ ] Panel revision (V1 or V2) for the case model.
+- [ ] Screen thickness for the case: post end to the underside of the glass (7.7 mm expected), and the glass (1.8 mm). It settles V1 or V2.
+- [ ] Battery bars, mods and badge are readable from arm's length.
 
 ## 12. Implementation order
 
