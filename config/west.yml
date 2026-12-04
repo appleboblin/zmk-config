@@ -32,7 +32,7 @@ manifest:
     - name: nice-view-art
       # The nice!view screens on both halves (was nice-view-custom).
       remote: appleboblin
-      revision: 29a65d120443796412940c64a4b311b4807271d4 # renamed from nice-view-custom (#3)
+      revision: 7b6203c893ad36116edb5de9f621830ad1f07833 # show the gear or X while unconnected (#4)
     - name: zmk-multi-dongle
       # Unchanged fork of kristijanribaric/zmk-multi-dongle. Upstream is new (one
       # commit, 2026-11-24) and its longevity is unknown, so build from the fork.
@@ -43,6 +43,6 @@ manifest:
       # (YADS) upgrade-4.1. In every build as a module; only the XIAO target uses
       # its shield. Local fork checkout: TERM_SCREEN_DIR (README).
       remote: appleboblin
-      revision: c5d762b7351b3a45d290d8fc75675d0319d4f294 # PLAN 5.4 manual off, 5.5 idle timing (#14, #15)
+      revision: 7f5047c13cf31cb204327069bab4ffdb31439aff # libc-safe length limits (#16)
   self:
     path: config

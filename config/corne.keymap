@@ -183,8 +183,11 @@ SIMPLE_MORPH(comma,  SFT, &kp COMMA, &kp QMARK)
 // Tap: hyphen | Shift + tap: double quote
 SIMPLE_MORPH(hyphen, SFT, &kp MINUS, &kp DQT)
 
-// Tap: slash | Shift + tap: less-than
-SIMPLE_MORPH(slash,  SFT, &kp FSLH,  &kp LT)
+// Tap: dot | Shift + tap: less-than
+SIMPLE_MORPH(dot,    SFT, &kp DOT,   &kp LT)
+
+// Tap: slash | Shift + tap: greater-than
+SIMPLE_MORPH(slash,  SFT, &kp FSLH,  &kp GT)
 
 // Combo keys
 // Tap: left/right parenthesis | Shift + tap: less-than/greater-than
@@ -205,7 +208,7 @@ ZMK_LAYER(Graphite,
 //├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
    &ce LCTRL ESC &kp N         &kp R         &kp T         &kp S         &kp G           &kp Y         &kp H         &kp A         &kp E         &kp I         &comma
 //├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-   &smart_shft   &kp Q         &kp X         &kp M         &kp C         &kp V           &kp K         &kp P         &kp DOT       &hyphen       &slash        &shift2 RSHFT RSHFT
+   &smart_shft   &kp Q         &kp X         &kp M         &kp C         &kp V           &kp K         &kp P         &dot          &hyphen       &slash        &shift2 RSHFT RSHFT
 //╰─────────────┴─────────────┴─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┴─────────────┴─────────────╯
                                              &kp LALT      GUI_FN        NAV_BSPC        &lt NAV SPACE &lt NUMROW ENTER &smart_num NUMPAD GRAPHITE
 //                                          ╰─────────────┴─────────────┴─────────────╯ ╰─────────────┴─────────────┴─────────────╯
