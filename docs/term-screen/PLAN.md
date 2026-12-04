@@ -15,14 +15,13 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 | 6 | zmk-config integration and docs | 6.2 done Nov 30, 6.3 Dec 1 | no |
 | 7 | Low priority and stretch | not started | yes |
 | 8 | Any keyboard: bar and latch from the keymap, single controller | 8.1 done Nov 30; 8.2, 8.2a, 8.3 Dec 1 (simulator) | yes |
-| 9 | Layout for the rounded corners and arm's length | 9.1 done Dec 4 (simulator), in fork #17; 9.2 waits for its merge | yes |
+| 9 | Layout for the rounded corners and arm's length | 9.1 and 9.2 done Dec 4 (simulator) | yes |
 
 Phases 0 and 2.1–2.3 can run before the parts arrive.
 
 **Next session (written Dec 4):**
-1. Merge fork #17 (new layout), then do 9.2.
-2. The case is designed and ready to print: `~/github/term-screen-case` (its README has the print list, assembly and what to measure). Nothing has been printed yet.
-3. When the XIAO and the screen arrive, start at Checkpoint 1.
+1. The case is designed and ready to print: `~/github/term-screen-case` (its README has the print list, assembly and what to measure). Nothing has been printed yet.
+2. When the XIAO and the screen arrive, start at Checkpoint 1.
 
 **From Dec 1, still true:**
 - The XIAO and the screen arrive about Dec 17. Then Checkpoint 1 (stock YADS on the XIAO, with the power wiring: VCC to 3V3, not yet confirmed), 2.5, and Checkpoints 2–5 (photos, side learning, latched NUMPAD, caps word, `&dscr`), in PLAN order. Every widget has only run in the simulator.
@@ -201,8 +200,8 @@ term_screen_config: term_screen_config {
 
 | # | Task | Notes |
 | --- | --- | --- |
-| 9.1 | Keep text clear of the rounded corners and the case's frame; larger batteries, mods and badge (SPEC §6) | Done Dec 4, fork #17, not merged yet. Checked in the simulator at every scripted step up to caps word, and with one peripheral. XIAO 425,204 B, RAM 233,784 B (89.2 %, unchanged) |
-| 9.2 | After #17 is merged: pin its commit in `west.yml`, build the XIAO dongle | — |
+| 9.1 | Keep text clear of the rounded corners and the case's frame; larger batteries, mods and badge (SPEC §6) | Done Dec 4 (fork #17, `c5e078d`). Checked in the simulator at every scripted step up to caps word, and with one peripheral. XIAO 425,204 B, RAM 233,784 B (89.2 %, unchanged) |
+| 9.2 | Pin #17's commit in `west.yml`, build the XIAO dongle | Done Dec 4 |
 
 ## Reference commands (zmk-config, inside `nix develop`)
 
