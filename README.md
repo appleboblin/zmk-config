@@ -215,6 +215,8 @@ pad to GND twice.)
 
 ### Everyday use
 
+- The computer lists a plugged-in dongle as "Corne Dongle". "Corne" is the
+  keyboard itself.
 - **Switch modes:** press `&dual_mode` ("Dongle ⇄ BT" on the SYS layer,
   left middle row, inner key; hold FN + NUMROW to reach SYS). The left half
   saves the other mode and reboots into it. You can move this key anywhere
