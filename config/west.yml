@@ -20,7 +20,7 @@ manifest:
       # Local checkout: DUAL_MODE_DIR (README). Listed first so it keeps the
       # place of the old config/ module in the link order and the images don't change.
       remote: appleboblin
-      revision: 5b1efe8cb4b564031b8a394b7d103e91a49c4322 # PLAN 6.12 mode page as a log (#14)
+      revision: 3abed172ab7662143b02f18959e46212b35bc34a # dongle hidden from Bluetooth lists (#18)
     - name: zmk-helpers
     - name: zmk-auto-layer
     - name: zephyr

@@ -17,32 +17,10 @@ Also done after Checkpoint 3: stub CRC check, CI packing (unverified until the f
 
 **Merged Dec 1, waiting for a hardware check:** zmk-dual-mode #14 (module PLAN 6.12, pinned at `5b1efe8`: the mode page is a log of records, so it wears about 512 times slower; `scripts/dump_mode.py` checks it on hardware) and zmk-config #39 (the halves at the default 0 dBm transmit power). Flash the left half with `corne_left_dual.uf2` (keeps mode and bonds) and the right half with its usual UF2. Hardware checks: switching still works and each switch adds a record (`dump_mode.py` on `CURRENT.UF2` before and after), and the halves keep their range.
 
-**Waiting for a hardware check (Dec 3): dongles off the Bluetooth list.** The dongles showed up as a second "Corne" in Bluetooth lists. zmk-dual-mode #18 stops them advertising, and zmk-config #47 names them "Corne Dongle". `west.yml` doesn't pin #18 yet, so a plain `just build` makes dongles that still advertise. To build with it:
+**Waiting for a hardware check (Dec 3): dongles off the Bluetooth list.** The dongles showed up as a second "Corne" in Bluetooth lists. zmk-dual-mode #18 (pinned at `3abed17`) stops them advertising, and zmk-config #47 names them "Corne Dongle". The USB name is confirmed on hardware. Run `just update` once to get the new pin, then build and flash only the dongles (`just build dual_mode_dongle`); the halves don't change. Still to check, in dongle mode:
 
-```bash
-# zmk-dual-mode: the branch, or main once #18 is merged
-git clone -b dual-mode/dongle-advertising https://github.com/appleboblin/zmk-dual-mode ~/github/zmk-dual-mode
-# (already cloned: git fetch, then git switch dual-mode/dongle-advertising)
-
-# zmk-config: the branch, or main once #47 is merged
-cd ~/github/zmk-config
-git fetch
-git switch dongle-name
-nix develop
-just update   # new clone: just init
-DUAL_MODE_DIR=~/github/zmk-dual-mode just build dual_mode_dongle
-
-# Must print a line for each dongle; "is not set" means advertising is off
-grep DONGLE_ADVERTISING .build/dual_mode_dongle*/zephyr/.config
-```
-
-Flash only the dongles (`dual_mode_dongle-nice_nano.uf2`, `dual_mode_dongle+term_screen-xiao_ble.uf2`); the halves don't change. Then check:
-
-- In dongle mode, a phone's Bluetooth scan shows no new "Corne" or "Corne Dongle".
+- A phone's Bluetooth scan shows no new "Corne" or "Corne Dongle".
 - Both halves reconnect to the dongle and type.
-- In standalone mode the left half still connects over Bluetooth as "Corne".
-
-After #18 is merged: move the `west.yml` pin and add `CONFIG_ZMK_DUAL_MODE_DONGLE_ADVERTISING` (default `n`; `y` turns advertising back on) to the README's settings table. With the older pin, setting it breaks the build.
 
 ## Rules for agents
 

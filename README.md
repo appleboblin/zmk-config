@@ -293,6 +293,7 @@ In a `.conf` file (`config/corne.conf` reaches every board):
 | --- | --- | --- |
 | `CONFIG_ZMK_DUAL_MODE_OVERRIDE_WINDOW_MS` | 2000 | how long after power-on the override key counts |
 | `CONFIG_ZMK_DUAL_MODE_HANDOFF_PAUSE_S` | 15 | how long the dongle lets go of the halves after `&dual_mode` (0 = off) |
+| `CONFIG_ZMK_DUAL_MODE_DONGLE_ADVERTISING` | n | let computers find and pair with the dongle over Bluetooth (set it in `config/dual_mode_dongle.conf`) |
 
 The dongle-mode screen is set in `config/dual_mode_peripheral.conf`
 (`CONFIG_NICE_VIEW_ART_PERIPHERAL_DONGLE`, and the text shown before the
