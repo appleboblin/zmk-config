@@ -179,7 +179,7 @@ The lock is its own label so its vertical offset can be tuned on hardware.
 
 - Data: explicit modifiers from the HID report (`zmk_hid_get_explicit_mods()`), read after each `zmk_keycode_state_changed`; left and right merged. ZMK `4de3133` declares `zmk_modifiers_state_changed` but never raises it.
 - Active: `SFT` `CTL` `ALT` `GUI` uppercase pink. Inactive: lowercase overlay0. `&sk LSHFT` shows as `SFT` while pending.
-- Low priority, **needs a new place**: `CAPS` peach while host caps lock is on (`hid_indicators_changed`); `NUM` behind `CONFIG_TERM_SCREEN_NUMLOCK_INDICATOR` (default `n`). They were meant for the right of this row, which the larger text now fills.
+- Low priority, **needs a new place**: `CAPS` peach while host caps lock is on (`hid_indicators_changed`); `NUM` behind `CONFIG_TERM_SCREEN_NUMLOCK_INDICATOR` (default `n`). They were meant for the right of this row, which the larger text now fills. Suggestion, not decided: `SFT` turns into a peach `CAP` while caps lock is on. The Corne doesn't need `NUM`: its keymap has no num lock key and no keypad keys.
 
 ### 7.5 W6 tmux bar
 
@@ -261,7 +261,7 @@ ZMK events used: `zmk_layer_state_changed`, `zmk_position_state_changed`, `zmk_k
 | v1, low priority | Caps lock indicator; num lock indicator (off by default) |
 | Stretch | Boot line: the prompt types `status` before the panels appear |
 | Deferred | Ambient light sensor; second page / screensaver; short layer names from devicetree; battery voltage readout (needs a custom BLE service on halves and dongle) |
-| Not planned | Touch; WPM; standalone/Bluetooth-mode screen; dongle battery; clock or timestamps; event log; CRT effects and extra animation; runtime settings (colors, names, ZMK Studio); trackball on the dongle; upstreaming to YADS; case design (separate project: `~/github/term-screen-case`, a local folder) |
+| Not planned | Touch; WPM; standalone/Bluetooth-mode screen; dongle battery; clock or timestamps; event log; CRT effects and extra animation; runtime settings (colors, names, ZMK Studio); trackball on the dongle; upstreaming to YADS; case design (separate project: `appleboblin/term-screen-case`, private) |
 
 ## 11. Verify on hardware
 
