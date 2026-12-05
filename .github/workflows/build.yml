@@ -1,4 +1,16 @@
-on: [push, pull_request, workflow_dispatch]
+# Changes to docs only (Markdown, docs/, opencode.json) skip the build.
+on:
+  push:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "opencode.json"
+  pull_request:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "opencode.json"
+  workflow_dispatch:
 
 jobs:
   build:

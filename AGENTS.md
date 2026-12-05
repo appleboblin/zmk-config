@@ -1,6 +1,6 @@
 For the dual-mode (dongle/standalone) work: the code and its general design live in the zmk-dual-mode module (`~/github/zmk-dual-mode`, follow its docs/PLAN.md and docs/SPEC.md); docs/dual-mode/ here keeps the Corne-specific notes and the history up to PLAN 6.7.
 For the XIAO screen dongle (term_screen) work, follow docs/term-screen/PLAN.md and docs/term-screen/SPEC.md.
-Build inside `nix develop` with `just build <target>`; never flash hardware.
+Build inside `nix develop` with `just build <target>`; never flash hardware. A change to Markdown files or `opencode.json` only needs no build, and CI skips it.
 
 ## Related repos
 
