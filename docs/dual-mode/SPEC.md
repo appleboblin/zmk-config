@@ -95,7 +95,7 @@ Since PLAN 6.4 the shield is zmk-dual-mode's generic `dual_mode_dongle` (§11.2)
 ### 5.7 Right half (C6)
 
 - Transmit power: both halves use the 0 dBm default since Dec 1 (zmk-config #39; was +8 dBm since `36c2489`), to spare the batteries. Both dongles keep +8 dBm in `dual_mode_dongle.conf`; they run on USB. If keys drop at the usual distance, put `CONFIG_BT_CTLR_TX_PWR_PLUS_8=y` back in `corne.conf`.
-- Stock `corne_right`, plus `zmk-multi-dongle`: `CONFIG_ZMK_SPLIT_BLE_ANY_CENTRAL=y`, `CONFIG_BT_MAX_PAIRED=2`.
+- Stock `corne_right`, plus `zmk-multi-dongle`: `CONFIG_ZMK_SPLIT_BLE_ANY_CENTRAL=y`, `CONFIG_BT_MAX_PAIRED=3`.
 - Advertises undirected; first bonded central to connect wins. Race: if the dongle is powered and in range when the left half switches to standalone, the right half could stay on the dongle.
 - Mitigation (Nov 28): `&dual_mode` in dongle mode passes through the dongle, which forwards it, waits 0.5 s, then disables its BLE central transport (disconnects both halves, stops scanning) for `CONFIG_ZMK_DUAL_MODE_HANDOFF_PAUSE_S` (default 15 s) through ZMK's `zmk_split_transport_central` API. The rebooted left central picks up the advertising right half; when the dongle resumes, neither half advertises for it. Not covered: the power-on override (it bypasses the dongle; meant for when the dongle is away).
 
@@ -122,11 +122,11 @@ Constraint: in dongle mode the keymap runs on the dongle. ZMK's layer event and 
 **C7a: layer relay**: moved to zmk-dual-mode `docs/SPEC.md` §8 (the dongle sends `&dm_layer` with the active layer; the halves raise `dual_mode_layer_changed`). On the Corne, `CONFIG_ZMK_DUAL_MODE_LAYER_DISPLAY=y` is set in `dual_mode_peripheral.conf` and `corne_right.conf`.
 
 **C7b: nice-view-custom** (now nice-view-art, renamed Dec 1, with its options `CONFIG_NICE_VIEW_ART_*`; owner's repo; diff proposed for review, owner pushes)
-- New option `NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE` (bool, default n). When on, the peripheral screen:
+- Option `NICE_VIEW_ART_PERIPHERAL_DONGLE` (bool, default n; `NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE` before the rename). When on, the peripheral screen:
   - top band, connected: draws a new 10×16 1-bit `dongle_icon` (same format as `bt_rune.c`) instead of the BT rune. Must differ from `LV_SYMBOL_USB`, which the standalone screen uses for USB output. Disconnected: unchanged (`LV_SYMBOL_CLOSE`).
-  - bottom band: subscribes to `dual_mode_layer_changed` and draws the layer name, resolved on the peripheral from the keymap devicetree (`display-name`, else `Layer N`, matching the central screen). Before the first message: blank.
-- The option includes `<dual_mode/events.h>` from this repo's module; nice-view-custom builds unchanged when it is off.
-- Replaces `CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_LABEL="DONGLE"` in `corne_left_dual_peripheral.conf` (now `dual_mode_peripheral.conf`).
+  - bottom band: subscribes to `dual_mode_layer_changed` and draws the layer name, resolved on the peripheral from the keymap devicetree (`display-name`, else `Layer N`, matching the central screen). Before the first message, and again after a disconnect: `CONFIG_NICE_VIEW_ART_PERIPHERAL_LABEL` (the Corne sets `"DONGLE"`), with the BT rune or ✕ in the top band.
+- The option includes `<dual_mode/layer.h>` from the zmk-dual-mode module and depends on `ZMK_DUAL_MODE_LAYER_DISPLAY`; nice-view-art builds unchanged when it is off.
+- Works alongside `CONFIG_NICE_VIEW_ART_PERIPHERAL_LABEL="DONGLE"` in `dual_mode_peripheral.conf` (was `corne_left_dual_peripheral.conf`), which supplies the text shown until a layer arrives.
 
 Proposed dongle icon (10×16, `X` = foreground):
 
@@ -209,7 +209,7 @@ Moved to zmk-dual-mode `docs/SPEC.md` §9. In short: the left nice!nano shipped 
 | `corne_left_dual_central` | `nice_nano//zmk` | `corne_left dual_mode_standalone nice_view_adapter nice_view_art` | — | input to packer only |
 | `corne_left_dual_peripheral` | `nice_nano//zmk` | `corne_left dual_mode_peripheral nice_view_adapter nice_view_art` | — (the shield's `.conf` makes it a peripheral) | input to packer only |
 | `corne_left_dual.uf2` | — | — | packer: stub + both images (update) | left half |
-| `corne_left_dual_init.uf2` | — | — | packer: same + `0xFF` over mode and settings | left half, first install / reset |
+| `corne_left_dual_init.uf2` | — | — | packer: same + INIT over the mode page; the settings are wiped at runtime | left half, first install / reset |
 | `corne_right` | `nice_nano//zmk` | `corne_right nice_view_adapter nice_view_art` | multi-dongle | right half |
 | `settings_reset` | each board | `settings_reset` | — | recovery for dongle and right only (not the dual left) |
 

@@ -152,7 +152,8 @@ files are named a little differently there, e.g.
 #### Updating the build environment
 
 `just update` pulls ZMK and modules from `config/west.yml`. ZMK,
-zmk-dual-mode, zmk-multi-dongle and zmk-term-screen are pinned to a commit; the other modules follow `main`.
+zmk-dual-mode, nice-view-art, zmk-multi-dongle and zmk-term-screen are
+pinned to a commit; zmk-helpers and zmk-auto-layer follow `main`.
 Commit any local changes to ZMK or modules first; this overwrites them.
 
 `just upgrade-sdk` updates all Nix inputs (`flake.lock`). Use with care: it can break
