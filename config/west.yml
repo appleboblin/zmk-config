@@ -20,7 +20,7 @@ manifest:
       # Local checkout: DUAL_MODE_DIR (README). Listed first so it keeps the
       # place of the old config/ module in the link order and the images don't change.
       remote: appleboblin
-      revision: 3abed172ab7662143b02f18959e46212b35bc34a # dongle hidden from Bluetooth lists (#18)
+      revision: cd9e1bca6ac664e8968494b1e97db0ffaf173325 # layer resent every 0.5 s after a half connects (#21)
     - name: zmk-helpers
     - name: zmk-auto-layer
     - name: zephyr
@@ -32,7 +32,7 @@ manifest:
     - name: nice-view-art
       # The nice!view screens on both halves (was nice-view-custom).
       remote: appleboblin
-      revision: 7b6203c893ad36116edb5de9f621830ad1f07833 # show the gear or X while unconnected (#4)
+      revision: c40175b09f2457a0eb281b6d0c331a00fdebeb3a # dongle option requires the layer relay (#7)
     - name: zmk-multi-dongle
       # Unchanged fork of kristijanribaric/zmk-multi-dongle. Upstream is new (one
       # commit, 2026-11-24) and its longevity is unknown, so build from the fork.
@@ -43,6 +43,6 @@ manifest:
       # (YADS) upgrade-4.1. In every build as a module; only the XIAO target uses
       # its shield. Local fork checkout: TERM_SCREEN_DIR (README).
       remote: appleboblin
-      revision: c5e078d1a9afa75211bc9afe367f678c30c70409 # fits the rounded corners, larger text (#17)
+      revision: e311432675ea2dc732166d6ba9ba7521c80b414b # brightness edge cases (#20)
   self:
     path: config
