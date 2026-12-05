@@ -122,11 +122,11 @@ Constraint: in dongle mode the keymap runs on the dongle. ZMK's layer event and 
 **C7a: layer relay**: moved to zmk-dual-mode `docs/SPEC.md` §8 (the dongle sends `&dm_layer` with the active layer; the halves raise `dual_mode_layer_changed`). On the Corne, `CONFIG_ZMK_DUAL_MODE_LAYER_DISPLAY=y` is set in `dual_mode_peripheral.conf` and `corne_right.conf`.
 
 **C7b: nice-view-custom** (now nice-view-art, renamed Dec 1, with its options `CONFIG_NICE_VIEW_ART_*`; owner's repo; diff proposed for review, owner pushes)
-- New option `NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE` (bool, default n). When on, the peripheral screen:
+- Option `NICE_VIEW_ART_PERIPHERAL_DONGLE` (bool, default n; `NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE` before the rename). When on, the peripheral screen:
   - top band, connected: draws a new 10×16 1-bit `dongle_icon` (same format as `bt_rune.c`) instead of the BT rune. Must differ from `LV_SYMBOL_USB`, which the standalone screen uses for USB output. Disconnected: unchanged (`LV_SYMBOL_CLOSE`).
-  - bottom band: subscribes to `dual_mode_layer_changed` and draws the layer name, resolved on the peripheral from the keymap devicetree (`display-name`, else `Layer N`, matching the central screen). Before the first message: CONFIG_NICE_VIEW_ART_PERIPHERAL_LABEL (the Corne sets "DONGLE").
-- The option includes `<dual_mode/events.h>` from this repo's module; nice-view-custom builds unchanged when it is off.
-- Replaces `CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_LABEL="DONGLE"` in `corne_left_dual_peripheral.conf` (now `dual_mode_peripheral.conf`).
+  - bottom band: subscribes to `dual_mode_layer_changed` and draws the layer name, resolved on the peripheral from the keymap devicetree (`display-name`, else `Layer N`, matching the central screen). Before the first message, and again after a disconnect: `CONFIG_NICE_VIEW_ART_PERIPHERAL_LABEL` (the Corne sets `"DONGLE"`), with the BT rune or ✕ in the top band.
+- The option includes `<dual_mode/layer.h>` from the zmk-dual-mode module and depends on `ZMK_DUAL_MODE_LAYER_DISPLAY`; nice-view-art builds unchanged when it is off.
+- Works alongside `CONFIG_NICE_VIEW_ART_PERIPHERAL_LABEL="DONGLE"` in `dual_mode_peripheral.conf` (was `corne_left_dual_peripheral.conf`), which supplies the text shown until a layer arrives.
 
 Proposed dongle icon (10×16, `X` = foreground):
 
