@@ -30,7 +30,7 @@ Also done after Checkpoint 3: stub CRC check, CI packing (unverified until the f
 4. Never flash hardware or ask for flashing as part of a task. The owner flashes and reports back.
 5. Do not modify `zmk/`, `zephyr/`, `modules/` (west-managed), or `keymap-drawer/` output by hand.
 6. Every task that touches firmware must end with `just build <target>` succeeding inside `nix develop`. Report `FLASH:` / `RAM:` lines. The stub (3.6) and packer (3.7) have their own checks.
-7. One PR per phase, from a branch such as `dual-mode/phase-N`. PRs are squash-merged with plain-language titles and descriptions (see `CLAUDE.md`).
+7. One PR per phase, from a branch such as `dual-mode/phase-N`. PRs are squash-merged with plain-language titles and descriptions (see `AGENTS.md`).
 
 ## Phase 2 — stock dongle on the spare nice!nano
 
