@@ -17,7 +17,7 @@ _parse_targets $expr:
   echo "$(yq -r "$filter" build.yaml | grep -v "^," | grep -i "${expr/#all/.*}")"
 
 # build firmware for single board & shield combination
-_build_single $board $shield $artifact_name='' $cmake_args='' *west_args:
+_build_single $board $shield $snippet='' $artifact_name='' $cmake_args='' *west_args:
   #!/usr/bin/env bash
   set -euo pipefail
   echo "${board}"
@@ -41,7 +41,9 @@ _build_single $board $shield $artifact_name='' $cmake_args='' *west_args:
     echo "zmk-dual-mode from $DUAL_MODE_DIR"
   fi
   echo "Building firmware for $artifact..."
-  west build -s zmk/app -d "$build_dir" -b $board -- \
+  snippet_args=()
+  [[ -n $snippet ]] && snippet_args=(-S "${snippet// /;}")
+  west build -s zmk/app -d "$build_dir" -b $board "${snippet_args[@]}" -- \
     -DSHIELD="${shield:+${shield// /;}}" \
     -DZMK_CONFIG="{{ config }}" \
     -DZMK_EXTRA_MODULES="${modules}" \
@@ -67,7 +69,7 @@ build *expr='all':
   # Process each line: board,shield,snippet,artifact-name,cmake-args
   pack=0
   while IFS=',' read -r board shield _snippet artifact_name cmake_args; do
-      just _build_single "${board}" "${shield}" "${artifact_name}" "${cmake_args}"
+      just _build_single "${board}" "${shield}" "${_snippet}" "${artifact_name}" "${cmake_args}"
       [[ $artifact_name == corne_left_dual_* ]] && pack=1
   done <<< "$targets"
   # A dual-mode left image was built: repack the left-half UF2s.

@@ -4,7 +4,7 @@ Build inside `nix develop` with `just build <target>`; never flash hardware. A c
 
 ## Related repos
 
-This repo is the owner's Corne config and the place every firmware is built. The modules it uses are separate repos, cloned next to it under `~/github`. `config/west.yml` pins each one; the copies west fetches into this repo (`zmk-dual-mode/`, `zmk-term-screen/`, `nice-view-art/`, …) are gitignored and read-only, so make changes in the clones below.
+This repo is the owner's Corne config and the place every firmware is built. The modules it uses are separate repos, cloned next to it under `~/github`. `config/west.yml` pins the firmware modules (zmk-helpers and zmk-auto-layer follow `main`); the copies west fetches into this repo (`zmk-dual-mode/`, `zmk-term-screen/`, `nice-view-art/`, …) are gitignored and read-only, so make changes in the clones below.
 
 - `~/github/zmk-dual-mode`: the dongle/standalone switching module. Has its own AGENTS.md, PLAN and SPEC. Build with `DUAL_MODE_DIR=~/github/zmk-dual-mode just build all`.
 - `~/github/zmk-term-screen`: the terminal-style screen on the XIAO dongle, a fork of zmk-dongle-screen (YADS). Its PLAN and SPEC live here in `docs/term-screen/`. Build with `TERM_SCREEN_DIR=~/github/zmk-term-screen just build xiao_ble`, or `just sim` for the simulator. Open PRs with `--repo appleboblin/zmk-term-screen`.
