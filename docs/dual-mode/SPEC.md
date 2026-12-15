@@ -9,7 +9,7 @@ Repo: `appleboblin/zmk-config`. Hardware: Corne (choc, Typeractive), nice!nano v
 - **How:** the left half's flash holds two ZMK firmwares plus a 476-byte boot stub that picks one at power-on from a saved mode, after checking the chosen firmware's CRC. The packer (`scripts/pack_left.py`) builds the two left-half UF2 files, locally and in CI.
 - **Requirements found while testing:** the left nice!nano needs UF2 bootloader ≥ 0.7.0 (§6.1); custom behavior node names must be ≤ 8 characters (§5.5).
 - **Extras:** the left screen shows a dongle icon and the current layer in dongle mode (§5.10); the dongle lets go of both halves for 15 s after `&dual_mode`, so the right half follows the left into standalone (§5.7).
-- **In progress:** a second dongle, a XIAO with a colour screen (`term_screen`, `docs/term-screen/`); both halves already remember two dongles (§5.11, `SECOND-DONGLE.md`).
+- **In progress:** a second dongle, a XIAO with a colour screen (`term_screen`, `docs/term-screen/`). The XIAO works as a dongle (PLAN Checkpoint 4b, Dec 14); its screen is still to come (§5.11, `SECOND-DONGLE.md`).
 - **For everyday use**, read the README's "Dongle and standalone modes" section. The rest of this file is the detailed design.
 - **Moved Nov 30:** the dual-mode code and its general design now live in the `zmk-dual-mode` module (`docs/SPEC.md`, `docs/PLAN.md` there). This file keeps what is specific to the Corne: hardware, sizes, pairing with two dongles, the nice!view, the XIAO screen dongle, build targets.
 

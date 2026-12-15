@@ -1,7 +1,8 @@
 # Using a second dongle (XIAO screen dongle)
 
-Status: **halves ready, dongle not built yet** (Nov 30, 2026). Both halves
-already remember two dongles. The second dongle is a Seeed XIAO nRF52840
+Status: **the XIAO works as a second dongle, screen still to come** (Dec 14,
+2026). Both halves remember both dongles, and pairing, swapping and
+reflashing the XIAO were tested; the screen wasn't (the first one went back). The second dongle is a Seeed XIAO nRF52840
 with a Waveshare 1.69" screen, running `term_screen`, a terminal-style
 status screen (design: [`../term-screen/SPEC.md`](../term-screen/SPEC.md)).
 The task list is Phase 4 in [`PLAN.md`](PLAN.md); the design is §5.11 in

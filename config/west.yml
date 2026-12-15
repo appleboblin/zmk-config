@@ -43,6 +43,6 @@ manifest:
       # (YADS) upgrade-4.1. In every build as a module; only the XIAO target uses
       # its shield. Local fork checkout: TERM_SCREEN_DIR (README).
       remote: appleboblin
-      revision: e311432675ea2dc732166d6ba9ba7521c80b414b # brightness edge cases (#20)
+      revision: 194b0a428b440f730905bff3d6f51e3b80c4f0e4 # Seeed's screen wiring (#21)
   self:
     path: config

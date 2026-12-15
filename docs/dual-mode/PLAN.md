@@ -127,6 +127,8 @@ The order matters less than it did for the Prospector: term_screen learns which 
 
 Known upstream issue: ZMK #3156 (a half may stop registering keys after connecting; reset it).
 
+**Checkpoint 4b result (Dec 14): all tests pass**, with the XIAO running the term_screen build but no screen attached (the first screen went back; term PLAN). Bootloader 0.6.1, so the `0xAD000` limit applies; the XIAO build ends at `0x8E800`. Paired in the order above; typing through the XIAO, `&dual_mode` both ways, and swapping XIAO ↔ nice!nano both ways all work without re-pairing. Reflashing the paired XIAO (a USB-logging test build → the normal build) kept both pairings.
+
 ## Phase 5 — polish (each item needs owner approval first)
 
 - Show mode on the nice!view (nice-view-custom). Done without module changes (Nov 28): the dongle-mode image sets `CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_LABEL="DONGLE"` in `config/corne_left_dual_peripheral.conf`; standalone shows the central screen (BT profiles + layer).
