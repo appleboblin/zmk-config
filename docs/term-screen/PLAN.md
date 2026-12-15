@@ -2,12 +2,12 @@
 
 Read `SPEC.md` first. Section numbers (§) refer to it.
 
-## Status (Dec 1, 2026)
+## Status (Dec 14, 2026)
 
 | Phase | What | Status | Needs hardware |
 | --- | --- | --- | --- |
 | 0 | Fork, dev wiring, stock YADS build, simulator | done Nov 30; Checkpoint 0 report below | no |
-| 1 | Stock YADS on the XIAO | not started | yes (XIAO + screen, ~Dec 17) |
+| 1 | Stock YADS on the XIAO | blocked: the first screen went back (Dec 14, below); waiting for a 1.69inch LCD Module (24382) | yes |
 | 2 | Rename, fonts, palette, static screen | 2.1–2.4 done Nov 30 (checked in the simulator); 2.5 waits for Checkpoint 1 | 2.5 yes; Checkpoint 2 photo yes |
 | 3 | Live widgets | 3.1–3.6 done Nov 30 (simulator); Checkpoint 3 pending | yes |
 | 4 | Side learning, latched NUMPAD, caps word | 4.1–4.3 done Nov 30 (simulator); Checkpoint 4 waits for the XIAO | yes |
@@ -19,12 +19,20 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 
 Phases 0 and 2.1–2.3 can run before the parts arrive.
 
-**Next session (written Dec 4):**
-1. The case is designed and ready to print: `~/github/term-screen-case` (its README has the print list, assembly and what to measure). Nothing has been printed yet.
-2. When the XIAO and the screen arrive, start at Checkpoint 1.
+**Next session (written Dec 14):**
+1. When the replacement screen (1.69inch LCD Module, 24382, no touch) arrives and is soldered, start at Checkpoint 1. Wiring is SPEC §3 (Seeed's diagram since fork #21). The owner can't solder, so someone else does it.
+2. The case is being changed for the new screen (term-screen-case #3). Print the bezel only after measuring the screen (its README).
+
+**Dec 14, hardware so far:**
+- The XIAO arrived: a nRF52840 **Sense** with UF2 bootloader **0.6.1** (S140 7.3.0). Blocks at or above `0xAD000` would be dropped; the term_screen build ends at `0x8E800`, stock YADS at `0x9AF00`. Not updated: not needed, and a failed update needs SWD.
+- The XIAO works as a second dongle without a screen: zmk-config dual-mode Checkpoint 4b passed.
+- The Touch LCD (27057) never showed a picture. It was only tested with pins pushed into the XIAO, not soldered. The backlight lit, and a USB-logging build (4 MHz SPI) showed the ST7789 driver starting with no errors and the cursor redrawing every 500 ms, so the firmware side works on hardware. It went back to the seller, so whether the panel or the contacts were at fault is unknown. The XIAO's log comes out on its second USB serial port (interface 03).
+- Its cable repeats four colours (blue, yellow, orange, green) for the touch wires; the 24382 has an 8-wire cable.
+- The first bezel (touch version) was printed and was too tight: 0.1 mm clearance, sanded to fit. The new design uses 0.3 mm and checks it in `build.sh`.
+- Test firmware from that day is in `firmware/test-2026-12-14/`.
 
 **From Dec 1, still true:**
-- The XIAO and the screen arrive about Dec 17. Then Checkpoint 1 (stock YADS on the XIAO, with the power wiring: VCC to 3V3, not yet confirmed), 2.5, and Checkpoints 2–5 (photos, side learning, latched NUMPAD, caps word, `&dscr`), in PLAN order. Every widget has only run in the simulator.
+- Once a screen works: Checkpoint 1 (stock YADS on the XIAO, with the power wiring: VCC to 3V3, not yet confirmed), 2.5, and Checkpoints 2–5 (photos, side learning, latched NUMPAD, caps word, `&dscr`), in PLAN order. Every widget has only run in the simulator.
 - XIAO RAM is at 89.2 % (233,784 B, Dec 1), close to the ~90 % line; LVGL's heap is 24 KiB and peaks at about 14.3 KB in the simulator. Watch it on hardware.
 - Phase 7 (low priority) needs owner approval per item.
 - 5.4 (a screen you turned off stays off) and 5.5 (idle timing) are done in the simulator and pinned (`c5d762b`, Dec 1); Checkpoint 5 now also covers them on hardware. Fork #16 (`7f5047c`, Dec 1) only renamed the widgets' `NAME_MAX`/`LINE_MAX`, which clashed with the C library's, to `LAYER_NAME_MAX`, `PROMPT_NAME_MAX` and `PROMPT_LINE_MAX`; the firmware is byte for byte the same, so the pin stays at `c5d762b` until the next screen change.
