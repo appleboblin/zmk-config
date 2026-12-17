@@ -8,10 +8,10 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 | --- | --- | --- | --- |
 | 0 | Fork, dev wiring, stock YADS build, simulator | done Nov 30; Checkpoint 0 report below | no |
 | 1 | Stock YADS on the XIAO | Checkpoint 1 passed Dec 16 on the term_screen build, with the 1.69inch LCD Module (24382) (below) | yes |
-| 2 | Rename, fonts, palette, static screen | 2.1–2.4 done Nov 30 (checked in the simulator); 2.5 waits for Checkpoint 1 | 2.5 yes; Checkpoint 2 photo yes |
-| 3 | Live widgets | 3.1–3.6 done Nov 30 (simulator); Checkpoint 3 pending | yes |
-| 4 | Side learning, latched NUMPAD, caps word | 4.1–4.3 done Nov 30 (simulator); Checkpoint 4 waits for the XIAO | yes |
-| 5 | `&dscr` screen controls | 5.1–5.3 done Nov 30 (simulator); 5.4 and 5.5 done Dec 1 (fork #14, #15, simulator); Checkpoint 5 waits for the XIAO | yes |
+| 2 | Rename, fonts, palette, static screen | 2.1–2.4 done Nov 30 (checked in the simulator); Checkpoint 2 passed Dec 16 (photos, below); 2.5 needs no change | 2.5 yes; Checkpoint 2 photo yes |
+| 3 | Live widgets | 3.1–3.6 done Nov 30 (simulator); Checkpoint 3 partly checked Dec 16 (below) | yes |
+| 4 | Side learning, latched NUMPAD, caps word | 4.1–4.3 done Nov 30 (simulator); Checkpoint 4 partly checked Dec 16 (below) | yes |
+| 5 | `&dscr` screen controls | 5.1–5.3 done Nov 30 (simulator); 5.4 and 5.5 done Dec 1 (fork #14, #15, simulator); Checkpoint 5 partly checked Dec 16 (below) | yes |
 | 6 | zmk-config integration and docs | 6.2 done Nov 30, 6.3 Dec 1 | no |
 | 7 | Low priority and stretch | not started | yes |
 | 8 | Any keyboard: bar and latch from the keymap, single controller | 8.1 done Nov 30; 8.2, 8.2a, 8.3 Dec 1 (simulator) | yes |
@@ -28,8 +28,14 @@ Phases 0 and 2.1–2.3 can run before the parts arrive.
 - With the centred bezel's frame on, the frame covers a little of the picture on the left (the cable side). The owner accepts it for now; if it's fixed, measure the lit area's borders on the glass and correct `lit_x` in term-screen-case `hardware.scad`.
 - Brightness steps: after going down to 1 %, up runs 11, 21 … 91, 100. The owner chose to snap the steps to multiples of 10, and up from off at the minimum to come back at 1 %: fork #22, checked on the XIAO, merged and pinned Dec 16. Screen keys don't restart the idle countdown: fork issue #23, can wait.
 
+**Dec 16, Checkpoints 2–5 from photos.** Three photos of the assembled dongle (owner's phone, not in the repo): the normal screen, NUMPAD latched, and caps word with Ctrl held. Compared with the fork's simulator screenshots (`docs/screens/`, the layout since fork #17; `renders/` here are older).
+- Checkpoint 2 passed: same layout box for box; prompt, `GRAPHITE` and the tmux list fit. The phone overexposed the panel (background bright blue, pastels white), so colours were judged by the owner in person: they look right. `FUNCTION` wasn't shown. 2.5: no change to insets or flip beyond the flip already set.
+- Checkpoint 3, seen: halves on (layer name, both batteries, the left one fuller, on the correct sides), `gph*` in the bar, `usb` badge, `CTL` highlighted while held. Not yet checked: OFFLINE at boot, NAV and SYS in the bar, a half turned off, the badge going red.
+- Checkpoint 4, seen: NUMPAD latched (peach, lock in the box and `pad` + lock in the bar; the lock looks centred) and caps word (prompt uppercase). Not yet checked: which latch paths (`&sl`, `num_word`, toggle) and that caps word's look ends with it. Side learning: the sides stay correct across power cycles, because ZMK numbers the halves by pairing order (left paired first); the re-pair-right-first test was skipped (owner).
+- Checkpoint 5, seen: the three screen keys, the steps, and a brightness key turning an off screen on. Not yet checked: `brightness NN%` in the prompt, a manual off staying off through typing, nothing reaching the host, the keys doing nothing in standalone mode.
+
 **Next session (written Dec 16):**
-1. The Checkpoint 2 photo and 2.5 (§11), then Checkpoints 3–5 on hardware, in PLAN order.
+1. The open items of Checkpoints 3–5 above, as they come up in daily use.
 2. The case is being changed for the new screen (term-screen-case #3). Print the bezel only after measuring the screen (its README).
 
 **Dec 14, hardware so far:**
