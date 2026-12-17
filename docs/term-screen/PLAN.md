@@ -7,7 +7,7 @@ Read `SPEC.md` first. Section numbers (§) refer to it.
 | Phase | What | Status | Needs hardware |
 | --- | --- | --- | --- |
 | 0 | Fork, dev wiring, stock YADS build, simulator | done Nov 30; Checkpoint 0 report below | no |
-| 1 | Stock YADS on the XIAO | Dec 16: the 1.69inch LCD Module (24382) shows the term_screen picture (below); flip settled; the rest of Checkpoint 1 pending | yes |
+| 1 | Stock YADS on the XIAO | Checkpoint 1 passed Dec 16 on the term_screen build, with the 1.69inch LCD Module (24382) (below) | yes |
 | 2 | Rename, fonts, palette, static screen | 2.1–2.4 done Nov 30 (checked in the simulator); 2.5 waits for Checkpoint 1 | 2.5 yes; Checkpoint 2 photo yes |
 | 3 | Live widgets | 3.1–3.6 done Nov 30 (simulator); Checkpoint 3 pending | yes |
 | 4 | Side learning, latched NUMPAD, caps word | 4.1–4.3 done Nov 30 (simulator); Checkpoint 4 waits for the XIAO | yes |
@@ -24,12 +24,12 @@ Phases 0 and 2.1–2.3 can run before the parts arrive.
 - The test files from Dec 14 and stock YADS use the old pins, so Checkpoint 1 can't run stock YADS with this wiring; it runs on the term_screen build instead.
 - With the connector by the bezel's dot, the picture needs `DONGLE_SCREEN_FLIPPED=y`; the owner checked a flipped build on the panel (`firmware/test-2026-12-16/`). It's now set for the XIAO in `build.yaml`.
 - The wires are soldered straight to the XIAO's pads (no header pins: the case clips in the bare board), and the screen still works.
-- Checkpoint 1 so far, on the term_screen build: both halves connect and show their batteries; the layer box follows layer changes; `DSCR_TOG`, `DSCR_DN` and `DSCR_UP` work. Max brightness raised to 100 %, start lowered to 50 % (SPEC §8.3). Idle not checked yet (a 30 s test build is in `firmware/test-2026-12-16/`).
+- Checkpoint 1 so far, on the term_screen build: both halves connect and show their batteries; the layer box follows layer changes; `DSCR_TOG`, `DSCR_DN` and `DSCR_UP` work. Max brightness raised to 100 %, start lowered to 50 % (SPEC §8.3). The screen turns off after the idle timeout and back on with a key press (checked with a 30 s test build, in `firmware/test-2026-12-16/`). Checkpoint 1 passed.
 - With the centred bezel's frame on, the frame covers a little of the picture on the left (the cable side). The owner accepts it for now; if it's fixed, measure the lit area's borders on the glass and correct `lit_x` in term-screen-case `hardware.scad`.
 - Brightness steps: after going down to 1 %, up runs 11, 21 … 91, 100. The owner chose to snap the steps to multiples of 10, and up from off at the minimum to come back at 1 %: fork #22, checked on the XIAO. Its pin moves here after it merges.
 
 **Next session (written Dec 16):**
-1. Finish Checkpoint 1: idle (screen off after the timeout, back on a key press). Then snap the brightness steps to multiples of 10 in the fork.
+1. After fork #22 merges, move its pin here. Then the Checkpoint 2 photo and 2.5 (§11), and Checkpoints 3–5 on hardware, in PLAN order.
 2. The case is being changed for the new screen (term-screen-case #3). Print the bezel only after measuring the screen (its README).
 
 **Dec 14, hardware so far:**
