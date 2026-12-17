@@ -24,9 +24,9 @@ Phases 0 and 2.1–2.3 can run before the parts arrive.
 - The test files from Dec 14 and stock YADS use the old pins, so Checkpoint 1 can't run stock YADS with this wiring; it runs on the term_screen build instead.
 - With the connector by the bezel's dot, the picture needs `DONGLE_SCREEN_FLIPPED=y`; the owner checked a flipped build on the panel (`firmware/test-2026-12-16/`). It's now set for the XIAO in `build.yaml`.
 - The wires are soldered straight to the XIAO's pads (no header pins: the case clips in the bare board), and the screen still works.
-- Checkpoint 1 so far, on the term_screen build: both halves connect and show their batteries; the layer box follows layer changes; `DSCR_TOG`, `DSCR_DN` and `DSCR_UP` work. Max brightness raised to 100 % with the start kept at 80 % (SPEC §8.3). Idle not checked yet (a 30 s test build is in `firmware/test-2026-12-16/`).
+- Checkpoint 1 so far, on the term_screen build: both halves connect and show their batteries; the layer box follows layer changes; `DSCR_TOG`, `DSCR_DN` and `DSCR_UP` work. Max brightness raised to 100 %, start lowered to 50 % (SPEC §8.3). Idle not checked yet (a 30 s test build is in `firmware/test-2026-12-16/`).
 - With the centred bezel's frame on, the frame covers a little of the picture on the left (the cable side). The owner accepts it for now; if it's fixed, measure the lit area's borders on the glass and correct `lit_x` in term-screen-case `hardware.scad`.
-- Brightness steps: after going down to 1 %, up runs 11, 21 … 91, 100. The owner chose to snap the steps to multiples of 10 (fork change, its own PR).
+- Brightness steps: after going down to 1 %, up runs 11, 21 … 91, 100. The owner chose to snap the steps to multiples of 10, and up from off at the minimum to come back at 1 %: fork #22, checked on the XIAO. Its pin moves here after it merges.
 
 **Next session (written Dec 16):**
 1. Finish Checkpoint 1: idle (screen off after the timeout, back on a key press). Then snap the brightness steps to multiples of 10 in the fork.

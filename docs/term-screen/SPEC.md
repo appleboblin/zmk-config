@@ -225,7 +225,7 @@ The lock is its own label so its vertical offset can be tuned on hardware.
 - Wiring (owner, Nov 30; PLAN 5.1): `src/behavior_dscr.c` calls `ts_screen_toggle()` / `ts_screen_brightness_step()` in the shield's `brightness.c` directly (`include/term_screen/screen.h`); the keymap includes `<behaviors/dscr.dtsi>` and `<dt-bindings/zmk/dscr.h>` comes with it. YADS's F22–F24 keycode control and its `DONGLE_SCREEN_*_KEYCODE` options are gone (D7); `DONGLE_SCREEN_BRIGHTNESS_KEYBOARD_CONTROL` now means "`&dscr` works".
 - keymap-drawer labels (owner): `Scr`, `Bri−`, `Bri+`.
 - Brightness feedback: the prompt's `<cmd>` shows `brightness NN%` (or `bri NN%` if the line is too long, §7.1) for 1.5 s after each change.
-- Max 100 %, start 80 %, min 1 %, step 10 (owner, Dec 16, on the panel: YADS's max of 80 % felt like a cap; the start stays at 80 %). Set for the XIAO in zmk-config `build.yaml`; the Kconfig defaults are still YADS's (max 80 %, start = max).
+- Max 100 %, start 50 %, min 1 %, step 10 (owner, Dec 16, on the panel: YADS's max of 80 % felt like a cap, and 50 % suits the owner better as the start). Set for the XIAO in zmk-config `build.yaml`; the Kconfig defaults are still YADS's (max 80 %, start = max).
 - A brightness key while the screen is off turns it on at the new level. The level you set lasts until the dongle is reset (it isn't saved); the idle timeout brings it back at that level (PLAN 5.4).
 
 ### 8.4 Idle and power
@@ -270,7 +270,7 @@ ZMK events used: `zmk_layer_state_changed`, `zmk_position_state_changed`, `zmk_k
 - [x] Flip setting, with the cable connector on the left (§3): flipped (Dec 16).
 - [ ] MesloLGS widths: prompt and tmux list fit; `GRAPHITE` / `FUNCTION` fit in the layer box.
 - [ ] Lock glyph vertical offset in the layer box and tmux bar.
-- [x] Default brightness: 80 % is fine; the keys now go up to 100 % (Dec 16).
+- [x] Default brightness: 50 %, with the keys going up to 100 % (Dec 16).
 - [ ] RGB565 colors on the panel, especially crust vs base.
 - [ ] Screen thickness for the case: post end to the underside of the glass (7.7 mm expected), and the glass (1.8 mm). It settles V1 or V2.
 - [ ] Battery bars, mods and badge are readable from arm's length.
