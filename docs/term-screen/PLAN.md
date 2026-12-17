@@ -26,10 +26,10 @@ Phases 0 and 2.1–2.3 can run before the parts arrive.
 - The wires are soldered straight to the XIAO's pads (no header pins: the case clips in the bare board), and the screen still works.
 - Checkpoint 1 so far, on the term_screen build: both halves connect and show their batteries; the layer box follows layer changes; `DSCR_TOG`, `DSCR_DN` and `DSCR_UP` work. Max brightness raised to 100 %, start lowered to 50 % (SPEC §8.3). The screen turns off after the idle timeout and back on with a key press (checked with a 30 s test build, in `firmware/test-2026-12-16/`). Checkpoint 1 passed.
 - With the centred bezel's frame on, the frame covers a little of the picture on the left (the cable side). The owner accepts it for now; if it's fixed, measure the lit area's borders on the glass and correct `lit_x` in term-screen-case `hardware.scad`.
-- Brightness steps: after going down to 1 %, up runs 11, 21 … 91, 100. The owner chose to snap the steps to multiples of 10, and up from off at the minimum to come back at 1 %: fork #22, checked on the XIAO. Its pin moves here after it merges.
+- Brightness steps: after going down to 1 %, up runs 11, 21 … 91, 100. The owner chose to snap the steps to multiples of 10, and up from off at the minimum to come back at 1 %: fork #22, checked on the XIAO, merged and pinned Dec 16. Screen keys don't restart the idle countdown: fork issue #23, can wait.
 
 **Next session (written Dec 16):**
-1. After fork #22 merges, move its pin here. Then the Checkpoint 2 photo and 2.5 (§11), and Checkpoints 3–5 on hardware, in PLAN order.
+1. The Checkpoint 2 photo and 2.5 (§11), then Checkpoints 3–5 on hardware, in PLAN order.
 2. The case is being changed for the new screen (term-screen-case #3). Print the bezel only after measuring the screen (its README).
 
 **Dec 14, hardware so far:**

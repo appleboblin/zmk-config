@@ -218,8 +218,8 @@ The lock is its own label so its vertical offset can be tuned on hardware.
 | Binding | Key (SYS) | Action |
 | --- | --- | --- |
 | `&dscr DSCR_TOG` | RM0 | Screen off/on (YADS toggle). A manual off lasts until RM0 again, a brightness key or a dongle reset (PLAN 5.4) |
-| `&dscr DSCR_DN` | RM1 | Brightness − one step; below the minimum the screen turns off like RM0 |
-| `&dscr DSCR_UP` | RM2 | Brightness + one step |
+| `&dscr DSCR_DN` | RM1 | Brightness down to the next multiple of the step (or the minimum); one more press at the minimum turns the screen off like RM0 |
+| `&dscr DSCR_UP` | RM2 | Brightness up to the next multiple of the step (or the maximum); from off at the minimum, back on at the minimum (fork #22) |
 
 - Behavior node `dscr`, `#binding-cells = <1>`, locality central. Compiled into every image via the module (I5); does nothing unless `term_screen` is built in. In standalone mode it is a no-op.
 - Wiring (owner, Nov 30; PLAN 5.1): `src/behavior_dscr.c` calls `ts_screen_toggle()` / `ts_screen_brightness_step()` in the shield's `brightness.c` directly (`include/term_screen/screen.h`); the keymap includes `<behaviors/dscr.dtsi>` and `<dt-bindings/zmk/dscr.h>` comes with it. YADS's F22–F24 keycode control and its `DONGLE_SCREEN_*_KEYCODE` options are gone (D7); `DONGLE_SCREEN_BRIGHTNESS_KEYBOARD_CONTROL` now means "`&dscr` works".
