@@ -58,7 +58,7 @@ Changes to zmk-config (done when the XIAO dongle is built):
 | --- | --- |
 | Panel | Waveshare 1.69inch LCD Module (24382), ST7789V2, IPS, 240 × 280, 8-pin cable. Changed Dec 14 from the Touch LCD (27057), which has the same controller and screen pins; the firmware is the same for both |
 | Canvas | 280 × 240, landscape (`DONGLE_SCREEN_HORIZONTAL=y`, YADS default) |
-| Flip | `DONGLE_SCREEN_FLIPPED`, if the picture is upside down. The screen goes in the case with its cable connector on the left, seen from the front; that keeps the lit area centred, so flip the picture and not the screen |
+| Flip | `DONGLE_SCREEN_FLIPPED=y`, set for the XIAO target in zmk-config `build.yaml` (owner checked on the panel, Dec 16). The screen goes in the case with its cable connector on the left, seen from the front (by the dot on the bezel); that keeps the lit area centred, so the picture is flipped and not the screen. The 20-pixel offset is the same at both ends, so flipping doesn't shift the picture |
 | Color | RGB565, `LV_COLOR_DEPTH_16`, `LV_COLOR_16_SWAP=y` |
 | Panel offset | y-offset 20 (240×280 panel in 240×320 controller RAM), from the YADS XIAO overlay |
 | Refresh | LVGL partial redraw, `LV_DISP_DEF_REFR_PERIOD=20` |
@@ -225,7 +225,7 @@ The lock is its own label so its vertical offset can be tuned on hardware.
 - Wiring (owner, Nov 30; PLAN 5.1): `src/behavior_dscr.c` calls `ts_screen_toggle()` / `ts_screen_brightness_step()` in the shield's `brightness.c` directly (`include/term_screen/screen.h`); the keymap includes `<behaviors/dscr.dtsi>` and `<dt-bindings/zmk/dscr.h>` comes with it. YADS's F22–F24 keycode control and its `DONGLE_SCREEN_*_KEYCODE` options are gone (D7); `DONGLE_SCREEN_BRIGHTNESS_KEYBOARD_CONTROL` now means "`&dscr` works".
 - keymap-drawer labels (owner): `Scr`, `Bri−`, `Bri+`.
 - Brightness feedback: the prompt's `<cmd>` shows `brightness NN%` (or `bri NN%` if the line is too long, §7.1) for 1.5 s after each change.
-- YADS defaults kept unless tuned on hardware: max 80 %, min 1 %, step 10.
+- Max 100 %, start 50 %, min 1 %, step 10 (owner, Dec 16, on the panel: YADS's max of 80 % felt like a cap, and 50 % suits the owner better as the start). Set for the XIAO in zmk-config `build.yaml`; the Kconfig defaults are still YADS's (max 80 %, start = max).
 - A brightness key while the screen is off turns it on at the new level. The level you set lasts until the dongle is reset (it isn't saved); the idle timeout brings it back at that level (PLAN 5.4).
 
 ### 8.4 Idle and power
@@ -267,10 +267,10 @@ ZMK events used: `zmk_layer_state_changed`, `zmk_position_state_changed`, `zmk_k
 
 - [ ] Corner radius: about 41 px from Waveshare's photo. Check that nothing is cut off, with the case's frame on.
 - [ ] Pink vs text at 12–14 px (active layer in the bar, active mods): nearly white in the reference render. Acceptable because `*` and uppercase also mark active; check on the panel.
-- [ ] Flip setting, with the cable connector on the left (§3).
+- [x] Flip setting, with the cable connector on the left (§3): flipped (Dec 16).
 - [ ] MesloLGS widths: prompt and tmux list fit; `GRAPHITE` / `FUNCTION` fit in the layer box.
 - [ ] Lock glyph vertical offset in the layer box and tmux bar.
-- [ ] Default brightness (80 % may be bright on Macchiato's dark background).
+- [x] Default brightness: 50 %, with the keys going up to 100 % (Dec 16).
 - [ ] RGB565 colors on the panel, especially crust vs base.
 - [ ] Screen thickness for the case: post end to the underside of the glass (7.7 mm expected), and the glass (1.8 mm). It settles V1 or V2.
 - [ ] Battery bars, mods and badge are readable from arm's length.

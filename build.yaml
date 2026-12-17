@@ -23,6 +23,12 @@ include:
   # XIAO screen dongle (docs/term-screen/)
   - board: xiao_ble//zmk
     shield: dual_mode_dongle term_screen
+    # Screen settings go here, not in dual_mode_dongle.conf: the nice!nano
+    # dongle has no screen and no such options.
+    # - Flipped: the screen sits in the case turned around (connector by the
+    #   bezel's dot).
+    # - Brightness keys reach 100 %; the screen starts at 50 %.
+    cmake-args: -DCONFIG_DONGLE_SCREEN_FLIPPED=y -DCONFIG_DONGLE_SCREEN_MAX_BRIGHTNESS=100 -DCONFIG_DONGLE_SCREEN_DEFAULT_BRIGHTNESS=50
   # Clears bonds; flash before switching between standalone and dongle mode
   - board: nice_nano//zmk
     shield: settings_reset
