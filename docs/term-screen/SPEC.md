@@ -58,7 +58,7 @@ Changes to zmk-config (done when the XIAO dongle is built):
 | --- | --- |
 | Panel | Waveshare 1.69inch LCD Module (24382), ST7789V2, IPS, 240 × 280, 8-pin cable. Changed Dec 14 from the Touch LCD (27057), which has the same controller and screen pins; the firmware is the same for both |
 | Canvas | 280 × 240, landscape (`DONGLE_SCREEN_HORIZONTAL=y`, YADS default) |
-| Flip | `DONGLE_SCREEN_FLIPPED`, if the picture is upside down. The screen goes in the case with its cable connector on the left, seen from the front; that keeps the lit area centred, so flip the picture and not the screen |
+| Flip | `DONGLE_SCREEN_FLIPPED=y`, set for the XIAO target in zmk-config `build.yaml` (owner checked on the panel, Dec 16). The screen goes in the case with its cable connector on the left, seen from the front (by the dot on the bezel); that keeps the lit area centred, so the picture is flipped and not the screen. The 20-pixel offset is the same at both ends, so flipping doesn't shift the picture |
 | Color | RGB565, `LV_COLOR_DEPTH_16`, `LV_COLOR_16_SWAP=y` |
 | Panel offset | y-offset 20 (240×280 panel in 240×320 controller RAM), from the YADS XIAO overlay |
 | Refresh | LVGL partial redraw, `LV_DISP_DEF_REFR_PERIOD=20` |
@@ -267,7 +267,7 @@ ZMK events used: `zmk_layer_state_changed`, `zmk_position_state_changed`, `zmk_k
 
 - [ ] Corner radius: about 41 px from Waveshare's photo. Check that nothing is cut off, with the case's frame on.
 - [ ] Pink vs text at 12–14 px (active layer in the bar, active mods): nearly white in the reference render. Acceptable because `*` and uppercase also mark active; check on the panel.
-- [ ] Flip setting, with the cable connector on the left (§3).
+- [x] Flip setting, with the cable connector on the left (§3): flipped (Dec 16).
 - [ ] MesloLGS widths: prompt and tmux list fit; `GRAPHITE` / `FUNCTION` fit in the layer box.
 - [ ] Lock glyph vertical offset in the layer box and tmux bar.
 - [ ] Default brightness (80 % may be bright on Macchiato's dark background).
