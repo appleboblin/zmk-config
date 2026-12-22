@@ -265,13 +265,13 @@ ZMK events used: `zmk_layer_state_changed`, `zmk_position_state_changed`, `zmk_k
 
 ## 11. Verify on hardware
 
-- [ ] Corner radius: about 41 px from Waveshare's photo. Check that nothing is cut off, with the case's frame on.
+- [ ] Corner radius: about 41 px from Waveshare's photo. Check that nothing is cut off, with the case's frame on. Dec 16: the corners show fully, but the frame (old centred bezel) covers a little on the left; see PLAN.
 - [ ] Pink vs text at 12–14 px (active layer in the bar, active mods): nearly white in the reference render. Acceptable because `*` and uppercase also mark active; check on the panel.
 - [x] Flip setting, with the cable connector on the left (§3): flipped (Dec 16).
-- [ ] MesloLGS widths: prompt and tmux list fit; `GRAPHITE` / `FUNCTION` fit in the layer box.
-- [ ] Lock glyph vertical offset in the layer box and tmux bar.
+- [ ] MesloLGS widths: prompt and tmux list fit; `GRAPHITE` / `FUNCTION` fit in the layer box. Dec 16: prompt, tmux list and `GRAPHITE` fit; `FUNCTION` not seen yet.
+- [x] Lock glyph vertical offset in the layer box and tmux bar: looks centred in a photo (Dec 16).
 - [x] Default brightness: 50 %, with the keys going up to 100 % (Dec 16).
-- [ ] RGB565 colors on the panel, especially crust vs base.
+- [x] RGB565 colors on the panel, especially crust vs base: look right to the owner in person (Dec 16; phone photos overexpose them).
 - [ ] Screen thickness for the case: post end to the underside of the glass (7.7 mm expected), and the glass (1.8 mm). It settles V1 or V2.
 - [ ] Battery bars, mods and badge are readable from arm's length.
 
